@@ -128,6 +128,32 @@
         "zh": "按颜色（多色 3MF → 每色一盘）或按区域（3MF/STL 沿凹缝切分，3D 预览，点击种子，彩绘 3MF 或分盘）拆分模型。",
         "ja": "モデルを色別（マルチカラー 3MF → 色ごとに 1 プレート）または領域別（くぼみで分割、3D プレビュー、クリックでシード、塗装済み 3MF またはプレート）に分割します。"
       }
+    },
+    {
+      "id": "svg-print",
+      "name": "SVG to 3D",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.0/svg-print-1.0.0.zip",
+      "sha256": "a3a91a47f8d74aeb28695e9c43dd999431336085d714d4a160f9f1cfc0701010",
+      "signature": "ca5dc1e5ba5991109c0038a51efa18f24d22ef6824f66ef8db9c8e379729d1ecd3d5bd8902b992ef1b5faeb5280776aef3ee7d8c2a395a6e5b84802364f55907",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write"
+      ],
+      "description": {
+        "fr": "Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir (STL / 3MF).",
+        "en": "Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil (STL / 3MF).",
+        "de": "Verwandelt eine SVG-Zeichnung in ein druckbares Teil: Extrusion, Platte mit Relief oder Schablone (STL / 3MF).",
+        "es": "Convierte un dibujo SVG en una pieza imprimible: extrusión, placa con relieve o plantilla (STL / 3MF).",
+        "pt": "Transforma um desenho SVG numa peça imprimível: extrusão, placa com relevo ou estêncil (STL / 3MF).",
+        "it": "Trasforma un disegno SVG in un pezzo stampabile: estrusione, piastra con rilievo o stencil (STL / 3MF).",
+        "zh": "将 SVG 图形转换为可打印零件：拉伸、带浮雕的底板或镂空模板（STL / 3MF）。",
+        "ja": "SVG の図を印刷可能なパーツに変換：押し出し、レリーフ付きプレート、ステンシル（STL / 3MF）。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/svg-print/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/svg-print"
     }
   ]
 }
