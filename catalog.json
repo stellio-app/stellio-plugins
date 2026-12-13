@@ -80,11 +80,11 @@
     {
       "id": "paint-stock",
       "name": "Filament painter",
-      "version": "1.0.2",
+      "version": "1.0.4",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.0.2/paint-stock-1.0.2.zip",
-      "sha256": "00827273bcda59a51ecf056c16b789ec4999bb9ac5cfd81f595e8cf8a24ccb72",
-      "signature": "3e0229fc8e3b5ab67f0f5caa3128fa1d39c5879db64dcd0d1f7643551bed3081f2a8be5741e1757c22257007f36ca0ab92647e907af23e112965b2e0ffbf5d06",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.0.4/paint-stock-1.0.4.zip",
+      "sha256": "8b0123d1c3da76b2b82f044898897bda24a47c28566a6eaa7f9250d2bcedff32",
+      "signature": "c75e7316fdf0eccb735e6b56be5ad190e7a797db41f38833efc9db001fb9c8eb564389175e1312f59f5f57550ecfa09ffa9b756d02be791b5241d25d6cd5f80a",
       "permissions": [
         "ui",
         "api:read",
