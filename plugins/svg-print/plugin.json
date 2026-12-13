@@ -1,0 +1,32 @@
+{
+  "id": "svg-print",
+  "name": "SVG to 3D",
+  "version": "1.0.0",
+  "api": 1,
+  "author": "Stellio",
+  "description": {
+    "fr": "Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir (STL / 3MF).",
+    "en": "Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil (STL / 3MF).",
+    "de": "Verwandelt eine SVG-Zeichnung in ein druckbares Teil: Extrusion, Platte mit Relief oder Schablone (STL / 3MF).",
+    "es": "Convierte un dibujo SVG en una pieza imprimible: extrusión, placa con relieve o plantilla (STL / 3MF).",
+    "pt": "Transforma um desenho SVG numa peça imprimível: extrusão, placa com relevo ou estêncil (STL / 3MF).",
+    "it": "Trasforma un disegno SVG in un pezzo stampabile: estrusione, piastra con rilievo o stencil (STL / 3MF).",
+    "zh": "将 SVG 图形转换为可打印零件：拉伸、带浮雕的底板或镂空模板（STL / 3MF）。",
+    "ja": "SVG の図を印刷可能なパーツに変換：押し出し、レリーフ付きプレート、ステンシル（STL / 3MF）。"
+  },
+  "host": {
+    "modules": [
+      "svg_print"
+    ]
+  },
+  "permissions": [
+    "ui",
+    "api:read",
+    "api:write"
+  ],
+  "ui": {
+    "title": "SVG to 3D",
+    "icon": "fa-vector-square",
+    "entry": "svg.html"
+  }
+}
