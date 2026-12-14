@@ -154,6 +154,32 @@
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/svg-print/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/svg-print"
+    },
+    {
+      "id": "fill-inlay",
+      "name": "Fill & color",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.0/fill-inlay-1.0.0.zip",
+      "sha256": "dd2028ea417e8a1ad06cd296ca9d7f40c1dfd1b513345ff1e1aadcb654d39e4f",
+      "signature": "b98946ae6ee074bcea4e15039e54889a16bdc49340ae1e120f29a4f64e69d25d5df6e88f03c4110008a27494a5ef97b99c972bb33df0842d05affe294497ab0d",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write"
+      ],
+      "description": {
+        "fr": "Remplit les creux d'un modèle 3MF/STL avec une seconde pièce de la même forme et enregistre un 3MF à deux couleurs.",
+        "en": "Fills the recesses of a 3MF/STL model with a second part of the same shape and saves a two-color 3MF.",
+        "de": "Füllt die Aussparungen eines 3MF/STL-Modells mit einem zweiten Teil gleicher Form und speichert eine zweifarbige 3MF.",
+        "es": "Rellena los huecos de un modelo 3MF/STL con una segunda pieza de la misma forma y guarda un 3MF de dos colores.",
+        "pt": "Preenche os vazios de um modelo 3MF/STL com uma segunda peça da mesma forma e guarda um 3MF de duas cores.",
+        "it": "Riempie le cavità di un modello 3MF/STL con un secondo pezzo della stessa forma e salva un 3MF a due colori.",
+        "zh": "用形状相同的第二个零件填充 3MF/STL 模型的凹槽，并保存为双色 3MF。",
+        "ja": "3MF/STL モデルのくぼみを同じ形の2つ目のパーツで埋め、2色の 3MF として保存します。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/fill-inlay/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/fill-inlay"
     }
   ]
 }
