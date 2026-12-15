@@ -158,11 +158,11 @@
     {
       "id": "fill-inlay",
       "name": "Fill & color",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.1/fill-inlay-1.0.1.zip",
-      "sha256": "9e1ff225052376308a1dbeb06a592fc1cb1d23e56332f62715e12e320873dffa",
-      "signature": "658b0a86b179c91c1cb67ad2210f146c41faefb807205ba4ac8f2b217218d0e6bc21e774667989ba5df3b10538d0a7afe942310bbc66a4bc00e61db1375ec20d",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.2/fill-inlay-1.0.2.zip",
+      "sha256": "ac04d25a5c1e8b1938391685dd2823ff624f7f2cb48a4eae7c9821e7492895b1",
+      "signature": "72af4ce52dc557274bd8a3a40e1f18c696f115dac2ab3ec92e1dc452e6474231f0a7d4e20619f2e12b4d568890f2466fbceb66f89ed28d5c6de4790bedd42e02",
       "permissions": [
         "ui",
         "api:read",
