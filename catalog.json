@@ -54,11 +54,11 @@
     {
       "id": "mesh-cut",
       "name": "3D cutter",
-      "version": "1.0.3",
+      "version": "1.0.5",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.3/mesh-cut-1.0.3.zip",
-      "sha256": "bb357472c894439efb2bd0c78ff74fe0bd9da1128f577232fc7fe7a3e839b7b9",
-      "signature": "7ba23a55df7cbad5ffac7b32e02f5b6528ac22cb0a5d605ff94bd0c9580899ba813bf3a45fdcf33b5281526a2219f7aec0f1cc140da67ea6737af96cc17f6003",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.5/mesh-cut-1.0.5.zip",
+      "sha256": "38895c51b5d3273eac36440ef9b650206db27170b7b6393fca0657b81bb18189",
+      "signature": "8d6db1dc6f58cdc3f71dda7e178fd8940ca3cafcef155fce9918cb9d4654ead9f0901af5db3c635ee292606b79c046069eb461d103e5e5f5602926b3df077d05",
       "permissions": [
         "ui",
         "api:read",
