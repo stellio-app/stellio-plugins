@@ -57,8 +57,8 @@
       "version": "1.0.5",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.5/mesh-cut-1.0.5.zip",
-      "sha256": "38895c51b5d3273eac36440ef9b650206db27170b7b6393fca0657b81bb18189",
-      "signature": "8d6db1dc6f58cdc3f71dda7e178fd8940ca3cafcef155fce9918cb9d4654ead9f0901af5db3c635ee292606b79c046069eb461d103e5e5f5602926b3df077d05",
+      "sha256": "8c828f8455d6c8dd455364b6f68e95b63e687c9f7d138346d1b41ced57cec82f",
+      "signature": "e3b77414101e6ac6774786c48e133219c6ddc932dbeb2e909f36fdb03410d86ae37c4b0346c4d6e10797b486a913402f93547658eca224c9165114b88b18e108",
       "permissions": [
         "ui",
         "api:read",
@@ -132,11 +132,11 @@
     {
       "id": "svg-print",
       "name": "SVG to 3D",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.2/svg-print-1.0.2.zip",
-      "sha256": "25e2d027b9e3801c4e767404254a629f2c30d50fb6dcdc3d191c4e466f38a916",
-      "signature": "5113bdca0aacffdcb579b6f66dd4074094074ddebd15d89917af67ec35c4c64fe256759b6f5343c77b669b70a27b2a8fc823a52c9bb9e3c0118800273a459c05",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.3/svg-print-1.0.3.zip",
+      "sha256": "bd56cf0d4c01c6633d90a07b6d1a9eef617f3b930c26dac8143ba8cd4430f8b1",
+      "signature": "d4cc49a13ab5a135a080a022c30ef270d6d0f72da9cf8124d8a1533d9b274efcd0266179e091de5348110b152425d512a6f39736430ee260bc994963c9cfc803",
       "permissions": [
         "ui",
         "api:read",
