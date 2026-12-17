@@ -54,11 +54,11 @@
     {
       "id": "mesh-cut",
       "name": "3D cutter",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.5/mesh-cut-1.0.5.zip",
-      "sha256": "8c828f8455d6c8dd455364b6f68e95b63e687c9f7d138346d1b41ced57cec82f",
-      "signature": "e3b77414101e6ac6774786c48e133219c6ddc932dbeb2e909f36fdb03410d86ae37c4b0346c4d6e10797b486a913402f93547658eca224c9165114b88b18e108",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.6/mesh-cut-1.0.6.zip",
+      "sha256": "117c2061bcf28d108f4ad0cc7749188a95c85f7ed4d199fc165fe1149eaa64d5",
+      "signature": "18b068e499d4963992566ad643a85ff867a6953bbb060cf264aa080f1e9909de5de5f55396056e24f08c2aaa0a47b4ba0aafe160deab62a8405a0b0557dc7007",
       "permissions": [
         "ui",
         "api:read",
@@ -80,11 +80,11 @@
     {
       "id": "paint-stock",
       "name": "Filament painter",
-      "version": "1.0.8",
+      "version": "1.0.9",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.0.8/paint-stock-1.0.8.zip",
-      "sha256": "6a3c2892b572c600874fb607d74dedf6714fa3c1dcb14ed7043afa9be96f9a20",
-      "signature": "a452c12ed482cf207807729e4877ec4f3c50007e9bb020d81ef96c20ecd64d4c4d4e086f018ac9aee42548f398f95de55ec7b9238bcba1238eb5bf956d87a30b",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.0.9/paint-stock-1.0.9.zip",
+      "sha256": "f9047ffd7d2aba30dcd275af9faee90387044431f2357a505a8eb8b49b7da512",
+      "signature": "7d5d869ecd80dacfe3d0b96e40b3074eb4a9bae1313e219dbb22c3259072b082ba0187e9e5c743d28f23d985ab4e04bfa7bdb7c514a6438a2152e9ebf9b03405",
       "permissions": [
         "ui",
         "api:read",
