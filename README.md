@@ -22,7 +22,7 @@
   <a href="docs/readme/README_ja.md">🇯🇵 日本語</a>
 </p>
 
-<p align="center">Plugins extend <a href="https://github.com/stellio-app/stellio">Stellio</a>, the 3D file manager for makers and 3D printer owners. This repository holds the public list shown in <b>Plugins › Catalog</b>.</p>
+<p align="center">Plugins extend <a href="https://github.com/stellio-app/stellio">Stellio</a>, the 3D file manager for makers and 3D printer owners. This repository holds the public list shown in <b>Plugins › Catalog</b></p>
 
 <p align="center">
   <a href="https://stellio-app.com/docs/"><b>📖 Documentation</b></a> &nbsp;·&nbsp; <a href="https://demo.stellio-app.com"></a>
