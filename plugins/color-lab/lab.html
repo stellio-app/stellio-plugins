@@ -1,0 +1,221 @@
+<style>
+html,body{background:transparent}
+body{margin:0;padding:16px;color:var(--st-text,#eee);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}h2{font-size:15px;margin:0 0 10px}
+p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
+.card{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:10px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--st-muted,#999);margin:8px 0 3px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit}label.chk input{width:auto}
+input,select,textarea{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit}
+input[type=color]{padding:2px;height:36px;cursor:pointer}input[type=range]{padding:0}
+button{padding:8px 14px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit;cursor:pointer}
+button.primary{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}button.sm{padding:4px 10px;font-size:12px}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}.tabs button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+.cols{display:grid;grid-template-columns:minmax(240px,1fr) minmax(320px,1.4fr);gap:14px}@media(max-width:760px){.cols{grid-template-columns:1fr}}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+.stock{max-height:430px;overflow:auto;display:grid;gap:6px;margin-top:8px}
+.sp{display:flex;align-items:center;gap:8px;padding:6px 8px;border:1px solid var(--st-border,#333);border-radius:8px;background:var(--st-panel,#161616);cursor:pointer;text-align:left}
+.sp:hover{border-color:var(--st-accent,#4ea1d3)}.sp small{color:var(--st-muted,#999);margin-left:auto;white-space:nowrap}
+.sw{width:22px;height:22px;border-radius:6px;border:1px solid rgba(127,127,127,.6);flex:none}
+.big{height:96px;border-radius:12px;border:1px solid var(--st-border,#333);margin-bottom:8px}
+.comp{display:grid;grid-template-columns:auto minmax(0,1fr) minmax(90px,1.2fr) 3em auto;gap:8px;align-items:center;margin:6px 0}
+.comp span.n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.comp b{text-align:right}
+.ext{font-size:11px;color:var(--st-muted,#999)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px}
+.rc{border:1px solid var(--st-border,#333);border-radius:12px;overflow:hidden;background:var(--st-panel,#161616);display:flex;flex-direction:column}
+.rc .top{height:74px}.rc .in{padding:10px 12px;display:flex;flex-direction:column;gap:6px;flex:1}.rc .btns{display:flex;gap:6px;flex-wrap:wrap;margin-top:auto}
+.rc .nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rc .mx{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.7em;line-height:1.35}.rc .tg{min-height:22px;display:flex;align-items:center}.rc .tg>*{white-space:nowrap}.rc .meta{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.grid{align-items:stretch}.rc small{color:var(--st-muted,#999)}
+.tag{display:inline-block;padding:1px 8px;border-radius:999px;background:rgba(127,127,127,.2);font-size:11px}
+.ok{color:#5fc77a}.warn{color:#e0a64a}
+#msg{min-height:20px;margin:6px 0;font-size:13px}#msg.err{color:#e5736a}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:20}.mo.on{display:flex}
+.md{background:var(--st-panel,#1e2129);border:1px solid var(--st-border,#333);border-radius:14px;padding:22px;max-width:460px;width:92%}
+.bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:6px 0}
+.hide{display:none!important}
+</style>
+<h1 id="t_title"></h1><p class="sub" id="t_intro"></p>
+<div class="tabs" id="tabs"></div><div id="msg"></div>
+<div id="p_lab">
+ <div class="cols">
+  <div class="card"><h2 id="t_stock"></h2>
+   <input id="ps" type="search"><div class="row"><div><select id="pm"></select></div><div><label class="chk" style="margin:6px 0 0"><input type="checkbox" id="ph" checked><span id="t_hide"></span></label></div></div>
+   <div class="stock" id="stock"></div></div>
+  <div>
+   <div class="card"><h2 id="t_recipe"></h2>
+    <div class="big" id="prev"></div><div class="row"><div><b id="hexv"></b> <small id="rgbv"></small></div><div style="text-align:right"><button class="sm" id="cphex"></button></div></div>
+    <label id="l_name"></label><input id="rn" maxlength="60">
+    <div id="comps"></div><div class="ext" id="compsh"></div>
+    <div class="row"><div><label id="l_nozzle"></label><input id="tn" type="number" min="150" max="450"></div><div><label id="l_bed"></label><input id="tb" type="number" min="0" max="150"></div><div><label id="l_brand"></label><input id="rb" maxlength="40"></div></div>
+    <label id="l_note"></label><input id="rt" maxlength="300">
+    <div class="row" style="margin-top:12px"><button class="primary" id="save"></button><button id="reset"></button></div></div>
+   <div class="card"><h2 id="t_find"></h2><p class="sub" id="t_findh" style="margin-bottom:8px"></p>
+    <div class="row"><div style="flex:0 0 70px"><input type="color" id="tc" value="#d96aa7"></div><div><input id="th" maxlength="7" value="#D96AA7"></div>
+     <div><select id="tk"><option value="2"></option><option value="3" selected></option></select></div><div style="flex:0 0 auto"><button class="primary" id="go"></button></div></div>
+    <div id="found" style="margin-top:10px"></div></div>
+  </div>
+ </div>
+</div>
+<div id="p_rand" class="hide"><div class="card"><div class="row" style="align-items:flex-end">
+ <div><label id="l_rmode"></label><select id="rm"><option value="target"></option><option value="mix"></option></select></div>
+ <div><label id="l_rn"></label><select id="rc"><option>3</option><option selected>6</option><option>9</option><option>12</option></select></div>
+ <div><label id="l_rk"></label><select id="rk"><option value="2"></option><option value="3" selected></option></select></div>
+ <div style="flex:0 0 auto"><button class="primary" id="rgo"></button></div></div></div><div class="grid" id="rgrid"></div></div>
+<div id="p_rec" class="hide"><div class="card"><div class="row"><div style="flex:0 0 auto"><button id="exp"></button></div><div style="flex:0 0 auto"><button id="imp"></button></div><div style="flex:0 0 auto"><input type="file" id="impf" accept=".json,application/json"></div></div>
+ <textarea id="xj" rows="5" class="hide" style="margin-top:10px;font-family:ui-monospace,monospace;font-size:12px"></textarea>
+ <div class="row hide" id="xr" style="margin-top:8px"><button class="primary sm" id="xdo"></button><button class="sm" id="xcp"></button></div></div><div class="grid" id="rlist"></div></div>
+<div id="p_com" class="hide"><div class="card"><div class="row"><div><input id="cs" type="search"></div><div style="flex:0 0 auto"><button id="cr"></button></div></div><div class="ext" id="cinfo" style="margin-top:6px"></div></div><div class="grid" id="clist"></div></div>
+<div class="mo" id="mo"><div class="md"><h2 id="t_share"></h2><p class="sub" id="t_shareh"></p>
+ <label id="l_author"></label><input id="sa" maxlength="24"><label id="l_snote"></label><input id="sn" maxlength="300">
+ <label class="chk" style="margin-top:12px"><input type="checkbox" id="sc"><span id="t_cc0"></span></label>
+ <div class="row" style="margin-top:14px;justify-content:flex-end"><button id="sx"></button><button class="primary" id="sgo"></button></div></div></div>
+<script>
+const T={fr:{title:'Laboratoire de couleurs',intro:'Crée tes propres couleurs en mélangeant les bobines de ton stock, trouve la meilleure recette pour une couleur voulue, tire des couleurs au hasard et partage tes réussites.',
+ tlab:'Mon labo',trand:'Au hasard',trec:'Mes recettes',tcom:'Communauté',stock:'Mon stock',search:'Rechercher une bobine…',allmat:'Toutes les matières',hide:'Masquer les bobines vides',recipe:'Ma recette',name:'Nom de la couleur',
+ nozzle:'Buse (°C, facultatif)',bed:'Plateau (°C, facultatif)',brand:'Marque (facultatif)',note:'Note (facultatif)',save:'Enregistrer la recette',reset:'Tout effacer',copy:'Copier',copied:'Copié',
+ addh:'Clique sur une bobine du stock pour l\'ajouter (4 au maximum).',find:'Approcher une couleur',findh:'Choisis une couleur : le labo cherche la meilleure recette avec les bobines de ton stock.',k2:'2 bobines au plus',k3:'3 bobines au plus',go:'Chercher',
+ use:'Utiliser',open:'Ouvrir',del:'Supprimer',share:'Partager',add:'Ajouter à mes recettes',nostock:'Ton stock est vide ou illisible : ajoute des bobines dans Stellio.',
+ rmode:'Mode',rtarget:'Couleur aléatoire réalisable',rmix:'Mélange au hasard',rn:'Nombre',rk:'Bobines par mélange',rgo:'Générer',
+ exp:'Exporter',imp:'Importer (coller)',xdo:'Importer ces recettes',xcp:'Copier le JSON',empty:'Aucune recette pour le moment.',saved:'Recette enregistrée.',deleted:'Recette supprimée.',
+ imported:'{a} recette(s) ajoutée(s), {s} ignorée(s).',refresh:'Actualiser',csearch:'Rechercher une couleur, un auteur…',cinfo:'Profils publiés par la communauté (domaine public).',cnone:'Aucun profil pour le moment.',
+ have:'Tu as tout',miss:'Il manque {n} bobine(s)',by:'par',sh:'Partager cette recette',shh:'Elle sera visible par tous sur le site des profils, sans prix ni stock. Aucun compte n\'est nécessaire.',
+ author:'Pseudo affiché',snote:'Note pour les autres (facultatif)',cc0:'Je la publie dans le domaine public (CC0).',cancel:'Annuler',send:'Envoyer',sent:'Envoyée ! Elle apparaîtra sur le site après vérification.',
+ ext:'hors stock',de0:'Identique à l\'œil',de1:'Très proche',de2:'Proche',de3:'Approximatif',de4:'Éloigné',nocomp:'Ajoute au moins un filament.',needname:'Donne un nom à la couleur.',unitname:'Couleur',ph:'Collez ici le JSON',
+ cerr:'Liste indisponible pour le moment.',rbusy:'Calcul…',parts:'Parts (%)',unshare:'Retirer du site',unconfirm:'Confirmer le retrait ?',unshared:'Retrait demandé : la recette disparaît du site dans une à deux minutes.',ucancel:'Envoi annulé : la recette n\'était pas encore publiée.',ugone:'Cette recette n\'est plus sur le site.',sharedtag:'Partagée',minetag:'Ma recette'},
+en:{title:'Color lab',intro:'Create your own colors by mixing the spools of your stock, find the best recipe for a wanted color, roll random colors and share your successes.',
+ tlab:'My lab',trand:'Random',trec:'My recipes',tcom:'Community',stock:'My stock',search:'Search a spool…',allmat:'All materials',hide:'Hide empty spools',recipe:'My recipe',name:'Color name',
+ nozzle:'Nozzle (°C, optional)',bed:'Bed (°C, optional)',brand:'Brand (optional)',note:'Note (optional)',save:'Save recipe',reset:'Clear all',copy:'Copy',copied:'Copied',
+ addh:'Click a spool from your stock to add it (4 maximum).',find:'Match a color',findh:'Pick a color: the lab finds the best recipe with the spools of your stock.',k2:'2 spools at most',k3:'3 spools at most',go:'Search',
+ use:'Use',open:'Open',del:'Delete',share:'Share',add:'Add to my recipes',nostock:'Your stock is empty or unreadable: add spools in Stellio.',
+ rmode:'Mode',rtarget:'Achievable random color',rmix:'Random mix',rn:'Count',rk:'Spools per mix',rgo:'Generate',
+ exp:'Export',imp:'Import (paste)',xdo:'Import these recipes',xcp:'Copy JSON',empty:'No recipe yet.',saved:'Recipe saved.',deleted:'Recipe deleted.',
+ imported:'{a} recipe(s) added, {s} skipped.',refresh:'Refresh',csearch:'Search a color, an author…',cinfo:'Profiles published by the community (public domain).',cnone:'No profile yet.',
+ have:'You have everything',miss:'{n} spool(s) missing',by:'by',sh:'Share this recipe',shh:'It will be visible to everyone on the profiles site, without price or stock. No account needed.',
+ author:'Displayed nickname',snote:'Note for others (optional)',cc0:'I release it into the public domain (CC0).',cancel:'Cancel',send:'Send',sent:'Sent! It will appear on the site after review.',
+ ext:'not in stock',de0:'Identical to the eye',de1:'Very close',de2:'Close',de3:'Approximate',de4:'Far',nocomp:'Add at least one filament.',needname:'Give the color a name.',unitname:'Color',ph:'Paste the JSON here',
+ cerr:'List unavailable for now.',rbusy:'Computing…',parts:'Parts (%)',unshare:'Remove from site',unconfirm:'Confirm removal?',unshared:'Removal requested: the recipe disappears from the site within a minute or two.',ucancel:'Submission cancelled: the recipe was not published yet.',ugone:'This recipe is no longer on the site.',sharedtag:'Shared',minetag:'My recipe'}};
+let L='fr',stock=[],comps=[],recipes=[],comm=[],tab='lab',rand=[],shareRec=null;
+const $=id=>document.getElementById(id),t=(k,o)=>{let s=(T[L]||T.en)[k]||T.en[k]||k;if(o)for(const q in o)s=s.replace('{'+q+'}',o[q]);return s};
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const hexRGB=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)),rgbHex=c=>'#'+c.map(v=>Math.max(0,Math.min(255,Math.round(v))).toString(16).padStart(2,'0')).join('').toUpperCase();
+const lin=c=>c.map(v=>Math.pow(v/255,2.2));
+function mixParts(parts){let tw=0;parts.forEach(p=>tw+=p.w);tw=tw||1;const a=[0,0,0];parts.forEach(p=>{const l=lin(hexRGB(p.hex));for(let k=0;k<3;k++)a[k]+=p.w/tw*l[k]});return a.map(v=>Math.pow(v,1/2.2)*255)}
+function toLab(c){const f=v=>{v/=255;return v>0.04045?Math.pow((v+0.055)/1.055,2.4):v/12.92},r=f(c[0]),g=f(c[1]),b=f(c[2]);
+ let x=(r*0.4124+g*0.3576+b*0.1805)/0.95047,y=r*0.2126+g*0.7152+b*0.0722,z=(r*0.0193+g*0.1192+b*0.9505)/1.08883;const h=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116;x=h(x);y=h(y);z=h(z);return[116*y-16,500*(x-y),200*(y-z)]}
+const dE=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function pcts(ws){const tot=ws.reduce((a,b)=>a+b,0)||1,raw=ws.map(w=>w*100/tot),fl=raw.map(Math.floor);let rest=100-fl.reduce((a,b)=>a+b,0);raw.map((r,k)=>[r-fl[k],k]).sort((a,b)=>b[0]-a[0]).forEach(([,k])=>{if(rest>0&&ws[k]>0){fl[k]++;rest--}});return fl}
+const deLabel=d=>d<2?t('de0'):d<5?t('de1'):d<10?t('de2'):d<20?t('de3'):t('de4');
+function msg(x,cls){const m=$('msg');m.textContent=x||'';m.className=cls||''}
+async function api(path,body){try{const d=body?await window.stellio.api(path,'json',{method:'POST',body}):await window.stellio.api(path);return d||{}}catch(e){return{error:String(e&&e.message||e)}}}
+function copyText(txt){const done=()=>msg(t('copied'));try{navigator.clipboard.writeText(txt).then(done,fb)}catch(e){fb()}
+ function fb(){const x=document.createElement('textarea');x.value=txt;document.body.appendChild(x);x.select();try{document.execCommand('copy');done()}catch(e){}x.remove()}}
+async function loadStock(){
+ try{const d=await window.stellio.api('/api/filament/spools'),map=new Map();
+  (d.slots||[]).forEach(s=>{let hx=String(s.color_hex||'').trim();if(/^[0-9a-f]{6}$/i.test(hx))hx='#'+hx;if(!/^#[0-9a-f]{6}$/i.test(hx))return;hx=hx.toUpperCase();
+   const key=[s.name,s.material,hx].join('|'),rem=(s.remaining_g==null?null:+s.remaining_g);
+   if(map.has(key)){const o=map.get(key);o.rem=(o.rem==null||rem==null)?null:o.rem+rem}else map.set(key,{hex:hx,name:s.name||hx,brand:s.brand||'',type:s.material||'PLA',rem})});
+  stock=[...map.values()]}catch(e){stock=[]}
+ const mats=[...new Set(stock.map(s=>s.type).filter(Boolean))].sort();
+ $('pm').innerHTML='<option value="">'+esc(t('allmat'))+'</option>'+mats.map(x=>'<option>'+esc(x)+'</option>').join('');renderStock()}
+function pool(){const hide=$('ph').checked;return stock.filter(s=>!hide||s.rem==null||s.rem>0)}
+function renderStock(){const q=$('ps').value.trim().toLowerCase(),mat=$('pm').value,box=$('stock');
+ const l=pool().filter(s=>(!mat||s.type===mat)&&(!q||(s.name+' '+s.type+' '+s.brand).toLowerCase().includes(q)));
+ box.innerHTML=l.length?l.map((s,i)=>'<button type="button" class="sp" data-i="'+stock.indexOf(s)+'"><i class="sw" style="background:'+esc(s.hex)+'"></i><span>'+esc(s.name)+'</span><small>'+esc(s.type)+(s.rem!=null?' · '+Math.round(s.rem)+' g':'')+'</small></button>').join(''):'<div class="ext">'+esc(t('nostock'))+'</div>';
+ box.querySelectorAll('.sp').forEach(b=>b.onclick=()=>{const s=stock[+b.dataset.i];addComp({hex:s.hex,name:s.name,brand:s.brand,type:s.type})})}
+function addComp(c){if(comps.length>=4)return;if(comps.some(x=>x.hex===c.hex&&x.name===c.name))return;comps.push(Object.assign({w:comps.length?50:100},c));if(comps.length===2&&comps[0].w===100)comps[0].w=50;renderLab()}
+const inStock=c=>stock.some(s=>dE(toLab(hexRGB(s.hex)),toLab(hexRGB(c.hex)))<6);
+function curRecipe(){const ps=pcts(comps.map(c=>c.w)),types={};comps.forEach(c=>types[c.type]=(types[c.type]||0)+1);
+ const mat=Object.keys(types).sort((a,b)=>types[b]-types[a])[0]||'PLA',nz=+$('tn').value,bd=$('tb').value===''?null:+$('tb').value,temps={};if($('tn').value!=='')temps.nozzle=nz;if(bd!==null)temps.bed=bd;
+ return{name:$('rn').value.trim(),brand:$('rb').value.trim(),material:mat,color:rgbHex(mixParts(comps.map(c=>({hex:c.hex,w:c.w})))),diameter:1.75,temps,note:$('rt').value.trim(),
+  mix:comps.filter((c,i)=>ps[i]>0).map(c=>({name:c.name,brand:c.brand||'',material:c.type,color:c.hex,pct:ps[comps.indexOf(c)]}))}}
+function renderLab(){
+ const ps=pcts(comps.map(c=>c.w)),rgb=comps.length?mixParts(comps.map(c=>({hex:c.hex,w:c.w}))):[40,44,52];
+ $('prev').style.background=rgbHex(rgb);$('hexv').textContent=comps.length?rgbHex(rgb):'—';$('rgbv').textContent=comps.length?'RVB '+rgb.map(Math.round).join(' · '):'';
+ $('comps').innerHTML=comps.map((c,i)=>'<div class="comp"><i class="sw" style="background:'+esc(c.hex)+'"></i><span class="n" title="'+esc(c.name)+'">'+esc(c.name)+(inStock(c)?'':' <span class="ext">('+esc(t('ext'))+')</span>')+'</span><input type="range" min="1" max="100" value="'+c.w+'" data-i="'+i+'"><b>'+ps[i]+' %</b><button class="sm" data-x="'+i+'">✕</button></div>').join('');
+ $('compsh').textContent=comps.length?'':t('addh');
+ $('comps').querySelectorAll('input[type=range]').forEach(r=>r.oninput=()=>{comps[+r.dataset.i].w=+r.value;updPrev(r)});
+ $('comps').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{comps.splice(+b.dataset.x,1);renderLab()})}
+function updPrev(){const ps=pcts(comps.map(c=>c.w)),rgb=mixParts(comps.map(c=>({hex:c.hex,w:c.w})));
+ $('prev').style.background=rgbHex(rgb);$('hexv').textContent=rgbHex(rgb);$('rgbv').textContent='RVB '+rgb.map(Math.round).join(' · ');
+ $('comps').querySelectorAll('.comp b').forEach((b,i)=>b.textContent=ps[i]+' %')}
+function solve(target,k,top){
+ const tl=toLab(target),all=pool().map(s=>({s,lin:lin(hexRGB(s.hex)),lab:toLab(hexRGB(s.hex))}));if(!all.length)return[];
+ const cand=all.slice().sort((a,b)=>dE(a.lab,tl)-dE(b.lab,tl)).slice(0,26),res=[];
+ const ev=(parts)=>{const a=[0,0,0];parts.forEach(p=>{for(let q=0;q<3;q++)a[q]+=p.w/100*p.c.lin[q]});const rgb=a.map(v=>Math.pow(v,1/2.2)*255);return{rgb,de:dE(toLab(rgb),tl)}};
+ const push=(parts)=>{const e=ev(parts);res.push({parts:parts.map(p=>({s:p.c.s,w:p.w})),rgb:e.rgb,de:e.de})};
+ for(const c of cand)push([{c,w:100}]);
+ if(k>=2)for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let w=5;w<=95;w+=5)push([{c:cand[i],w},{c:cand[j],w:100-w}]);
+ if(k>=3)for(let i=0;i<cand.length;i++)for(let j=i+1;j<cand.length;j++)for(let m=j+1;m<cand.length;m++)for(let a=10;a<=80;a+=10)for(let b=10;a+b<=90;b+=10)push([{c:cand[i],w:a},{c:cand[j],w:b},{c:cand[m],w:100-a-b}]);
+ res.sort((a,b)=>a.de-b.de);const seen=new Set(),out=[];
+ for(const r of res){const key=r.parts.map(p=>p.s.hex+p.s.name).sort().join('|');if(seen.has(key))continue;seen.add(key);out.push(r);if(out.length>=top)break}
+ return out}
+function resultCard(r,extra){const ps=r.parts.map(p=>p.w),name=r.parts.map(p=>p.s.name).join(' + ');
+ return'<div class="rc"><div class="top" style="background:'+esc(rgbHex(r.rgb))+'"></div><div class="in"><div class="nm">'+esc(rgbHex(r.rgb))+'</div><small class="mx" title="'+esc(name)+'">'+r.parts.map(p=>esc(p.s.name)+' '+p.w+' %').join(' + ')+'</small><div class="tg"><span class="tag">'+esc(deLabel(r.de))+'</span></div>'+(extra||'')+'</div></div>'}
+function fromResult(r){comps=r.parts.map(p=>({hex:p.s.hex,name:p.s.name,brand:p.s.brand||'',type:p.s.type,w:p.w}));renderLab();setTab('lab')}
+function runFind(){if(!pool().length){$('found').innerHTML='<div class="ext">'+esc(t('nostock'))+'</div>';return}
+ const hx=$('th').value.trim().toUpperCase();if(!/^#[0-9A-F]{6}$/.test(hx)){return}
+ $('found').innerHTML='<div class="ext">'+esc(t('rbusy'))+'</div>';
+ setTimeout(()=>{const res=solve(hexRGB(hx),+$('tk').value,5);window._found=res;
+  $('found').innerHTML='<div class="grid">'+res.map((r,i)=>resultCard(r,'<div class="btns"><button class="sm primary" data-u="'+i+'">'+esc(t('use'))+'</button></div>')).join('')+'</div>';
+  $('found').querySelectorAll('[data-u]').forEach(b=>b.onclick=()=>fromResult(window._found[+b.dataset.u]))},20)}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function hsl2rgb(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[f(0)*255,f(8)*255,f(4)*255]}
+function runRand(){if(!pool().length){$('rgrid').innerHTML='<div class="ext">'+esc(t('nostock'))+'</div>';return}
+ const n=+$('rc').value,k=+$('rk').value,mode=$('rm').value,out=[],P=pool();
+ if(mode==='target'){for(let i=0;i<n*3&&out.length<n;i++){const rgb=hsl2rgb(rnd(0,360),rnd(0.3,0.95),rnd(0.28,0.78)),r=solve(rgb,k,1)[0];if(r&&!out.some(o=>Math.abs(o.rgb[0]-r.rgb[0])+Math.abs(o.rgb[1]-r.rgb[1])+Math.abs(o.rgb[2]-r.rgb[2])<40))out.push(r)}}
+ else{for(let i=0;i<n;i++){const cnt=Math.min(k,P.length),pick=P.slice().sort(()=>Math.random()-0.5).slice(0,cnt),ws=pcts(pick.map(()=>rnd(1,10).valueOf())).map(w=>Math.max(5,w)),tot=ws.reduce((a,b)=>a+b,0),w2=ws.map(w=>Math.round(w*100/tot));w2[0]+=100-w2.reduce((a,b)=>a+b,0);
+  const parts=pick.map((s,q)=>({s,w:w2[q]})),rgb=mixParts(parts.map(p=>({hex:p.s.hex,w:p.w})));out.push({parts,rgb,de:0})}}
+ rand=out;$('rgrid').innerHTML=out.map((r,i)=>resultCard(r,'<div class="btns"><button class="sm primary" data-o="'+i+'">'+esc(t('open'))+'</button><button class="sm" data-s="'+i+'">'+esc(t('save'))+'</button></div>')).join('');
+ $('rgrid').querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>fromResult(rand[+b.dataset.o]));
+ $('rgrid').querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{const r=rand[+b.dataset.s];saveRecipe(recFromResult(r,t('unitname')+' '+rgbHex(r.rgb).slice(1)))})}
+function recFromResult(r,name){return{name,brand:'',material:r.parts[0].s.type||'PLA',color:rgbHex(r.rgb),diameter:1.75,note:'',mix:r.parts.map(p=>({name:p.s.name,brand:p.s.brand||'',material:p.s.type,color:p.s.hex,pct:p.w}))}}
+async function saveRecipe(rec){const d=await api('/api/x/color-lab/recipes',{action:'save',recipe:rec});if(d.error){msg(d.error,'err');return false}msg(t('saved'));await loadRecipes();return true}
+async function loadRecipes(){const d=await api('/api/x/color-lab/recipes');recipes=d.recipes||[];renderRecipes()}
+function recCard(r,btns,extra){return'<div class="rc"><div class="top" style="background:'+esc(r.color)+'"></div><div class="in"><div class="nm">'+esc(r.name)+'</div><small class="meta">'+esc(r.material)+' · '+esc(r.color)+(r.author?' · '+esc(t('by'))+' '+esc(r.author):'')+'</small>'+
+ '<div class="bar">'+r.mix.map(p=>'<div style="flex:'+p.pct+';background:'+esc(p.color)+'"></div>').join('')+'</div><small class="mx">'+r.mix.map(p=>esc(p.name)+' '+p.pct+' %').join(' + ')+'</small><div class="tg">'+(extra||'')+'</div><small class="meta" style="min-height:1.35em">'+(r.note?esc(r.note):'')+'</small>'+'<div class="btns">'+btns+'</div></div></div>'}
+function openRecipe(r){comps=r.mix.map(p=>({hex:p.color,name:p.name,brand:p.brand||'',type:p.material,w:p.pct}));$('rn').value=r.name;$('rb').value=r.brand||'';$('rt').value=r.note||'';$('tn').value=(r.temps&&r.temps.nozzle)||'';$('tb').value=(r.temps&&r.temps.bed!=null)?r.temps.bed:'';renderLab();setTab('lab')}
+function renderRecipes(){const box=$('rlist');
+ box.innerHTML=recipes.length?recipes.map((r,i)=>recCard(r,'<button class="sm primary" data-o="'+i+'">'+esc(t('open'))+'</button><button class="sm" data-sh="'+i+'">'+esc(t('share'))+'</button>'+(r.shared?'<button class="sm" data-u="'+esc(r.id)+'">'+esc(t('unshare'))+'</button>':'')+'<button class="sm" data-d="'+i+'">'+esc(t('del'))+'</button>',r.shared?'<span class="tag">'+esc(t('sharedtag'))+'</span>':'')).join(''):'<div class="ext">'+esc(t('empty'))+'</div>';
+ box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openRecipe(recipes[+b.dataset.o]));
+ box.querySelectorAll('[data-sh]').forEach(b=>b.onclick=()=>{shareRec=recipes[+b.dataset.sh];$('mo').classList.add('on')});
+ bindUnshare(box);
+ box.querySelectorAll('[data-d]').forEach(b=>b.onclick=async()=>{await api('/api/x/color-lab/recipes',{action:'delete',id:recipes[+b.dataset.d].id});msg(t('deleted'));loadRecipes()})}
+function bindUnshare(box){box.querySelectorAll('[data-u]').forEach(b=>{let armed=false,tm=0;const label=b.textContent;
+ b.onclick=async()=>{if(!armed){armed=true;b.textContent=t('unconfirm');b.classList.add('primary');tm=setTimeout(()=>{armed=false;b.textContent=label;b.classList.remove('primary')},4000);return}
+  clearTimeout(tm);b.disabled=true;const d=await api('/api/x/color-lab/unshare',{id:b.dataset.u});
+  if(d.error){msg(d.error,'err');b.disabled=false;armed=false;b.textContent=label;b.classList.remove('primary');return}
+  msg(d.status==='cancelled'?t('ucancel'):d.status==='gone'?t('ugone'):t('unshared'));comm=[];await loadRecipes();if(tab==='com')loadCommunity(true)}})}
+async function loadCommunity(force){$('cinfo').textContent=t('cinfo');const d=await api('/api/x/color-lab/community'+(force?'?refresh=1':''));comm=d.profiles||[];if(d.error)$('cinfo').textContent=t('cerr');renderCommunity()}
+function renderCommunity(){const q=$('cs').value.trim().toLowerCase(),box=$('clist'),l=comm.filter(r=>!q||(r.name+' '+r.author+' '+r.material+' '+r.mix.map(p=>p.name).join(' ')).toLowerCase().includes(q));
+ box.innerHTML=l.length?l.map((r,i)=>{const miss=r.mix.filter(p=>!inStock({hex:p.color})).length;
+  return recCard(r,'<button class="sm primary" data-a="'+comm.indexOf(r)+'">'+esc(t('add'))+'</button><button class="sm" data-o="'+comm.indexOf(r)+'">'+esc(t('open'))+'</button>'+(r.mine?'<button class="sm" data-u="'+esc(r.id)+'">'+esc(t('unshare'))+'</button>':''),(r.mine?'<span class="tag">'+esc(t('minetag'))+'</span> ':'')+'<small class="'+(miss?'warn':'ok')+'">'+esc(miss?t('miss',{n:miss}):t('have'))+'</small>')}).join(''):'<div class="ext">'+esc(t('cnone'))+'</div>';
+ bindUnshare(box);
+ box.querySelectorAll('[data-a]').forEach(b=>b.onclick=async()=>{const r=comm[+b.dataset.a];await saveRecipe({name:r.name,brand:r.brand,material:r.material,color:r.color,diameter:r.diameter,temps:r.temps,note:r.note,mix:r.mix})});
+ box.querySelectorAll('[data-o]').forEach(b=>b.onclick=()=>openRecipe(comm[+b.dataset.o]))}
+function setTab(k){tab=k;['lab','rand','rec','com'].forEach(x=>$('p_'+x).classList.toggle('hide',x!==k));drawTabs();if(k==='rec')loadRecipes();if(k==='com'&&!comm.length)loadCommunity(false)}
+function drawTabs(){const l=[['lab','tlab'],['rand','trand'],['rec','trec'],['com','tcom']];$('tabs').innerHTML=l.map(([k,x])=>'<button type="button" class="'+(k===tab?'on':'')+'" data-k="'+k+'">'+esc(t(x))+'</button>').join('');$('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>setTab(b.dataset.k))}
+function labels(){const m={t_title:'title',t_intro:'intro',t_stock:'stock',t_hide:'hide',t_recipe:'recipe',l_name:'name',l_nozzle:'nozzle',l_bed:'bed',l_brand:'brand',l_note:'note',t_find:'find',t_findh:'findh',l_rmode:'rmode',l_rn:'rn',l_rk:'rk',t_share:'sh',t_shareh:'shh',l_author:'author',l_snote:'snote',t_cc0:'cc0'};
+ for(const k in m)$(k).textContent=t(m[k]);
+ $('ps').placeholder=t('search');$('cs').placeholder=t('csearch');$('cphex').textContent=t('copy');$('save').textContent=t('save');$('reset').textContent=t('reset');$('go').textContent=t('go');
+ $('tk').options[0].textContent=t('k2');$('tk').options[1].textContent=t('k3');$('rk').options[0].textContent=t('k2');$('rk').options[1].textContent=t('k3');
+ $('rm').options[0].textContent=t('rtarget');$('rm').options[1].textContent=t('rmix');$('rgo').textContent=t('rgo');$('exp').textContent=t('exp');$('imp').textContent=t('imp');$('xdo').textContent=t('xdo');$('xcp').textContent=t('xcp');$('cr').textContent=t('refresh');
+ $('sx').textContent=t('cancel');$('sgo').textContent=t('send');$('xj').placeholder=t('ph');drawTabs();renderLab()}
+function bind(){
+ $('ps').oninput=renderStock;$('pm').onchange=renderStock;$('ph').onchange=renderStock;
+ $('cphex').onclick=()=>{if(comps.length)copyText($('hexv').textContent)};
+ $('reset').onclick=()=>{comps=[];$('rn').value='';$('rb').value='';$('rt').value='';$('tn').value='';$('tb').value='';renderLab()};
+ $('save').onclick=async()=>{if(!comps.length){msg(t('nocomp'),'err');return}const r=curRecipe();if(!r.name){msg(t('needname'),'err');return}await saveRecipe(r)};
+ $('tc').oninput=()=>{$('th').value=$('tc').value.toUpperCase()};$('th').oninput=()=>{if(/^#[0-9a-fA-F]{6}$/.test($('th').value))$('tc').value=$('th').value};$('go').onclick=runFind;$('rgo').onclick=runRand;
+ $('exp').onclick=()=>{$('xj').classList.remove('hide');$('xr').classList.remove('hide');$('xj').value=JSON.stringify({v:1,profiles:recipes.map(r=>{const c=Object.assign({},r);delete c.id;return c})},null,1);$('xdo').classList.add('hide');$('xcp').classList.remove('hide')};
+ $('imp').onclick=()=>{$('xj').classList.remove('hide');$('xr').classList.remove('hide');$('xj').value='';$('xdo').classList.remove('hide');$('xcp').classList.add('hide');$('xj').focus()};
+ $('xcp').onclick=()=>copyText($('xj').value);
+ $('xdo').onclick=async()=>{let raw;try{raw=JSON.parse($('xj').value)}catch(e){msg('JSON invalide','err');return}const list=Array.isArray(raw)?raw:(raw.profiles||(raw.mix?[raw]:[]));
+  const d=await api('/api/x/color-lab/recipes',{action:'import',recipes:list});if(d.error){msg(d.error,'err');return}msg(t('imported',{a:d.added,s:d.skipped}));$('xj').value='';loadRecipes()};
+ $('impf').onchange=e=>{const f=e.target.files[0];if(!f)return;const rd=new FileReader();rd.onload=()=>{$('imp').click();$('xj').value=String(rd.result||'').slice(0,2000000)};rd.readAsText(f)};
+ $('cs').oninput=renderCommunity;$('cr').onclick=()=>loadCommunity(true);
+ $('sx').onclick=()=>$('mo').classList.remove('on');
+ $('sgo').onclick=async()=>{if(!shareRec)return;$('sgo').disabled=true;const rec=Object.assign({},shareRec,{note:$('sn').value.trim()||shareRec.note});
+  const d=await api('/api/x/color-lab/share',{recipe:rec,author:$('sa').value.trim(),consent:$('sc').checked});$('sgo').disabled=false;
+  if(d.error){msg(d.error,'err');return}$('mo').classList.remove('on');msg(t('sent'));loadRecipes()}}
+document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();bind();await loadStock();await loadRecipes()});
+</script>

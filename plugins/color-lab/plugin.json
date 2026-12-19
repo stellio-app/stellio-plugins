@@ -1,0 +1,33 @@
+{
+  "id": "color-lab",
+  "name": "Color lab",
+  "version": "1.0.1",
+  "api": 1,
+  "author": "Stellio",
+  "description": {
+    "fr": "Crée tes couleurs en mélangeant les bobines de ton stock, trouve la meilleure recette, tire des couleurs au hasard et partage-les.",
+    "en": "Create your own colors by mixing your stock spools, find the best recipe, roll random colors and share them.",
+    "de": "Erstelle eigene Farben aus den Spulen deines Bestands, finde das beste Rezept, würfle Zufallsfarben und teile sie.",
+    "es": "Crea tus colores mezclando las bobinas de tu stock, encuentra la mejor receta, genera colores al azar y compártelos.",
+    "pt": "Cria as tuas cores misturando as bobinas do stock, encontra a melhor receita, gera cores ao acaso e partilha-as.",
+    "it": "Crea i tuoi colori mescolando le bobine in stock, trova la ricetta migliore, genera colori casuali e condividili.",
+    "zh": "用库存耗材混合出自己的颜色，找到最佳配方，随机生成颜色并分享。",
+    "ja": "在庫のフィラメントを混ぜて独自の色を作り、最適なレシピを探し、ランダムな色を生成して共有します。"
+  },
+  "host": {
+    "modules": [
+      "color_lab"
+    ]
+  },
+  "permissions": [
+    "ui",
+    "api:read",
+    "api:write",
+    "network"
+  ],
+  "ui": {
+    "title": "Color lab",
+    "icon": "fa-palette",
+    "entry": "lab.html"
+  }
+}
