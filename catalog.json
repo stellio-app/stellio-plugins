@@ -180,6 +180,33 @@
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/fill-inlay/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/fill-inlay"
+    },
+    {
+      "id": "color-lab",
+      "name": "Color lab",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-lab-1.0.0/color-lab-1.0.0.zip",
+      "sha256": "0cca1331ea53d4430ecb7ff56506e983bdc62e3af9623c5b8d9c7773da6c10c4",
+      "signature": "38beff62cd572f670b65dce9158891f1cf5e327569fc017e71313e9fec1f01d05c6976d454c8cf28dd412445343e6b8e3edf360fa1d18d7f77c1bc9b2196560e",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write",
+        "network"
+      ],
+      "description": {
+        "fr": "Crée tes couleurs en mélangeant les bobines de ton stock, trouve la meilleure recette, tire des couleurs au hasard et partage-les.",
+        "en": "Create your own colors by mixing your stock spools, find the best recipe, roll random colors and share them.",
+        "de": "Erstelle eigene Farben aus den Spulen deines Bestands, finde das beste Rezept, würfle Zufallsfarben und teile sie.",
+        "es": "Crea tus colores mezclando las bobinas de tu stock, encuentra la mejor receta, genera colores al azar y compártelos.",
+        "pt": "Cria as tuas cores misturando as bobinas do stock, encontra a melhor receita, gera cores ao acaso e partilha-as.",
+        "it": "Crea i tuoi colori mescolando le bobine in stock, trova la ricetta migliore, genera colori casuali e condividili.",
+        "zh": "用库存耗材混合出自己的颜色，找到最佳配方，随机生成颜色并分享。",
+        "ja": "在庫のフィラメントを混ぜて独自の色を作り、最適なレシピを探し、ランダムな色を生成して共有します。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/color-lab/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/color-lab"
     }
   ]
 }
