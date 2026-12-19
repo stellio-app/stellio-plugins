@@ -12,6 +12,7 @@
 - Automatic region detection (sensitivity slider, target region count) and export profiles: Orca / Bambu (16 filaments), Snapmaker Orca (4), PrusaSlicer (8; experimental)
 - Image stamp ("Image" tool, also Stencil › Image; option to ignore a white background): place a picture (a face on a figurine, a logo…) on the model, either as a one-colour shape or keeping the image colours matched to the filaments you picked; the image is sampled at full resolution and the mesh is subdivided only along colour edges (quality Standard / High / Maximum), the filament of each image colour can be chosen, and the stamp preview disappears when the pointer leaves the view
 - Share of each filament shown while you paint; the original file is never modified
+- Color lab recipes: the "Color lab recipes" panel lists the recipes of the Color lab plugin; one click adds the base filaments to the palette and creates the mix, which is sent to the slicer as a mixed-filament formula (Orca / Bambu and Snapmaker Orca profiles, not PrusaSlicer)
 - Needs the `ui`, `api:read` and `api:write` permissions (writes only the new 3MF), no network
 
 Signed plugin with built-in code: it installs only if its signature is valid and Stellio trusts the key (Stellio 1.2.0 or later).
@@ -29,6 +30,7 @@ Outil d'impression 3D pour Stellio (menu **Plugins**). Peint un modèle STL / 3M
 - Détection automatique des régions (sensibilité, nombre de régions visé) et profils d'export : Orca / Bambu (16 filaments), Snapmaker Orca (4), PrusaSlicer (8 ; expérimental)
 - Tampon d'image (outil « Image », aussi Pochoir › Image ; option pour ignorer un fond blanc) : pose une image (un visage sur une figurine, un logo…) sur le modèle, en une seule couleur ou en gardant les couleurs de l'image réparties sur les filaments choisis ; l'image est lue en pleine résolution et le maillage n'est subdivisé que le long des contours de couleur (qualité Standard / Haute / Maximale), le filament de chaque couleur de l'image se choisit, et l'aperçu du tampon disparaît quand la souris quitte la vue
 - Part de chaque filament affichée pendant la peinture ; le fichier d'origine n'est jamais modifié
+- Recettes Color lab : le panneau « Recettes Color lab » liste les recettes du plugin Color lab ; un clic ajoute les filaments de base à la palette et crée le mélange, envoyé au slicer sous forme de formule de filament mixte (profils Orca / Bambu et Snapmaker Orca, pas PrusaSlicer)
 - Permissions `ui`, `api:read`, `api:write` (n'écrit que le nouveau 3MF), aucun réseau
 
 Plugin signé à code intégré : il ne s'installe que si sa signature est valide et que Stellio fait confiance à la clé (Stellio 1.2.0 ou plus).
