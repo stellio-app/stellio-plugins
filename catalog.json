@@ -184,11 +184,11 @@
     {
       "id": "color-lab",
       "name": "Color lab",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-lab-1.0.2/color-lab-1.0.2.zip",
-      "sha256": "d503c395de6b6c2be615bb0830a93de079c76f6a9314c307c8d832f9389bb7d8",
-      "signature": "bb34cc0915c1e2339fb778e82ea701834a14728090ad4de3bc8232a7c01cbf2a4dfeba3e19cc0bd225e0f8aa7544f429453f5a023aee19518be64c717e548d00",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-lab-1.0.3/color-lab-1.0.3.zip",
+      "sha256": "badd1787bb3f668f55aa4f5e8c7c4b7c3c621a453a427ffcaf2f556be1093013",
+      "signature": "e9c7fe0374dcfa6b7a54f444f3bcf8271ea627754441987646481c792ad447b607b715110960c56cb95c4dfb891e989a5fec63501dfd27bdde7b507499913908",
       "permissions": [
         "ui",
         "api:read",
