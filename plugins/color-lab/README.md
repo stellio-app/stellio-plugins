@@ -8,7 +8,7 @@
 Color mixing lab for Stellio, built on the spools of your own filament stock. Opens from the **Plugins** menu in the left bar.
 
 - My lab: pick up to 4 spools, set their shares with sliders, see the resulting color live (same blending as the Paint stock mixer), add temperatures and a note, save the recipe
-- Match a color: pick any color and the lab finds the best recipe (1 to 3 spools, 5 % steps) with the spools you really own, with its distance to the target
+- Match a color: pick any color and the lab finds the best recipe (1 to 3 spools, 5 % steps) with the spools you really own, with its distance to the target, plus a line with the best possible recipe from common generic spools, even if you do not own them
 - Random: an achievable random color, or a random mix of your spools
 - My recipes: export and import as JSON, recipes already present are skipped
 - Community: recipes shared by other makers (CC0), each card tells whether you own every spool of the mix
@@ -28,7 +28,7 @@ License: GNU AGPL v3.
 Laboratoire de mélange de couleurs pour Stellio, basé sur les bobines de votre propre stock de filament. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
 - Mon labo : choisissez jusqu'à 4 bobines, réglez leurs parts avec les curseurs, voyez la couleur obtenue en direct (même mélange que celui de Paint stock), ajoutez températures et note, enregistrez la recette
-- Approcher une couleur : choisissez une couleur et le labo trouve la meilleure recette (1 à 3 bobines, par pas de 5 %) avec les bobines que vous possédez, avec l'écart par rapport à la cible
+- Approcher une couleur : choisissez une couleur et le labo trouve la meilleure recette (1 à 3 bobines, par pas de 5 %) avec les bobines que vous possédez, avec l'écart par rapport à la cible, et une ligne avec la meilleure recette possible à partir de bobines courantes, même si vous ne les possédez pas
 - Au hasard : une couleur aléatoire réalisable, ou un mélange aléatoire de vos bobines
 - Mes recettes : export et import en JSON, les recettes déjà présentes sont ignorées
 - Communauté : recettes partagées par d'autres makers (CC0), chaque carte indique si vous possédez toutes les bobines du mélange
@@ -48,7 +48,7 @@ Licence : GNU AGPL v3.
 Farbmisch-Labor für Stellio, basierend auf den Spulen Ihres eigenen Filamentbestands. Wird über das Menü **Plugins** in der linken Leiste geöffnet.
 
 - Mein Labor: bis zu 4 Spulen wählen, Anteile mit Reglern einstellen, die Mischfarbe live sehen (gleiche Mischung wie im Paint-stock-Mixer), Temperaturen und Notiz hinzufügen, Rezept speichern
-- Farbe annähern: Beliebige Farbe wählen; das Labor findet das beste Rezept (1 bis 3 Spulen, 5-%-Schritte) mit den Spulen, die Sie wirklich besitzen, samt Abstand zum Ziel
+- Farbe annähern: Beliebige Farbe wählen; das Labor findet das beste Rezept (1 bis 3 Spulen, 5-%-Schritte) mit den Spulen, die Sie wirklich besitzen, samt Abstand zum Ziel und einer Zeile mit dem bestmöglichen Rezept aus gängigen Standardspulen, auch wenn Sie diese nicht besitzen
 - Zufall: eine erreichbare Zufallsfarbe oder eine zufällige Mischung Ihrer Spulen
 - Meine Rezepte: Export und Import als JSON, vorhandene Rezepte werden übersprungen
 - Community: Rezepte anderer Maker (CC0), jede Karte zeigt, ob Sie alle Spulen der Mischung besitzen
@@ -68,7 +68,7 @@ Lizenz: GNU AGPL v3.
 Laboratorio de mezcla de colores para Stellio, basado en las bobinas de su propio stock de filamento. Se abre desde el menú **Plugins** de la barra izquierda.
 
 - Mi laboratorio: elija hasta 4 bobinas, ajuste sus proporciones con los controles, vea el color resultante en directo (misma mezcla que el mezclador de Paint stock), añada temperaturas y nota, guarde la receta
-- Aproximar un color: elija cualquier color y el laboratorio busca la mejor receta (1 a 3 bobinas, pasos del 5 %) con las bobinas que realmente tiene, con su distancia al objetivo
+- Aproximar un color: elija cualquier color y el laboratorio busca la mejor receta (1 a 3 bobinas, pasos del 5 %) con las bobinas que realmente tiene, con su distancia al objetivo y una línea con la mejor receta posible con bobinas genéricas habituales, aunque no las tenga
 - Al azar: un color aleatorio alcanzable o una mezcla aleatoria de sus bobinas
 - Mis recetas: exportar e importar en JSON, las recetas ya presentes se omiten
 - Comunidad: recetas compartidas por otros makers (CC0), cada tarjeta indica si posee todas las bobinas de la mezcla
@@ -88,7 +88,7 @@ Licencia: GNU AGPL v3.
 Laboratório de mistura de cores para o Stellio, baseado nas bobinas do seu próprio stock de filamento. Abre-se a partir do menu **Plugins** da barra esquerda.
 
 - O meu laboratório: escolha até 4 bobinas, ajuste as proporções com os controlos, veja a cor resultante em direto (mesma mistura do misturador do Paint stock), adicione temperaturas e nota, guarde a receita
-- Aproximar uma cor: escolha qualquer cor e o laboratório procura a melhor receita (1 a 3 bobinas, passos de 5 %) com as bobinas que realmente possui, com a distância ao alvo
+- Aproximar uma cor: escolha qualquer cor e o laboratório procura a melhor receita (1 a 3 bobinas, passos de 5 %) com as bobinas que realmente possui, com a distância ao alvo e uma linha com a melhor receita possível com bobinas genéricas comuns, mesmo que não as possua
 - Aleatório: uma cor aleatória alcançável ou uma mistura aleatória das suas bobinas
 - As minhas receitas: exportar e importar em JSON, as receitas já existentes são ignoradas
 - Comunidade: receitas partilhadas por outros makers (CC0), cada cartão indica se possui todas as bobinas da mistura
@@ -108,7 +108,7 @@ Licença: GNU AGPL v3.
 Laboratorio di miscelazione dei colori per Stellio, basato sulle bobine del vostro stock di filamento. Si apre dal menu **Plugins** della barra a sinistra.
 
 - Il mio laboratorio: scegliete fino a 4 bobine, regolate le proporzioni con i cursori, vedete il colore ottenuto in tempo reale (stessa miscela del miscelatore di Paint stock), aggiungete temperature e nota, salvate la ricetta
-- Avvicinare un colore: scegliete un colore qualsiasi e il laboratorio trova la ricetta migliore (da 1 a 3 bobine, passi del 5 %) con le bobine che possedete davvero, con la distanza dall'obiettivo
+- Avvicinare un colore: scegliete un colore qualsiasi e il laboratorio trova la ricetta migliore (da 1 a 3 bobine, passi del 5 %) con le bobine che possedete davvero, con la distanza dall'obiettivo e una riga con la migliore ricetta possibile con bobine generiche comuni, anche se non le possedete
 - Casuale: un colore casuale realizzabile oppure una miscela casuale delle vostre bobine
 - Le mie ricette: esportazione e importazione in JSON, le ricette già presenti vengono ignorate
 - Comunità: ricette condivise da altri maker (CC0), ogni scheda indica se possedete tutte le bobine della miscela
@@ -128,7 +128,7 @@ Licenza: GNU AGPL v3.
 适用于 Stellio 的混色实验室，基于您自己的耗材库存线材。从左侧栏的 **Plugins** 菜单打开。
 
 - 我的实验室：最多选择 4 卷耗材，用滑块调整比例，实时查看混合后的颜色（与 Paint stock 混色器相同的混合方式），添加温度和备注，保存配方
-- 逼近颜色：选择任意颜色，实验室会用您实际拥有的耗材找出最佳配方（1 至 3 卷，5 % 步长），并显示与目标的差距
+- 逼近颜色：选择任意颜色，实验室会用您实际拥有的耗材找出最佳配方（1 至 3 卷，5 % 步长），并显示与目标的差距，另附一行用常见通用耗材得出的最佳配方，即使您没有这些耗材
 - 随机：可实现的随机颜色，或您耗材的随机混合
 - 我的配方：以 JSON 导出和导入，已存在的配方会被跳过
 - 社区：其他创客分享的配方（CC0），每张卡片会显示您是否拥有该混合所需的全部耗材
@@ -148,7 +148,7 @@ Licenza: GNU AGPL v3.
 Stellio 用の色混合ラボ。お手持ちのフィラメント在庫のスプールをもとにします。左バーの **Plugins** メニューから開きます。
 
 - マイラボ：最大 4 個のスプールを選び、スライダーで割合を調整し、混ぜた色をリアルタイムで確認（Paint stock のミキサーと同じ混合方式）。温度とメモを追加してレシピを保存
-- 色に近づける：任意の色を選ぶと、実際に持っているスプール（1〜3 個、5 % 刻み）から最適なレシピを探し、目標との差も表示
+- 色に近づける：任意の色を選ぶと、実際に持っているスプール（1〜3 個、5 % 刻み）から最適なレシピを探し、目標との差に加え、持っていなくても一般的なスプールで作れる最良のレシピも1行で表示
 - ランダム：実現可能なランダムカラー、またはスプールのランダムな組み合わせ
 - マイレシピ：JSON でエクスポート／インポート。既にあるレシピはスキップされます
 - コミュニティ：他のメーカーが共有したレシピ（CC0）。各カードに、混合に必要なスプールをすべて持っているかが表示されます
