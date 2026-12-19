@@ -8,6 +8,7 @@ Plugin for [Stellio](https://github.com/stellio-app/stellio). Create your own co
 - **My recipes**: export / import as JSON (recipes already present are skipped).
 - **Community**: recipes published by other makers (public domain, CC0). Each card tells whether you own every spool of the mix. Add it to your recipes or open it in the lab.
 - **Share**: no GitHub account needed. The recipe (name, brand, material, exact color, mix, temperatures, note, your chosen nickname) goes to a dedicated relay that files it in a public repository dedicated to color profiles, where it is checked before appearing on the profiles site. Price, stock quantities and locations are never sent.
+- **Remove from site**: a shared recipe shows a *Shared* tag and a *Remove from site* button (second click to confirm). The plugin keeps a secret key per shared recipe on your computer; only its SHA-256 hash is published, so only you can remove your recipe. A recipe not yet published is simply cancelled.
 
 Permissions: `ui`, `api:read` (reads your filament stock), `api:write`, `network` (community list and sharing). Routes: `/api/x/color-lab/…`.
 
@@ -21,5 +22,6 @@ Plugin pour [Stellio](https://github.com/stellio-app/stellio). Crée tes propres
 - **Mes recettes** : export / import en JSON (les recettes déjà présentes sont ignorées).
 - **Communauté** : recettes publiées par d'autres makers (domaine public, CC0). Chaque carte indique si tu possèdes toutes les bobines du mélange. Ajoute-la à tes recettes ou ouvre-la dans le labo.
 - **Partager** : aucun compte GitHub nécessaire. La recette (nom, marque, matière, couleur exacte, mélange, températures, note, ton pseudo) part vers un relais dédié qui la dépose dans un dépôt public réservé aux profils de couleur ; elle est vérifiée avant d'apparaître sur le site. Prix, quantités en stock et emplacements ne sont jamais envoyés.
+- **Retirer du site** : une recette partagée affiche l'étiquette *Partagée* et un bouton *Retirer du site* (second clic pour confirmer). Le plugin garde sur ton ordinateur une clé secrète par recette partagée ; seul son hash SHA-256 est publié, donc toi seul peux retirer ta recette. Une recette pas encore publiée est simplement annulée.
 
 Permissions : `ui`, `api:read` (lit ton stock de filament), `api:write`, `network` (liste communautaire et partage). Routes : `/api/x/color-lab/…`.
