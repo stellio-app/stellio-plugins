@@ -8,6 +8,7 @@
 3D print tool for Stellio (opens from the **Plugins** menu). Hollows out an STL / 3MF model with a constant wall thickness to save resin or filament, then drills drain and vent holes so the inside can be emptied.
 
 - Wall thickness you choose (never thinner than requested); small pockets can be ignored; three quality levels
+- Navigation cube: click a face, edge or corner to snap the view, drag it to rotate, ⌂ to reset
 - Every separate pocket gets its own drain hole (lowest point) and an optional vent (highest point), placed where the tunnel through the wall is shortest; drain on the bottom or on the top for models printed upside down
 - Cutaway preview (WebGL) with a movable section plane, volume and material saved
 - Optional printable plugs (with adjustable clearance) to close the holes afterwards
@@ -24,6 +25,7 @@ Install: Plugins › Catalogue › Hollow & drain › Install, then enable it.
 Outil d'impression 3D pour Stellio (menu **Plugins**). Évide un modèle STL / 3MF à épaisseur de paroi constante pour économiser la résine ou le filament, puis perce des trous de drainage et d'évent pour pouvoir vider l'intérieur.
 
 - Épaisseur de paroi au choix (jamais plus fine que demandé) ; petites poches ignorables ; trois niveaux de qualité
+- Cube de navigation : cliquez une face, une arête ou un coin pour changer de vue, glissez-le pour pivoter, ⌂ pour revenir à la vue initiale
 - Chaque poche séparée reçoit son trou de vidange (point le plus bas) et un évent optionnel (point le plus haut), placés là où le tunnel dans la paroi est le plus court ; vidange en bas ou en haut pour un modèle imprimé à l'envers
 - Aperçu en coupe (WebGL) avec plan de section réglable, volume et matière économisée
 - Bouchons imprimables en option (jeu réglable) pour refermer les trous ensuite
