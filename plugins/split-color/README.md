@@ -10,6 +10,7 @@
 Splits a multicolor 3MF (Bambu Studio / OrcaSlicer) into a new 3MF with **one plate per color**.
 
 - Pick the 3MF from your Stellio library, choose where to save the result and its name
+- Navigation cube: click a face, edge or corner to snap the view, drag it to rotate, ⌂ to reset
 - Color grouping with an adjustable tolerance; bed size taken into account
 - Preview (analysis) before writing anything; the original file is never modified
 - **By region tab** (replaces the former *Split by region* plugin): works on any 3MF or STL, even single-color. Interactive 3D preview; regions are found automatically, by separate piece, or from seeds you click on the model; pick a filament from your stock for each part. Output: a **painted 3MF** (one piece, a color per region) or **plates** (each region becomes a solid piece with a clean flat cut, interlocking connectors and its own plate). Adjustable crease sensitivity
@@ -31,6 +32,7 @@ Outil d'impression 3D pour Stellio. S'ouvre depuis le menu **Plugins** de la bar
 Découpe un 3MF multicolore (Bambu Studio / OrcaSlicer) en un nouveau 3MF avec **un plateau par couleur**.
 
 - Choisissez le 3MF dans votre bibliothèque Stellio, le dossier d'enregistrement et le nom du résultat
+- Cube de navigation : cliquez une face, une arête ou un coin pour changer de vue, glissez-le pour pivoter, ⌂ pour revenir à la vue initiale
 - Regroupement des couleurs avec tolérance réglable ; taille du plateau prise en compte
 - Chaque morceau est réparé (trous refermés), posé sur le plateau et rangé près du centre ; chaque objet reçoit le filament de sa couleur
 - Option **connecteurs d'emboîtement** : un tenon sur la plus petite pièce, le trou correspondant (avec jeu réglable) dans celle qui la reçoit
@@ -54,6 +56,7 @@ Licence : GNU AGPL v3.
 Zerlegt eine mehrfarbige 3MF (Bambu Studio / OrcaSlicer) in eine neue 3MF mit **einer Platte pro Farbe**.
 
 - 3MF aus Ihrer Stellio-Bibliothek wählen, Zielordner und Namen des Ergebnisses festlegen
+- Navigationswürfel: Fläche, Kante oder Ecke anklicken für die Ansicht, ziehen zum Drehen, ⌂ setzt zurück
 - Farbgruppierung mit einstellbarer Toleranz; Druckbettgröße wird berücksichtigt
 - Analyse (Vorschau) vor jedem Schreiben; die Originaldatei wird nie verändert
 - Benötigt die Berechtigungen `ui`, `api:read` und `api:write` (schreibt nur die neue 3MF), kein Netzwerk
@@ -74,6 +77,7 @@ Herramienta de impresión 3D para Stellio. Se abre desde el menú **Plugins** de
 Divide un 3MF multicolor (Bambu Studio / OrcaSlicer) en un nuevo 3MF con **una bandeja por color**.
 
 - Elija el 3MF de su biblioteca de Stellio, la carpeta de destino y el nombre del resultado
+- Cubo de navegación: haga clic en una cara, arista o esquina para cambiar la vista, arrástrelo para girar, ⌂ para restablecer
 - Agrupación de colores con tolerancia ajustable; se tiene en cuenta el tamaño de la cama
 - Análisis (vista previa) antes de escribir nada; el archivo original nunca se modifica
 - Permisos `ui`, `api:read` y `api:write` (solo escribe el nuevo 3MF), sin red
@@ -94,6 +98,7 @@ Ferramenta de impressão 3D para o Stellio. Abre-se a partir do menu **Plugins**
 Divide um 3MF multicolor (Bambu Studio / OrcaSlicer) num novo 3MF com **uma mesa por cor**.
 
 - Escolha o 3MF na sua biblioteca do Stellio, a pasta de destino e o nome do resultado
+- Cubo de navegação: clique numa face, aresta ou canto para mudar a vista, arraste para rodar, ⌂ para repor
 - Agrupamento de cores com tolerância ajustável; tamanho da mesa considerado
 - Análise (pré-visualização) antes de escrever; o ficheiro original nunca é alterado
 - Permissões `ui`, `api:read` e `api:write` (só escreve o novo 3MF), sem rede
@@ -114,6 +119,7 @@ Strumento di stampa 3D per Stellio. Si apre dal menu **Plugins** della barra sin
 Divide un 3MF multicolore (Bambu Studio / OrcaSlicer) in un nuovo 3MF con **un piatto per colore**.
 
 - Scegli il 3MF dalla libreria di Stellio, la cartella di destinazione e il nome del risultato
+- Cubo di navigazione: clicca una faccia, uno spigolo o un angolo per cambiare vista, trascinalo per ruotare, ⌂ per ripristinare
 - Raggruppamento dei colori con tolleranza regolabile; dimensione del piatto considerata
 - Analisi (anteprima) prima di scrivere qualsiasi cosa; il file originale non viene mai modificato
 - Permessi `ui`, `api:read` e `api:write` (scrive solo il nuovo 3MF), nessuna rete
@@ -134,6 +140,7 @@ Stellio 的 3D 打印工具。从左侧栏的 **Plugins** 菜单打开。
 将多色 3MF（Bambu Studio / OrcaSlicer）拆分为新的 3MF，**每种颜色一个盘**。
 
 - 从 Stellio 库中选择 3MF，并选择保存位置和结果名称
+- 导航立方体：点击面、边或角切换视角，拖动旋转，⌂ 重置
 - 按颜色分组，容差可调；考虑热床尺寸
 - 写入前先分析（预览）；绝不修改原文件
 - 需要 `ui`、`api:read` 和 `api:write` 权限（仅写入新的 3MF），无网络访问
@@ -154,6 +161,7 @@ Stellio 用の 3D プリントツールです。左バーの **Plugins** メニ�
 マルチカラー 3MF（Bambu Studio / OrcaSlicer）を、**色ごとに 1 プレート**の新しい 3MF に分割します。
 
 - Stellio のライブラリから 3MF を選び、保存先と結果の名前を指定
+- ナビゲーションキューブ：面・辺・角をクリックして視点を切り替え、ドラッグで回転、⌂ でリセット
 - 色のグループ化（許容値を調整可能）、ベッドサイズを考慮
 - 書き込み前に解析（プレビュー）。元のファイルは変更されません
 - `ui`、`api:read`、`api:write` の権限が必要（新しい 3MF のみ書き込み）、ネットワーク不使用
