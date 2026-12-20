@@ -8,6 +8,7 @@
 3D print tool for Stellio (opens from the **Plugins** menu). Cuts an STL / 3MF model with one or more planes so that it fits your print bed.
 
 - Preview (WebGL) with a different color on each side of every cut plane; automatic cuts for the bed size
+- Navigation cube: click a face, edge or corner to snap the view, drag it to rotate, ⌂ to reset
 - Connectors between the pieces: pegs, dowels, magnet pockets or none; round, square or cross shapes; adjustable clearance
 - Pieces laid flat on their cut face and packed on plates; assembly guide as a PDF (optional, off by default); each piece is closed and cleaned of flat triangles, and the 3MF keeps its colours
 - Zone cut (new tab): detach a free-form zone of the surface as a separate piece, picked by clicking auto-detected regions (sensitivity slider, target count) or by tracing a closed contour point by point that follows the mesh edges and is attracted to creases
@@ -27,6 +28,7 @@ Install: Plugins › Catalogue › 3D cutter › Install, then enable it.
 Outil d'impression 3D pour Stellio (menu **Plugins**). Découpe un modèle STL / 3MF avec un ou plusieurs plans pour qu'il tienne sur votre plateau.
 
 - Aperçu WebGL avec une couleur de chaque côté du plan de coupe ; coupes automatiques selon la taille du plateau
+- Cube de navigation : cliquez une face, une arête ou un coin pour changer de vue, glissez-le pour pivoter, ⌂ pour revenir à la vue initiale
 - Connecteurs entre les pièces : tenons, goujons, logements d'aimants ou aucun ; formes ronde, carrée ou croix ; jeu réglable
 - Pièces posées à plat sur leur face de coupe et rangées sur des plateaux ; guide d'assemblage en PDF (facultatif, décoché par défaut) ; chaque pièce est refermée et débarrassée des triangles plats, et le 3MF garde ses couleurs
 - Découpe par zones (nouvel onglet) : détachez une zone libre de la surface en pièce séparée, choisie en cliquant des régions détectées automatiquement (sensibilité, nombre visé) ou en traçant point par point un contour fermé qui suit les arêtes du maillage et se laisse attirer par les plis
