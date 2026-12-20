@@ -11,7 +11,7 @@ Color mixing lab for Stellio, built on the spools of your own filament stock. Op
 - Match a color: pick any color and the lab finds the best recipe (1 to 3 spools, 5 % steps) with the spools you really own, with its distance to the target, plus a line with the best possible recipe from common generic spools, even if you do not own them
 - Random: an achievable random color, or a random mix of your spools
 - My recipes: export and import as JSON, recipes already present are skipped
-- Community: recipes shared by other makers (CC0), each card tells whether you own every spool of the mix
+- Community: recipes shared by other makers (CC0), each card tells whether you own every spool of the mix; filter by color family (primary, secondary, other, neutral), material, number of spools, doable with your stock or your own shares, and sort by name, hue or lightness
 - Share without any GitHub account: name, brand, material, color, mix, temperatures, note and nickname are sent to a dedicated relay and checked before they appear on the profiles site; price, stock quantities and locations are never sent
 - Remove from site: a shared recipe can be withdrawn at any time; a secret key stays on your computer and only its SHA-256 hash is published
 - Needs the `ui`, `api:read`, `api:write` and `network` permissions (network only for the community list and sharing)
@@ -31,7 +31,7 @@ Laboratoire de mélange de couleurs pour Stellio, basé sur les bobines de votre
 - Approcher une couleur : choisissez une couleur et le labo trouve la meilleure recette (1 à 3 bobines, par pas de 5 %) avec les bobines que vous possédez, avec l'écart par rapport à la cible, et une ligne avec la meilleure recette possible à partir de bobines courantes, même si vous ne les possédez pas
 - Au hasard : une couleur aléatoire réalisable, ou un mélange aléatoire de vos bobines
 - Mes recettes : export et import en JSON, les recettes déjà présentes sont ignorées
-- Communauté : recettes partagées par d'autres makers (CC0), chaque carte indique si vous possédez toutes les bobines du mélange
+- Communauté : recettes partagées par d'autres makers (CC0), chaque carte indique si vous possédez toutes les bobines du mélange ; filtres par famille de couleur (primaires, secondaires, autres, neutres), matière, nombre de bobines, réalisable avec votre stock ou vos propres partages, et tri par nom, teinte ou luminosité
 - Partage sans compte GitHub : nom, marque, matière, couleur, mélange, températures, note et pseudo sont envoyés à un relais dédié et vérifiés avant d'apparaître sur le site des profils ; prix, quantités en stock et emplacements ne sont jamais envoyés
 - Retirer du site : une recette partagée peut être retirée à tout moment ; une clé secrète reste sur votre ordinateur et seul son hash SHA-256 est publié
 - Permissions `ui`, `api:read`, `api:write` et `network` (réseau uniquement pour la liste communautaire et le partage)
@@ -51,7 +51,7 @@ Farbmisch-Labor für Stellio, basierend auf den Spulen Ihres eigenen Filamentbes
 - Farbe annähern: Beliebige Farbe wählen; das Labor findet das beste Rezept (1 bis 3 Spulen, 5-%-Schritte) mit den Spulen, die Sie wirklich besitzen, samt Abstand zum Ziel und einer Zeile mit dem bestmöglichen Rezept aus gängigen Standardspulen, auch wenn Sie diese nicht besitzen
 - Zufall: eine erreichbare Zufallsfarbe oder eine zufällige Mischung Ihrer Spulen
 - Meine Rezepte: Export und Import als JSON, vorhandene Rezepte werden übersprungen
-- Community: Rezepte anderer Maker (CC0), jede Karte zeigt, ob Sie alle Spulen der Mischung besitzen
+- Community: Rezepte anderer Maker (CC0), jede Karte zeigt, ob Sie alle Spulen der Mischung besitzen; Filter nach Farbfamilie (Primär, Sekundär, Andere, Neutral), Material, Spulenanzahl, mit Ihrem Bestand machbar oder eigene Freigaben, Sortierung nach Name, Farbton oder Helligkeit
 - Teilen ohne GitHub-Konto: Name, Marke, Material, Farbe, Mischung, Temperaturen, Notiz und Spitzname gehen an ein eigenes Relay und werden geprüft, bevor sie auf der Profilseite erscheinen; Preis, Bestandsmengen und Lagerorte werden nie gesendet
 - Von der Seite entfernen: Ein geteiltes Rezept lässt sich jederzeit zurückziehen; ein geheimer Schlüssel bleibt auf Ihrem Computer, nur sein SHA-256-Hash wird veröffentlicht
 - Berechtigungen `ui`, `api:read`, `api:write` und `network` (Netzwerk nur für die Community-Liste und das Teilen)
@@ -71,7 +71,7 @@ Laboratorio de mezcla de colores para Stellio, basado en las bobinas de su propi
 - Aproximar un color: elija cualquier color y el laboratorio busca la mejor receta (1 a 3 bobinas, pasos del 5 %) con las bobinas que realmente tiene, con su distancia al objetivo y una línea con la mejor receta posible con bobinas genéricas habituales, aunque no las tenga
 - Al azar: un color aleatorio alcanzable o una mezcla aleatoria de sus bobinas
 - Mis recetas: exportar e importar en JSON, las recetas ya presentes se omiten
-- Comunidad: recetas compartidas por otros makers (CC0), cada tarjeta indica si posee todas las bobinas de la mezcla
+- Comunidad: recetas compartidas por otros makers (CC0), cada tarjeta indica si posee todas las bobinas de la mezcla; filtros por familia de color (primarios, secundarios, otros, neutros), material, número de bobinas, realizable con su stock o sus propios envíos, y orden por nombre, tono o luminosidad
 - Compartir sin cuenta de GitHub: nombre, marca, material, color, mezcla, temperaturas, nota y apodo se envían a un relé dedicado y se revisan antes de aparecer en el sitio de perfiles; precio, cantidades en stock y ubicaciones nunca se envían
 - Retirar del sitio: una receta compartida puede retirarse en cualquier momento; una clave secreta permanece en su equipo y solo se publica su hash SHA-256
 - Permisos `ui`, `api:read`, `api:write` y `network` (red solo para la lista de la comunidad y para compartir)
@@ -91,7 +91,7 @@ Laboratório de mistura de cores para o Stellio, baseado nas bobinas do seu pró
 - Aproximar uma cor: escolha qualquer cor e o laboratório procura a melhor receita (1 a 3 bobinas, passos de 5 %) com as bobinas que realmente possui, com a distância ao alvo e uma linha com a melhor receita possível com bobinas genéricas comuns, mesmo que não as possua
 - Aleatório: uma cor aleatória alcançável ou uma mistura aleatória das suas bobinas
 - As minhas receitas: exportar e importar em JSON, as receitas já existentes são ignoradas
-- Comunidade: receitas partilhadas por outros makers (CC0), cada cartão indica se possui todas as bobinas da mistura
+- Comunidade: receitas partilhadas por outros makers (CC0), cada cartão indica se possui todas as bobinas da mistura; filtros por família de cor (primárias, secundárias, outras, neutras), material, número de bobinas, realizável com o seu stock ou as suas partilhas, e ordenação por nome, tom ou luminosidade
 - Partilhar sem conta GitHub: nome, marca, material, cor, mistura, temperaturas, nota e alcunha são enviados para um relé dedicado e verificados antes de aparecerem no site de perfis; preço, quantidades em stock e localizações nunca são enviados
 - Retirar do site: uma receita partilhada pode ser retirada em qualquer altura; uma chave secreta fica no seu computador e só o seu hash SHA-256 é publicado
 - Permissões `ui`, `api:read`, `api:write` e `network` (rede apenas para a lista da comunidade e a partilha)
@@ -111,7 +111,7 @@ Laboratorio di miscelazione dei colori per Stellio, basato sulle bobine del vost
 - Avvicinare un colore: scegliete un colore qualsiasi e il laboratorio trova la ricetta migliore (da 1 a 3 bobine, passi del 5 %) con le bobine che possedete davvero, con la distanza dall'obiettivo e una riga con la migliore ricetta possibile con bobine generiche comuni, anche se non le possedete
 - Casuale: un colore casuale realizzabile oppure una miscela casuale delle vostre bobine
 - Le mie ricette: esportazione e importazione in JSON, le ricette già presenti vengono ignorate
-- Comunità: ricette condivise da altri maker (CC0), ogni scheda indica se possedete tutte le bobine della miscela
+- Comunità: ricette condivise da altri maker (CC0), ogni scheda indica se possedete tutte le bobine della miscela; filtri per famiglia di colore (primari, secondari, altri, neutri), materiale, numero di bobine, realizzabile con il vostro stock o le vostre condivisioni, e ordinamento per nome, tonalità o luminosità
 - Condividere senza account GitHub: nome, marca, materiale, colore, miscela, temperature, nota e nickname vengono inviati a un relay dedicato e verificati prima di apparire sul sito dei profili; prezzo, quantità in stock e posizioni non vengono mai inviati
 - Rimuovere dal sito: una ricetta condivisa può essere ritirata in qualsiasi momento; una chiave segreta resta sul vostro computer e viene pubblicato solo il suo hash SHA-256
 - Permessi `ui`, `api:read`, `api:write` e `network` (rete solo per l'elenco della comunità e la condivisione)
@@ -131,7 +131,7 @@ Licenza: GNU AGPL v3.
 - 逼近颜色：选择任意颜色，实验室会用您实际拥有的耗材找出最佳配方（1 至 3 卷，5 % 步长），并显示与目标的差距，另附一行用常见通用耗材得出的最佳配方，即使您没有这些耗材
 - 随机：可实现的随机颜色，或您耗材的随机混合
 - 我的配方：以 JSON 导出和导入，已存在的配方会被跳过
-- 社区：其他创客分享的配方（CC0），每张卡片会显示您是否拥有该混合所需的全部耗材
+- 社区：其他创客分享的配方（CC0），每张卡片会显示您是否拥有该混合所需的全部耗材；可按颜色系（原色、二次色、其他、中性色）、材料、耗材数量、能否用您的库存完成或仅看自己的分享来筛选，并按名称、色相或明度排序
 - 无需 GitHub 账号即可分享：名称、品牌、材料、颜色、混合、温度、备注和昵称会发送到专用中继，审核后才会出现在配置文件网站；价格、库存数量和存放位置绝不会发送
 - 从网站移除：已分享的配方可随时撤回；密钥保存在您的电脑上，仅发布其 SHA-256 哈希
 - 需要 `ui`、`api:read`、`api:write` 和 `network` 权限（网络仅用于社区列表和分享）
@@ -151,7 +151,7 @@ Stellio 用の色混合ラボ。お手持ちのフィラメント在庫のスプ
 - 色に近づける：任意の色を選ぶと、実際に持っているスプール（1〜3 個、5 % 刻み）から最適なレシピを探し、目標との差に加え、持っていなくても一般的なスプールで作れる最良のレシピも1行で表示
 - ランダム：実現可能なランダムカラー、またはスプールのランダムな組み合わせ
 - マイレシピ：JSON でエクスポート／インポート。既にあるレシピはスキップされます
-- コミュニティ：他のメーカーが共有したレシピ（CC0）。各カードに、混合に必要なスプールをすべて持っているかが表示されます
+- コミュニティ：他のメーカーが共有したレシピ（CC0）。各カードに、混合に必要なスプールをすべて持っているかが表示されます。色の系統（原色・二次色・その他・無彩色）、素材、スプール数、手持ちで作れるか、自分の共有で絞り込み、名前・色相・明るさで並べ替えできます
 - GitHub アカウント不要で共有：名前・ブランド・素材・色・混合・温度・メモ・ニックネームが専用リレーに送信され、確認後にプロファイルサイトに掲載。価格・在庫数・保管場所は送信されません
 - サイトから削除：共有したレシピはいつでも取り下げ可能。秘密鍵はお使いのコンピューターに残り、公開されるのは SHA-256 ハッシュのみ
 - 必要な権限は `ui`、`api:read`、`api:write`、`network`（ネットワークはコミュニティ一覧と共有のみ）
