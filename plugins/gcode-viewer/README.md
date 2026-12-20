@@ -8,6 +8,7 @@
 3D G-code viewer for Stellio. Opens from the **Plugins** menu in the left bar.
 
 - 3D view (orbit, pan, zoom, Iso/Top/Front/Side views)
+- Navigation cube: click a face, edge or corner to snap the view, drag it to rotate, ⌂ to reset
 - Layer range sliders and a moves slider with playback (×0.25 to ×16)
 - Colors by feature type, layer, speed or flow
 - Travel moves, retractions, bed and axes toggles; bed size taken from your printers
@@ -26,6 +27,7 @@ License: GNU AGPL v3.
 Visionneuse 3D de G-code pour Stellio. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
 - Vue 3D (rotation, déplacement, zoom, vues Iso/Dessus/Face/Côté)
+- Cube de navigation : cliquez une face, une arête ou un coin pour changer de vue, glissez-le pour pivoter, ⌂ pour revenir à la vue initiale
 - Curseurs de plage de couches et curseur de mouvements avec lecture (×0,25 à ×16)
 - Couleurs par type d'extrusion, couche, vitesse ou débit
 - Déplacements, rétractions, plateau et axes activables ; taille du plateau reprise de vos imprimantes
@@ -44,6 +46,7 @@ Licence : GNU AGPL v3.
 3D-G-Code-Viewer für Stellio. Wird über das Menü **Plugins** in der linken Leiste geöffnet.
 
 - 3D-Ansicht (Drehen, Verschieben, Zoom, Ansichten Iso/Oben/Vorne/Seite)
+- Navigationswürfel: Fläche, Kante oder Ecke anklicken für die Ansicht, ziehen zum Drehen, ⌂ setzt zurück
 - Regler für den Schichtbereich und für Bewegungen mit Wiedergabe (×0,25 bis ×16)
 - Farben nach Strukturtyp, Schicht, Geschwindigkeit oder Fluss
 - Leerfahrten, Retractions, Druckbett und Achsen schaltbar; Druckbettgröße aus Ihren Druckern
@@ -62,6 +65,7 @@ Lizenz: GNU AGPL v3.
 Visor 3D de G-code para Stellio. Se abre desde el menú **Plugins** de la barra izquierda.
 
 - Vista 3D (rotar, desplazar, zoom, vistas Iso/Superior/Frontal/Lateral)
+- Cubo de navegación: haga clic en una cara, arista o esquina para cambiar la vista, arrástrelo para girar, ⌂ para restablecer
 - Controles de rango de capas y de movimientos con reproducción (×0,25 a ×16)
 - Colores por tipo de estructura, capa, velocidad o flujo
 - Desplazamientos, retracciones, cama y ejes activables; tamaño de cama tomado de sus impresoras
@@ -80,6 +84,7 @@ Licencia: GNU AGPL v3.
 Visualizador 3D de G-code para o Stellio. Abre-se a partir do menu **Plugins** da barra esquerda.
 
 - Vista 3D (rodar, deslocar, zoom, vistas Iso/Topo/Frente/Lado)
+- Cubo de navegação: clique numa face, aresta ou canto para mudar a vista, arraste para rodar, ⌂ para repor
 - Controlos do intervalo de camadas e dos movimentos com reprodução (×0,25 a ×16)
 - Cores por tipo de estrutura, camada, velocidade ou fluxo
 - Deslocações, retrações, mesa e eixos ativáveis; tamanho da mesa obtido das suas impressoras
@@ -98,6 +103,7 @@ Licença: GNU AGPL v3.
 Visualizzatore 3D di G-code per Stellio. Si apre dal menu **Plugins** della barra a sinistra.
 
 - Vista 3D (rotazione, spostamento, zoom, viste Iso/Alto/Fronte/Lato)
+- Cubo di navigazione: clicca una faccia, uno spigolo o un angolo per cambiare vista, trascinalo per ruotare, ⌂ per ripristinare
 - Cursori per l'intervallo di strati e per i movimenti con riproduzione (×0,25 – ×16)
 - Colori per tipo di struttura, strato, velocità o flusso
 - Spostamenti, retrazioni, piatto e assi attivabili; dimensione del piatto presa dalle vostre stampanti
@@ -116,6 +122,7 @@ Licenza: GNU AGPL v3.
 适用于 Stellio 的 3D G-code 查看器。从左侧栏的 **Plugins** 菜单打开。
 
 - 3D 视图（旋转、平移、缩放，Iso/顶视/前视/侧视）
+- 导航立方体：点击面、边或角切换视角，拖动旋转，⌂ 重置
 - 层范围滑块和带播放的移动滑块（×0.25 至 ×16）
 - 按结构类型、层、速度或流量着色
 - 可切换空走、回抽、热床和坐标轴；热床尺寸取自您的打印机
@@ -134,6 +141,7 @@ Licenza: GNU AGPL v3.
 Stellio 用の 3D G-code ビューア。左バーの **Plugins** メニューから開きます。
 
 - 3D 表示（回転・移動・ズーム、Iso/上面/正面/側面ビュー）
+- ナビゲーションキューブ：面・辺・角をクリックして視点を切り替え、ドラッグで回転、⌂ でリセット
 - レイヤー範囲スライダーと、再生付きの移動スライダー（×0.25〜×16）
 - 構造タイプ・レイヤー・速度・流量による色分け
 - 非押出し移動・リトラクション・ベッド・軸の切り替え。ベッドサイズはプリンター設定から取得
