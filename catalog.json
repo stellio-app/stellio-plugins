@@ -54,11 +54,11 @@
     {
       "id": "mesh-cut",
       "name": "3D cutter",
-      "version": "1.0.9",
+      "version": "1.1.0",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.0.9/mesh-cut-1.0.9.zip",
-      "sha256": "c304d51df52c4316b8fb18ce2b9089a2aaf8db6cc5f536413f07729cc125af0f",
-      "signature": "225d58dd7473fff38bc2e15af9a2e8da1f65572ed2e0bcbf87dd4801d98da5bb37dbfd48ad39165d45fedc1bf9bb7ca31f9781aed6f5ab4d49229295746a3b04",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.1.0/mesh-cut-1.1.0.zip",
+      "sha256": "975177512e65177275f67ca696d79f3a78900a3eb475c67b88cdbc3aa3519d1b",
+      "signature": "d939d6efb6971ad80b1966c945497a075e6124d49f99e230ef506caa0987ad9303868842ecd9e01d751641397403e806b78ccd3e2adb748ae0d9477de794c809",
       "permissions": [
         "ui",
         "api:read",
@@ -80,11 +80,11 @@
     {
       "id": "paint-stock",
       "name": "Filament painter",
-      "version": "1.1.3",
+      "version": "1.1.5",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.1.3/paint-stock-1.1.3.zip",
-      "sha256": "7ec0b667f9fd889cb1d195451e1b6075530ce6e804c43d1ecf75909f7bab1a81",
-      "signature": "d0d53ca20ffe6aacd80776f78eea52958dae721c7ab15594be570528411b17596459b0e45cec647d824558e1c3f87c5f4dad39518ceb50b2e049914329e57c09",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.1.5/paint-stock-1.1.5.zip",
+      "sha256": "49f580e6778f32b4d3f6c3c3cec73eab42c6ba2a1bced2dc339bd0ea0ccc98cd",
+      "signature": "71a7b4ae7b0cbd7d7691647b6f408f0fa9565ee0b06cbfc5ebd73aca891366bea41b29b3d525abaeb31a21cdc4899a51791363c10281cccacf341bb8eff95c0b",
       "permissions": [
         "ui",
         "api:read",
@@ -93,24 +93,24 @@
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/paint-stock/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/paint-stock",
       "description": {
-        "fr": "Peint un modèle 3MF/STL avec les couleurs des bobines de ton stock et crée un 3MF multicolore.",
-        "en": "Paints a 3MF/STL model with the colors of your stock spools and creates a multicolor 3MF.",
-        "de": "Bemalt ein 3MF/STL-Modell mit den Farben deiner Spulen und erstellt eine mehrfarbige 3MF.",
-        "es": "Pinta un modelo 3MF/STL con los colores de tus bobinas y crea un 3MF multicolor.",
-        "pt": "Pinta um modelo 3MF/STL com as cores das bobinas do stock e cria um 3MF multicolor.",
-        "it": "Dipinge un modello 3MF/STL con i colori delle bobine in stock e crea un 3MF multicolore.",
-        "zh": "用库存耗材的颜色为 3MF/STL 模型上色，并生成多色 3MF。",
-        "ja": "在庫フィラメントの色で 3MF/STL モデルを塗り、マルチカラー 3MF を作成します。"
+        "fr": "Peint un modèle 3MF/STL avec les couleurs des bobines de ton stock et crée un 3MF multicolore. Catalogue de 151 motifs à couleurs libres.",
+        "en": "Paints a 3MF/STL model with the colors of your stock spools and creates a multicolor 3MF. Catalog of 151 patterns with free colors.",
+        "de": "Bemalt ein 3MF/STL-Modell mit den Farben deiner Spulen und erstellt eine mehrfarbige 3MF. Katalog mit 151 Mustern mit freien Farben.",
+        "es": "Pinta un modelo 3MF/STL con los colores de tus bobinas y crea un 3MF multicolor. Catálogo de 151 patrones con colores libres.",
+        "pt": "Pinta um modelo 3MF/STL com as cores das bobinas do stock e cria um 3MF multicolor. Catálogo de 151 padrões com cores livres.",
+        "it": "Dipinge un modello 3MF/STL con i colori delle bobine in stock e crea un 3MF multicolore. Catalogo di 151 motivi a colori liberi.",
+        "zh": "用库存耗材的颜色为 3MF/STL 模型上色，并生成多色 3MF。含 151 种可自由选色的图案。",
+        "ja": "在庫フィラメントの色で 3MF/STL モデルを塗り、マルチカラー 3MF を作成します。自由な色で使える 151 種類のパターン。"
       }
     },
     {
       "id": "split-color",
       "name": "Split by color",
-      "version": "1.1.3",
+      "version": "1.2.0",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/split-color-1.1.3/split-color-1.1.3.zip",
-      "sha256": "5207705db80269f01b74409e2257c980b7de65b1995eca7fb97b7aa14865a731",
-      "signature": "ad06744b67cf3c7d493cfffb992e3105ed2ea76cefe7232866060b48bd900c992d9123c188c554d17d4218a01fe4564fa310fce33c323492b809d5511509eb0b",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/split-color-1.2.0/split-color-1.2.0.zip",
+      "sha256": "254e15e2306e8c3caa7db5e7361eed1e27432031cdaef8bfec86713f5c0138cc",
+      "signature": "f6e14a6201ec06c97656d6bf59ffc2cccdb77ea8a6cc028a00df3a5dc486843ded578d78517baf5bcaa5f2c4e3b6be1c08272372776fb739b5666b29f8739308",
       "permissions": [
         "ui",
         "api:read",
@@ -207,6 +207,31 @@
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/color-lab/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/color-lab"
+    },
+    {
+      "id": "3mf-explorer",
+      "name": "3MF explorer",
+      "version": "1.1.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/3mf-explorer-1.1.0/3mf-explorer-1.1.0.zip",
+      "sha256": "3d67b46ef7a9478ae736c58aa30d25aeb33721b4b322f7f42628cd6fb4c4868e",
+      "signature": "653284b46e5bb65b9ec1b654401908ff8119bd069de0b626e2657c5189efa72d6e93ea21108c4cac92afcafcd329607d1ecfef40b237d7694fa950f33cbc2803",
+      "permissions": [
+        "ui",
+        "api:read"
+      ],
+      "description": {
+        "fr": "Affiche tous les paramètres d'un fichier 3MF dans un tableau (réglages du slicer, objets, fichiers de l'archive).",
+        "en": "Shows every setting of a 3MF file in a table (slicer settings, objects, archive files).",
+        "de": "Zeigt alle Einstellungen einer 3MF-Datei in einer Tabelle (Slicer-Einstellungen, Objekte, Archivdateien).",
+        "es": "Muestra todos los ajustes de un archivo 3MF en una tabla (ajustes del slicer, objetos, archivos del paquete).",
+        "pt": "Mostra todas as definições de um ficheiro 3MF numa tabela (definições do slicer, objetos, ficheiros do arquivo).",
+        "it": "Mostra tutte le impostazioni di un file 3MF in una tabella (impostazioni dello slicer, oggetti, file dell'archivio).",
+        "zh": "以表格显示 3MF 文件的全部参数（切片参数、对象、压缩包内文件）。",
+        "ja": "3MF ファイルのすべての設定を表で表示します（スライサー設定、オブジェクト、アーカイブ内のファイル）。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/3mf-explorer/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/3mf-explorer"
     }
   ]
 }
