@@ -14,6 +14,7 @@ Splits a multicolor 3MF (Bambu Studio / OrcaSlicer) into a new 3MF with **one pl
 - Color grouping with an adjustable tolerance; bed size taken into account
 - Preview (analysis) before writing anything; the original file is never modified
 - **By region tab** (replaces the former *Split by region* plugin): works on any 3MF or STL, even single-color. Interactive 3D preview; regions are found automatically, by separate piece, or from seeds you click on the model; pick a filament from your stock for each part. Output: a **painted 3MF** (one piece, a color per region) or **plates** (each region becomes a solid piece with a clean flat cut, interlocking connectors and its own plate). Adjustable crease sensitivity
+- **By edges** region mode (eyes, mouth, head… separated at sharp edges, with a target number of parts) and, for plates, a **boolean extrusion** cut: each region outline is extruded inward by an adjustable depth (smooth cut following the outline, adjustable clearance) with an optional **central cylinder** (diameter, height, owned by the detached piece or the main body, hollowed on the other side with the clearance)
 - Needs the `ui`, `api:read` and `api:write` permissions (writes only the new 3MF), no network
 
 Signed plugin with built-in code: it installs only if its signature is valid and Stellio trusts the key (Stellio 1.2.0 or later).
@@ -38,6 +39,7 @@ Découpe un 3MF multicolore (Bambu Studio / OrcaSlicer) en un nouveau 3MF avec *
 - Option **connecteurs d'emboîtement** : un tenon sur la plus petite pièce, le trou correspondant (avec jeu réglable) dans celle qui la reçoit
 - Analyse (aperçu) avant toute écriture ; le fichier d'origine n'est jamais modifié
 - **Onglet « Par régions »** (remplace l'ancien plugin *Split by region*) : fonctionne avec tout 3MF ou STL, même d'une seule couleur. Aperçu 3D interactif ; régions trouvées automatiquement, par pièce séparée ou à partir de graines posées d'un clic sur le modèle ; un filament de votre stock par partie. Sortie : **3MF peint** (une pièce, une couleur par région) ou **plateaux** (chaque région devient une pièce pleine à coupe plane nette, avec connecteurs d'emboîtement, sur son propre plateau). Sensibilité aux creux réglable
+- Mode de régions **par arêtes** (yeux, bouche, tête… séparés aux arêtes vives, avec un nombre de parties visé) et, pour les plateaux, coupe par **extrusion booléenne** : le contour de chaque région est extrudé vers l'intérieur d'une profondeur réglable (coupe lisse qui suit le contour, jeu réglable) avec un **cylindre central** optionnel (diamètre, hauteur, porté par la pièce détachée ou par le corps, creusé de l'autre côté avec le jeu)
 - Permissions `ui`, `api:read` et `api:write` (n'écrit que le nouveau 3MF), aucun accès réseau
 
 Plugin signé à code intégré : il ne s'installe que si sa signature est valide et que Stellio fait confiance à la clé (Stellio 1.2.0 ou plus).
