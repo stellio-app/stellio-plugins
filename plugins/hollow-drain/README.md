@@ -13,6 +13,7 @@
 - Cutaway preview (WebGL) with a movable section plane, volume and material saved
 - Optional printable plugs (with adjustable clearance) to close the holes afterwards
 - Writes a new 3MF (hollowed model + plugs) or STL; the original file is never modified. Needs the `ui`, `api:read` and `api:write` permissions (writes only the new file), no network
+- Face limit adapted to the machine (free RAM and core count: about 1,000,000 faces on a Raspberry Pi, up to 2,000,000 on a powerful PC; `STELLIO_PLUGIN_MAX_FACES` to force it): above it the model is simplified with a notice; step-by-step progress bar while loading and computing
 
 Signed plugin with built-in code: it installs only if its signature is valid and Stellio trusts the key. Heavy models run in the background when Stellio provides it. Uses numpy, scipy, scikit-image and manifold3d, which ship with Stellio.
 
@@ -30,6 +31,7 @@ Outil d'impression 3D pour Stellio (menu **Plugins**). Évide un modèle STL / 3
 - Aperçu en coupe (WebGL) avec plan de section réglable, volume et matière économisée
 - Bouchons imprimables en option (jeu réglable) pour refermer les trous ensuite
 - Écrit un nouveau 3MF (modèle creux + bouchons) ou STL ; le fichier d'origine n'est jamais modifié. Permissions `ui`, `api:read`, `api:write` (n'écrit que le nouveau fichier), aucun réseau
+- Plafond de faces adapté à la machine (RAM libre et nombre de cœurs : environ 1 000 000 de faces sur un Raspberry Pi, jusqu'à 2 000 000 sur un PC puissant ; `STELLIO_PLUGIN_MAX_FACES` pour l'imposer) : au-delà, le modèle est simplifié avec un avis ; barre de progression par étapes pendant le chargement et le calcul
 
 Plugin signé à code intégré : il ne s'installe que si sa signature est valide et que Stellio fait confiance à la clé. Les gros modèles passent en tâche de fond quand Stellio le permet. Utilise numpy, scipy, scikit-image et manifold3d, livrés avec Stellio.
 
