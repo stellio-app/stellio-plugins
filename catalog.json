@@ -232,6 +232,32 @@
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/3mf-explorer/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/3mf-explorer"
+    },
+    {
+      "id": "keychain",
+      "name": "Keychain",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.0/keychain-1.0.0.zip",
+      "sha256": "1bd9addf630266c5fce40f5486622a16680b88a34e03883a705a9fec37b8fd7b",
+      "signature": "eb27d9897b7a969cc652769171b6281c76488b11c74e4cac1b0e3da3b5d5c64970b6435439dc28f533cc4e29ba3850527bc3d7d57d18008f36ba5e61ae9b730d",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write"
+      ],
+      "description": {
+        "fr": "Crée un porte-clés à partir d'un prénom : polices, taille, fond autour du texte, relief ou même plan, anneau, couleurs du stock ou des recettes, export STL/3MF multi-couleurs.",
+        "en": "Creates a keychain from a name: fonts, size, backing around the text, raised or same-plane letters, ring, colors from your stock or recipes, multi-color STL/3MF export.",
+        "de": "Erstellt einen Schlüsselanhänger aus einem Namen: Schriften, Größe, Platte um den Text, erhabene Buchstaben oder gleiche Ebene, Ring, Farben aus Bestand oder Rezepten, mehrfarbiger STL/3MF-Export.",
+        "es": "Crea un llavero a partir de un nombre: fuentes, tamaño, base alrededor del texto, letras en relieve o en el mismo plano, anilla, colores del stock o de recetas, exportación STL/3MF multicolor.",
+        "pt": "Cria um chaveiro a partir de um nome: fontes, tamanho, base à volta do texto, letras em relevo ou no mesmo plano, aro, cores do stock ou de receitas, exportação STL/3MF multicolor.",
+        "it": "Crea un portachiavi da un nome: caratteri, dimensione, base attorno al testo, lettere in rilievo o sullo stesso piano, anello, colori dallo stock o dalle ricette, esportazione STL/3MF multicolore.",
+        "zh": "根据名字创建钥匙扣：字体、大小、文字周围底板、浮雕或同一平面、挂环、库存或配方颜色，导出多色 STL/3MF。",
+        "ja": "名前からキーホルダーを作成：フォント、サイズ、文字まわりの土台、浮き出しまたは同一平面、リング、在庫やレシピの色、多色 STL/3MF 書き出し。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/keychain/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/keychain"
     }
   ]
 }
