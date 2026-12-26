@@ -1,0 +1,428 @@
+<meta name="license" content="GNU AGPL v3">
+<style>
+html,body{background:transparent}
+body{margin:0;padding:16px;color:var(--st-text,#eee);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}
+h2{font-size:14px;margin:0 0 6px}
+p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
+.card{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:8px;padding:12px 14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--st-muted,#999);margin:8px 0 3px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;margin:10px 0 0}label.chk input{width:auto}
+input,select,textarea{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit}
+textarea{resize:vertical;min-height:56px;font-size:16px}
+input[type=color]{padding:2px;height:34px;width:44px;flex:none}
+input[type=range]{padding:0}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:120px}
+button{padding:8px 14px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit;cursor:pointer}
+button.primary{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.cols{display:flex;gap:14px;flex-wrap:wrap;align-items:flex-start}.cols>.l{flex:1 1 420px;min-width:0}.cols>.r{flex:1 1 380px;min-width:0;position:sticky;top:8px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chips button{padding:4px 10px;font-size:12px}
+.hint{font-size:12px;opacity:.75;margin-top:6px}
+.fonts{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:6px;max-height:330px;overflow:auto;margin-top:8px;padding:2px}
+.fonts button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 6px 4px;min-width:0}
+.fonts svg{width:100%;height:36px;fill:currentColor}
+.fonts small{font-size:10px;opacity:.7;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fonts button.on svg{fill:#fff}
+.fonts button{position:relative}.fonts .fx{position:absolute;top:2px;right:2px;width:18px;height:18px;line-height:16px;text-align:center;border-radius:50%;font-size:11px;background:rgba(127,127,127,.35);color:inherit}.fonts .fx.arm{background:#e5484d;color:#fff}.fonts.dz{outline:2px dashed var(--st-accent,#4ea1d3)}
+.modes{display:flex;gap:6px;flex-wrap:wrap}
+.pv{border:1px solid var(--st-border,#333);border-radius:8px;background:repeating-conic-gradient(rgba(127,127,127,.10) 0% 25%,transparent 0% 50%) 50%/16px 16px;padding:10px;display:flex;align-items:center;justify-content:center;min-height:180px}
+.pv svg{width:100%;max-height:340px;height:auto}
+.info{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:8px;align-items:center}
+.sw{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid rgba(127,127,127,.6);vertical-align:-1px;margin-right:4px}
+.slot{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px}.slot b{min-width:64px;font-size:13px}.slot input[type=text]{width:96px}
+.stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:180px;overflow:auto;margin-top:8px}
+.sp{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 8px}.sp i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(127,127,127,.6);flex:none}.sp span{min-width:0;display:flex;flex-direction:column}.sp b{font-weight:600;font-size:12px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp small{opacity:.7;font-size:11px}
+.srcrow{display:flex;gap:8px;align-items:center}.srcrow select{flex:1 1 0;width:auto;min-width:0}
+.mo{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+.md{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:10px;padding:16px;width:min(94%,420px);box-sizing:border-box}
+.md h3{margin:0 0 10px}.md p{margin:0 0 12px}.bt{display:flex;gap:8px;justify-content:flex-end;margin-top:12px}
+#msg{margin-top:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--st-border,#333);display:none}
+#msg.err{display:block;border-color:var(--st-danger,#e5484d)}#msg.ok,#msg.busy{display:block}#msg.ok{border-color:var(--st-success,#30a46c)}
+#msg.finished{display:flex;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--st-success,#30a46c);background:color-mix(in srgb,var(--st-success,#30a46c) 14%,transparent)}
+#msg .tick{flex:none;width:34px;height:34px;border-radius:50%;background:var(--st-success,#30a46c);color:#fff;display:flex;align-items:center;justify-content:center}
+#msg small{display:block;opacity:.8;word-break:break-all}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotb 1.2s infinite ease-in-out both}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@keyframes dotb{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.hide{display:none!important}
+@media(max-width:700px){body{padding:8px}.cols>.r{position:static}.row>div{flex:1 1 100%}button{min-height:38px}}
+</style>
+<h1 id="t_title"></h1>
+<p class="sub" id="t_intro"></p>
+<div class="cols">
+<div class="l">
+ <div class="card">
+  <h2 id="t_h_text"></h2>
+  <textarea id="text" maxlength="240" rows="2">Name</textarea>
+  <div class="row"><div><label id="t_cap"></label><input id="cap" type="number" min="3" max="120" step="0.5" value="14"></div>
+   <div><label id="t_spacing"></label><input id="spacing" type="number" min="-5" max="30" step="0.1" value="0.4"></div>
+   <div><label id="t_line"></label><input id="line" type="number" min="0.6" max="2.5" step="0.05" value="1"></div>
+   <div><label id="t_align"></label><select id="align"><option value="center"></option><option value="left"></option><option value="right"></option></select></div></div>
+  <label id="t_font"></label>
+  <div class="srcrow" style="margin-bottom:6px"><input id="fq" type="search" autocomplete="off"><button type="button" id="fadd"></button></div><input type="file" id="ffile" accept=".ttf,.otf" multiple class="hide">
+  <div class="chips" id="cats"></div>
+  <div class="fonts" id="fonts"></div>
+  <button type="button" id="fmore" class="hide" style="margin-top:6px;width:100%"></button>
+  <div class="srcrow" style="margin-top:8px"><select id="sysfont"></select><button type="button" id="sysload"></button></div>
+  <div class="hint" id="t_fonthint"></div>
+  <div class="row"><div><label id="t_bold"></label><input id="bold" type="number" min="-1.5" max="3" step="0.1" value="0"></div>
+   <div><label id="t_italic"></label><input id="italic" type="number" min="-25" max="35" step="1" value="0"></div>
+   <div><label id="t_round"></label><input id="round" type="number" min="0" max="2" step="0.1" value="0"></div></div>
+  <label class="chk"><input type="checkbox" id="mirror"><span id="t_mirror"></span></label>
+ </div>
+ <div class="card">
+  <h2 id="t_h_shape"></h2>
+  <div class="chips" id="presets"></div>
+  <label id="t_mode"></label>
+  <div class="modes" id="modes"></div>
+  <div class="hint" id="modehint"></div>
+  <div class="row"><div><label id="t_shape"></label><select id="shape"></select></div>
+   <div><label id="t_margin"></label><input id="margin" type="number" min="0" max="40" step="0.2" value="3"></div>
+   <div><label id="t_marginx"></label><input id="marginx" type="number" min="-20" max="40" step="0.5" value="0"></div></div>
+  <div class="row"><div id="w_join"><label id="t_join"></label><select id="join"><option value="round"></option><option value="mitre"></option><option value="bevel"></option></select></div>
+   <div id="w_smooth"><label id="t_smooth"></label><input id="smooth" type="number" min="0" max="15" step="0.5" value="2"></div>
+   <div id="w_corner"><label id="t_corner"></label><input id="corner" type="number" min="0" max="40" step="0.5" value="3"></div></div>
+  <div class="row"><div><label id="t_base"></label><input id="base" type="number" min="0.6" max="20" step="0.2" value="2.4"></div>
+   <div id="w_relief"><label id="t_relief"></label><input id="relief" type="number" min="0" max="20" step="0.2" value="1.6"></div>
+   <div id="w_depth"><label id="t_depth"></label><input id="depth" type="number" min="0.2" max="19" step="0.2" value="1"></div>
+   <div id="w_link"><label id="t_link"></label><input id="link" type="number" min="0.6" max="8" step="0.2" value="1.6"></div></div>
+  <div class="row" id="w_border"><div><label id="t_border"></label><input id="border" type="number" min="0" max="6" step="0.2" value="0"></div>
+   <div><label id="t_bgap"></label><input id="bgap" type="number" min="0" max="8" step="0.2" value="0.8"></div>
+   <div><label id="t_bh"></label><input id="bh" type="number" min="0" max="20" step="0.2" value="0"></div></div>
+  <div class="row"><div><label id="t_quality"></label><input id="quality" type="number" min="3" max="24" step="1" value="8"></div></div>
+ </div>
+ <div class="card">
+  <h2 id="t_h_ring"></h2>
+  <div class="row"><div><label id="t_hpos"></label><select id="hpos"></select></div>
+   <div><label id="t_hd"></label><input id="hd" type="number" min="1.5" max="20" step="0.5" value="4"></div>
+   <div><label id="t_wall"></label><input id="wall" type="number" min="0.8" max="12" step="0.2" value="2.4"></div></div>
+  <div class="row"><div><label id="t_hgap"></label><input id="hgap" type="number" min="-6" max="20" step="0.2" value="0.8"></div>
+   <div><label id="t_hdx"></label><input id="hdx" type="number" min="-60" max="60" step="0.5" value="0"></div>
+   <div><label id="t_hdy"></label><input id="hdy" type="number" min="-60" max="60" step="0.5" value="0"></div></div>
+ </div>
+ <div class="card">
+  <h2 id="t_h_col"></h2>
+  <div class="slot" id="s1"><b id="t_c1"></b><input type="color" id="c1" value="#ffffff"><input type="text" id="c1h" maxlength="7" value="#FFFFFF"><button type="button" data-k="stock" data-s="1"></button><button type="button" data-k="rec" data-s="1"></button><small id="n1"></small></div>
+  <div class="slot" id="s2"><b id="t_c2"></b><input type="color" id="c2" value="#1a1a1a"><input type="text" id="c2h" maxlength="7" value="#1A1A1A"><button type="button" data-k="stock" data-s="2"></button><button type="button" data-k="rec" data-s="2"></button><small id="n2"></small></div>
+  <label class="chk" id="w_perl"><input type="checkbox" id="perl"><span id="t_perl"></span></label>
+  <div class="chips hide" id="lstrip" style="margin-top:8px"></div>
+  <div class="hide" id="lall" style="margin-top:6px"><button type="button" id="lallb"></button></div>
+  <div class="stock hide" id="pick"></div>
+ </div>
+</div>
+<div class="r">
+ <div class="card">
+  <div class="pv" id="pv"></div><div id="pv3" class="hide"></div>
+  <div class="info" id="info"></div>
+  <div class="chips" style="margin-top:10px"><button type="button" id="m2d" class="on">2D</button><button type="button" id="m3d">3D</button></div>
+ </div>
+ <div class="card">
+  <h2 id="t_h_save"></h2>
+  <div class="row"><div><label id="t_name"></label><input id="name" maxlength="120"></div>
+   <div><label id="t_fmt"></label><select id="fmt"><option value="3mf">3MF</option><option value="stl">STL</option></select></div></div>
+  <label id="t_src"></label>
+  <div class="srcrow"><select id="src"></select><button type="button" id="mkopen"></button><button type="button" id="browse"></button></div>
+  <div class="hint" id="here"></div>
+  <div style="margin-top:12px"><button type="button" class="primary" id="run"></button></div>
+  <div id="msg"></div>
+ </div>
+</div>
+</div>
+<script>
+const T={
+fr:{perl:'Une couleur par lettre',perl_sel:'Lettre « {c} »',perl_all:'Appliquer la couleur à toutes les lettres',fsearch:'Rechercher une police…',fadd:'Ajouter ma police…',fmore:'Voir {n} polices de plus',fdel:'Supprimer cette police',fadded:'Police ajoutée : elle est dans « Mes polices ».',fbad:'Choisis un fichier .ttf ou .otf.',title:'Porte-clés',intro:'Écris un prénom : le porte-clés est généré avec un fond qui suit les lettres, un anneau et deux couleurs au choix.',h_text:'Texte',cap:'Hauteur des lettres (mm)',spacing:'Espacement (mm)',line:'Interligne',align:'Alignement',al_c:'Centré',al_l:'À gauche',al_r:'À droite',font:'Police de caractères',fonthint:'Tu peux ajouter tes propres polices (.ttf / .otf) dans le dossier : {dir}',sysload:'Polices du système',sysnone:'Autres polices du système…',sysloading:'Chargement…',bold:'Épaissir / affiner (mm)',italic:'Inclinaison (°)',round:'Arrondir les angles (mm)',mirror:'Inverser en miroir',
+h_shape:'Forme et relief',preset:'Styles',mode:'Mise en forme',m_relief:'Lettres en relief',m_flat:'Incrusté',m_inlay:'Incrusté',m_engrave:'Gravé',m_cutout:'Lettres évidées',m_letters:'Lettres seules',
+hm_relief:'Les lettres sont surélevées sur le fond (2 couleurs).',hm_flat:'Lettres incrustées dans le fond, à la même hauteur : surface plane en 2 couleurs.',hm_inlay:'Les lettres sont enfoncées dans le fond et remplies avec la 2e couleur.',hm_engrave:'Lettres creusées dans le fond ; le fond de la gravure prend la couleur des lettres (2e couleur).',hm_cutout:'Les lettres sont découpées de part en part.',hm_letters:'Pas de fond : seules les lettres forment le porte-clés (reliées entre elles).',
+shape:'Forme du fond',sh_contour:'Contour des lettres',sh_rect:'Rectangle',sh_rounded:'Rectangle arrondi',sh_pill:'Capsule',sh_ellipse:'Ovale',sh_hex:'Hexagone',sh_octagon:'Octogone',margin:'Largeur autour du texte (mm)',marginx:'Marge horizontale en plus (mm)',join:'Angles du contour',jn_round:'Arrondis',jn_mitre:'Pointus',jn_bevel:'Biseautés',smooth:'Lissage du contour (mm)',corner:'Rayon des coins (mm)',base:'Épaisseur du fond (mm)',rl_relief:'Hauteur du relief (mm)',rl_flat:'Surélévation des lettres (mm)',depth:'Profondeur (mm)',link:'Largeur des liaisons (mm)',border:'Bordure en relief (mm, 0 = aucune)',bgap:'Écart de la bordure (mm)',bh:'Hauteur de la bordure (mm, 0 = comme le relief)',quality:'Finesse des courbes',
+h_ring:'Anneau',hpos:'Position du trou',hp_none:'Aucun trou',hp_left:'À gauche',hp_right:'À droite',hp_top:'En haut (centre)','hp_top-left':'En haut à gauche','hp_top-right':'En haut à droite',hp_bottom:'En bas (centre)','hp_bottom-left':'En bas à gauche','hp_bottom-right':'En bas à droite',hd:'Diamètre du trou (mm)',wall:'Paroi autour du trou (mm)',hgap:'Distance texte → trou (mm)',hdx:'Décalage horizontal (mm)',hdy:'Décalage vertical (mm)',
+h_col:'Couleurs',c_base:'Fond',c_text:'Lettres',stock:'Mon stock',rec:'Recettes',nostock:'Aucun filament dans ton stock.',norec:'Aucune recette dans le laboratoire de couleurs.',recmore:'Ouvre le plugin Laboratoire de couleurs pour en créer.',
+pr_classic:'Classique',pr_script:'Cursive',pr_badge:'Badge',pr_cut:'Pochoir',pr_letters:'Lettres seules',pr_inlay:'Incrusté',
+cat_all:'Toutes',cat_rond:'Arrondies',cat_gras:'Grasses',cat_techno:'Techno',cat_bd:'BD',cat_script:'Cursives',cat_main:'Écriture',cat_serif:'Classiques',cat_gothique:'Gothiques',cat_sans:'Sans empattement',cat_mono:'Machine',cat_perso:'Mes polices',
+h_save:'Enregistrer',name:'Nom du fichier',fmt:'Format',src:'Enregistrer dans (source)',selfold:'— Choisir un dossier —',here:'Dossier : ',same:'aucun (choisis un dossier)',mkopen:'Nouveau dossier…',browse:'Parcourir',mkenter:'Entrez le nom du nouveau dossier',mkph:'Nom du dossier',cancel:'Annuler',create:'Créer',run:'Créer le porte-clés',busy:'Création…',fin:'Terminé',done:'{f} enregistré ({x} × {y} × {z} mm, {n} faces)',savedin:'Enregistré dans : ',nofolder:'Choisis d\'abord un dossier d\'enregistrement.',outside:'Ce dossier n\'est dans aucune de tes sources : ajoute-le d\'abord comme source, ou choisis un dossier d\'une source.',
+v3:'Voir en 3D',v3close:'Fermer',v3hint:'Glisser : tourner · Maj + glisser : déplacer · Molette : zoom',v3load:'Chargement du modèle…',v3_iso:'Perspective',v3_top:'Dessus',v3_front:'Face',size:'Taille',grams:'Matière'},
+en:{perl:'One color per letter',perl_sel:'Letter “{c}”',perl_all:'Apply this color to all letters',fsearch:'Search fonts…',fadd:'Add my font…',fmore:'Show {n} more fonts',fdel:'Delete this font',fadded:'Font added: find it under “My fonts”.',fbad:'Pick a .ttf or .otf file.',title:'Keychain',intro:'Type a name: the keychain is generated with a backing that follows the letters, a ring and two colors of your choice.',h_text:'Text',cap:'Letter height (mm)',spacing:'Letter spacing (mm)',line:'Line spacing',align:'Alignment',al_c:'Centered',al_l:'Left',al_r:'Right',font:'Typeface',fonthint:'You can add your own fonts (.ttf / .otf) in this folder: {dir}',sysload:'System fonts',sysnone:'More system fonts…',sysloading:'Loading…',bold:'Thicken / thin (mm)',italic:'Slant (°)',round:'Round the corners (mm)',mirror:'Mirror',
+h_shape:'Shape and relief',preset:'Styles',mode:'Layout',m_relief:'Raised letters',m_flat:'Inlay',m_inlay:'Inlay',m_engrave:'Engraved',m_cutout:'Cut-out letters',m_letters:'Letters only',
+hm_relief:'Letters are raised on the backing (2 colors).',hm_flat:'Letters inlaid into the backing at the same height: a flat 2-color surface.',hm_inlay:'Letters sink into the backing and are filled with the 2nd color.',hm_engrave:'Letters are carved into the backing; the floor of the engraving takes the letter color (2nd color).',hm_cutout:'Letters are cut right through.',hm_letters:'No backing: only the letters make the keychain (joined together).',
+shape:'Backing shape',sh_contour:'Follow the letters',sh_rect:'Rectangle',sh_rounded:'Rounded rectangle',sh_pill:'Capsule',sh_ellipse:'Oval',sh_hex:'Hexagon',sh_octagon:'Octagon',margin:'Width around the text (mm)',marginx:'Extra horizontal margin (mm)',join:'Outline corners',jn_round:'Round',jn_mitre:'Sharp',jn_bevel:'Bevelled',smooth:'Outline smoothing (mm)',corner:'Corner radius (mm)',base:'Backing thickness (mm)',rl_relief:'Relief height (mm)',rl_flat:'Letter extra height (mm)',depth:'Depth (mm)',link:'Link width (mm)',border:'Raised border (mm, 0 = none)',bgap:'Border inset (mm)',bh:'Border height (mm, 0 = same as relief)',quality:'Curve detail',
+h_ring:'Ring',hpos:'Hole position',hp_none:'No hole',hp_left:'Left',hp_right:'Right',hp_top:'Top (center)','hp_top-left':'Top left','hp_top-right':'Top right',hp_bottom:'Bottom (center)','hp_bottom-left':'Bottom left','hp_bottom-right':'Bottom right',hd:'Hole diameter (mm)',wall:'Wall around the hole (mm)',hgap:'Text → hole distance (mm)',hdx:'Horizontal offset (mm)',hdy:'Vertical offset (mm)',
+h_col:'Colors',c_base:'Backing',c_text:'Letters',stock:'My stock',rec:'Recipes',nostock:'No filament in your stock.',norec:'No recipe in the Color Lab.',recmore:'Open the Color Lab plugin to create some.',
+pr_classic:'Classic',pr_script:'Script',pr_badge:'Badge',pr_cut:'Stencil',pr_letters:'Letters only',pr_inlay:'Inlay',
+cat_all:'All',cat_rond:'Rounded',cat_gras:'Bold',cat_techno:'Techno',cat_bd:'Comic',cat_script:'Script',cat_main:'Handwriting',cat_serif:'Classic',cat_gothique:'Gothic',cat_sans:'Sans serif',cat_mono:'Typewriter',cat_perso:'My fonts',
+h_save:'Save',name:'File name',fmt:'Format',src:'Save to (source)',selfold:'— Choose a folder —',here:'Folder: ',same:'none (pick a folder)',mkopen:'New folder…',browse:'Browse',mkenter:'Enter the new folder name',mkph:'Folder name',cancel:'Cancel',create:'Create',run:'Create the keychain',busy:'Working…',fin:'Done',done:'{f} saved ({x} × {y} × {z} mm, {n} faces)',savedin:'Saved in: ',nofolder:'Pick a destination folder first.',outside:'This folder is not in any of your sources: add it as a source first, or pick a folder from a source.',
+v3:'View in 3D',v3close:'Close',v3hint:'Drag: rotate · Shift + drag: pan · Wheel: zoom',v3load:'Loading the model…',v3_iso:'Perspective',v3_top:'Top',v3_front:'Front',size:'Size',grams:'Material'},
+de:{perl:'Eine Farbe pro Buchstabe',perl_sel:'Buchstabe „{c}“',perl_all:'Farbe auf alle Buchstaben anwenden',fsearch:'Schrift suchen…',fadd:'Eigene Schrift hinzufügen…',fmore:'{n} weitere Schriften anzeigen',fdel:'Diese Schrift löschen',fadded:'Schrift hinzugefügt: unter „Meine Schriften“.',fbad:'Wähle eine .ttf- oder .otf-Datei.',title:'Schlüsselanhänger',intro:'Gib einen Namen ein: Der Anhänger entsteht mit einer Grundplatte entlang der Buchstaben, einem Ring und zwei frei wählbaren Farben.',h_text:'Text',cap:'Buchstabenhöhe (mm)',spacing:'Zeichenabstand (mm)',line:'Zeilenabstand',align:'Ausrichtung',al_c:'Zentriert',al_l:'Links',al_r:'Rechts',font:'Schriftart',fonthint:'Eigene Schriften (.ttf / .otf) kannst du in diesen Ordner legen: {dir}',sysload:'Systemschriften',sysnone:'Weitere Systemschriften…',sysloading:'Lädt…',bold:'Verdicken / verdünnen (mm)',italic:'Neigung (°)',round:'Ecken abrunden (mm)',mirror:'Spiegeln',
+h_shape:'Form und Relief',preset:'Stile',mode:'Darstellung',m_relief:'Erhabene Buchstaben',m_flat:'Eingelegt',m_inlay:'Eingelegt',m_engrave:'Graviert',m_cutout:'Ausgeschnitten',m_letters:'Nur Buchstaben',
+hm_relief:'Buchstaben stehen erhaben auf der Platte (2 Farben).',hm_flat:'Buchstaben und Platte gleich hoch, ineinander: glatte zweifarbige Fläche.',hm_inlay:'Buchstaben sind in die Platte versenkt und mit der 2. Farbe gefüllt.',hm_engrave:'Buchstaben sind in die Platte eingraviert; der Gravurgrund erhält die Buchstabenfarbe (2. Farbe).',hm_cutout:'Buchstaben sind komplett ausgeschnitten.',hm_letters:'Keine Platte: nur die verbundenen Buchstaben bilden den Anhänger.',
+shape:'Form der Platte',sh_contour:'Buchstabenkontur',sh_rect:'Rechteck',sh_rounded:'Abgerundetes Rechteck',sh_pill:'Kapsel',sh_ellipse:'Oval',sh_hex:'Sechseck',sh_octagon:'Achteck',margin:'Breite um den Text (mm)',marginx:'Zusätzlicher Seitenrand (mm)',join:'Konturecken',jn_round:'Rund',jn_mitre:'Spitz',jn_bevel:'Abgeschrägt',smooth:'Konturglättung (mm)',corner:'Eckenradius (mm)',base:'Plattendicke (mm)',rl_relief:'Reliefhöhe (mm)',rl_flat:'Buchstaben überstehen (mm)',depth:'Tiefe (mm)',link:'Breite der Verbindungen (mm)',border:'Erhabener Rand (mm, 0 = keiner)',bgap:'Randabstand (mm)',bh:'Randhöhe (mm, 0 = wie Relief)',quality:'Kurvenfeinheit',
+h_ring:'Ring',hpos:'Position des Lochs',hp_none:'Kein Loch',hp_left:'Links',hp_right:'Rechts',hp_top:'Oben (Mitte)','hp_top-left':'Oben links','hp_top-right':'Oben rechts',hp_bottom:'Unten (Mitte)','hp_bottom-left':'Unten links','hp_bottom-right':'Unten rechts',hd:'Lochdurchmesser (mm)',wall:'Wand um das Loch (mm)',hgap:'Abstand Text → Loch (mm)',hdx:'Horizontaler Versatz (mm)',hdy:'Vertikaler Versatz (mm)',
+h_col:'Farben',c_base:'Platte',c_text:'Buchstaben',stock:'Mein Bestand',rec:'Rezepte',nostock:'Kein Filament im Bestand.',norec:'Kein Rezept im Farblabor.',recmore:'Öffne das Plugin Farblabor, um welche zu erstellen.',
+pr_classic:'Klassisch',pr_script:'Schreibschrift',pr_badge:'Abzeichen',pr_cut:'Schablone',pr_letters:'Nur Buchstaben',pr_inlay:'Eingelegt',
+cat_all:'Alle',cat_rond:'Rund',cat_gras:'Fett',cat_techno:'Techno',cat_bd:'Comic',cat_script:'Schreibschrift',cat_main:'Handschrift',cat_serif:'Klassisch',cat_gothique:'Gotisch',cat_sans:'Serifenlos',cat_mono:'Schreibmaschine',cat_perso:'Meine Schriften',
+h_save:'Speichern',name:'Dateiname',fmt:'Format',src:'Speichern in (Quelle)',selfold:'— Ordner wählen —',here:'Ordner: ',same:'keiner (Ordner wählen)',mkopen:'Neuer Ordner…',browse:'Durchsuchen',mkenter:'Name des neuen Ordners',mkph:'Ordnername',cancel:'Abbrechen',create:'Erstellen',run:'Schlüsselanhänger erstellen',busy:'Wird erstellt…',fin:'Fertig',done:'{f} gespeichert ({x} × {y} × {z} mm, {n} Flächen)',savedin:'Gespeichert in: ',nofolder:'Wähle zuerst einen Zielordner.',outside:'Dieser Ordner gehört zu keiner deiner Quellen: füge ihn zuerst als Quelle hinzu oder wähle einen Ordner einer Quelle.',
+v3:'In 3D ansehen',v3close:'Schließen',v3hint:'Ziehen: drehen · Umschalt + Ziehen: verschieben · Rad: Zoom',v3load:'Modell wird geladen…',v3_iso:'Perspektive',v3_top:'Oben',v3_front:'Vorne',size:'Größe',grams:'Material'},
+es:{perl:'Un color por letra',perl_sel:'Letra «{c}»',perl_all:'Aplicar este color a todas las letras',fsearch:'Buscar fuente…',fadd:'Añadir mi fuente…',fmore:'Ver {n} fuentes más',fdel:'Eliminar esta fuente',fadded:'Fuente añadida: está en «Mis fuentes».',fbad:'Elige un archivo .ttf o .otf.',title:'Llavero',intro:'Escribe un nombre: el llavero se genera con una base que sigue las letras, una anilla y dos colores a tu elección.',h_text:'Texto',cap:'Altura de las letras (mm)',spacing:'Espaciado (mm)',line:'Interlineado',align:'Alineación',al_c:'Centrado',al_l:'Izquierda',al_r:'Derecha',font:'Tipografía',fonthint:'Puedes añadir tus propias fuentes (.ttf / .otf) en esta carpeta: {dir}',sysload:'Fuentes del sistema',sysnone:'Más fuentes del sistema…',sysloading:'Cargando…',bold:'Engrosar / afinar (mm)',italic:'Inclinación (°)',round:'Redondear esquinas (mm)',mirror:'Espejo',
+h_shape:'Forma y relieve',preset:'Estilos',mode:'Disposición',m_relief:'Letras en relieve',m_flat:'Incrustado',m_inlay:'Incrustado',m_engrave:'Grabado',m_cutout:'Letras vaciadas',m_letters:'Solo letras',
+hm_relief:'Las letras sobresalen de la base (2 colores).',hm_flat:'Letras y base a la misma altura, encajadas: superficie plana de 2 colores.',hm_inlay:'Las letras se hunden en la base y se rellenan con el 2.º color.',hm_engrave:'Letras grabadas en la base; el fondo del grabado toma el color de las letras (2.º color).',hm_cutout:'Las letras se recortan de lado a lado.',hm_letters:'Sin base: solo las letras, unidas entre sí, forman el llavero.',
+shape:'Forma de la base',sh_contour:'Contorno de las letras',sh_rect:'Rectángulo',sh_rounded:'Rectángulo redondeado',sh_pill:'Cápsula',sh_ellipse:'Óvalo',sh_hex:'Hexágono',sh_octagon:'Octógono',margin:'Anchura alrededor del texto (mm)',marginx:'Margen horizontal extra (mm)',join:'Esquinas del contorno',jn_round:'Redondas',jn_mitre:'Puntiagudas',jn_bevel:'Biseladas',smooth:'Suavizado del contorno (mm)',corner:'Radio de esquinas (mm)',base:'Grosor de la base (mm)',rl_relief:'Altura del relieve (mm)',rl_flat:'Sobrealtura de letras (mm)',depth:'Profundidad (mm)',link:'Anchura de uniones (mm)',border:'Borde en relieve (mm, 0 = ninguno)',bgap:'Separación del borde (mm)',bh:'Altura del borde (mm, 0 = como el relieve)',quality:'Detalle de curvas',
+h_ring:'Anilla',hpos:'Posición del agujero',hp_none:'Sin agujero',hp_left:'Izquierda',hp_right:'Derecha',hp_top:'Arriba (centro)','hp_top-left':'Arriba izquierda','hp_top-right':'Arriba derecha',hp_bottom:'Abajo (centro)','hp_bottom-left':'Abajo izquierda','hp_bottom-right':'Abajo derecha',hd:'Diámetro del agujero (mm)',wall:'Pared alrededor del agujero (mm)',hgap:'Distancia texto → agujero (mm)',hdx:'Desplazamiento horizontal (mm)',hdy:'Desplazamiento vertical (mm)',
+h_col:'Colores',c_base:'Base',c_text:'Letras',stock:'Mi stock',rec:'Recetas',nostock:'No hay filamentos en tu stock.',norec:'No hay recetas en el Laboratorio de color.',recmore:'Abre el plugin Laboratorio de color para crear alguna.',
+pr_classic:'Clásico',pr_script:'Cursiva',pr_badge:'Insignia',pr_cut:'Plantilla',pr_letters:'Solo letras',pr_inlay:'Incrustado',
+cat_all:'Todas',cat_rond:'Redondeadas',cat_gras:'Gruesas',cat_techno:'Techno',cat_bd:'Cómic',cat_script:'Cursivas',cat_main:'Manuscritas',cat_serif:'Clásicas',cat_gothique:'Góticas',cat_sans:'Sin serifa',cat_mono:'Máquina',cat_perso:'Mis fuentes',
+h_save:'Guardar',name:'Nombre del archivo',fmt:'Formato',src:'Guardar en (fuente)',selfold:'— Elegir una carpeta —',here:'Carpeta: ',same:'ninguna (elige una carpeta)',mkopen:'Nueva carpeta…',browse:'Examinar',mkenter:'Nombre de la nueva carpeta',mkph:'Nombre de la carpeta',cancel:'Cancelar',create:'Crear',run:'Crear el llavero',busy:'Creando…',fin:'Terminado',done:'{f} guardado ({x} × {y} × {z} mm, {n} caras)',savedin:'Guardado en: ',nofolder:'Elige primero una carpeta de destino.',outside:'Esta carpeta no está en ninguna de tus fuentes: añádela primero como fuente o elige una carpeta de una fuente.',
+v3:'Ver en 3D',v3close:'Cerrar',v3hint:'Arrastrar: girar · Mayús + arrastrar: mover · Rueda: zoom',v3load:'Cargando el modelo…',v3_iso:'Perspectiva',v3_top:'Arriba',v3_front:'Frente',size:'Tamaño',grams:'Material'},
+it:{perl:'Un colore per lettera',perl_sel:'Lettera «{c}»',perl_all:'Applica questo colore a tutte le lettere',fsearch:'Cerca carattere…',fadd:'Aggiungi il mio carattere…',fmore:'Mostra altri {n} caratteri',fdel:'Elimina questo carattere',fadded:'Carattere aggiunto: lo trovi in «I miei caratteri».',fbad:'Scegli un file .ttf o .otf.',title:'Portachiavi',intro:'Scrivi un nome: il portachiavi viene generato con una base che segue le lettere, un anello e due colori a scelta.',h_text:'Testo',cap:'Altezza delle lettere (mm)',spacing:'Spaziatura (mm)',line:'Interlinea',align:'Allineamento',al_c:'Centrato',al_l:'A sinistra',al_r:'A destra',font:'Carattere',fonthint:'Puoi aggiungere i tuoi caratteri (.ttf / .otf) in questa cartella: {dir}',sysload:'Caratteri di sistema',sysnone:'Altri caratteri di sistema…',sysloading:'Caricamento…',bold:'Ispessire / assottigliare (mm)',italic:'Inclinazione (°)',round:'Arrotonda gli angoli (mm)',mirror:'Specchio',
+h_shape:'Forma e rilievo',preset:'Stili',mode:'Disposizione',m_relief:'Lettere in rilievo',m_flat:'Incastonato',m_inlay:'Incastonato',m_engrave:'Inciso',m_cutout:'Lettere svuotate',m_letters:'Solo lettere',
+hm_relief:'Le lettere sono rialzate sulla base (2 colori).',hm_flat:'Lettere e base alla stessa altezza, incastrate: superficie piana a 2 colori.',hm_inlay:'Le lettere affondano nella base e sono riempite con il 2º colore.',hm_engrave:'Lettere incise nella base; il fondo dell\'incisione prende il colore delle lettere (2º colore).',hm_cutout:'Le lettere sono ritagliate da parte a parte.',hm_letters:'Nessuna base: solo le lettere, unite tra loro, formano il portachiavi.',
+shape:'Forma della base',sh_contour:'Contorno delle lettere',sh_rect:'Rettangolo',sh_rounded:'Rettangolo arrotondato',sh_pill:'Capsula',sh_ellipse:'Ovale',sh_hex:'Esagono',sh_octagon:'Ottagono',margin:'Larghezza attorno al testo (mm)',marginx:'Margine orizzontale extra (mm)',join:'Angoli del contorno',jn_round:'Arrotondati',jn_mitre:'Appuntiti',jn_bevel:'Smussati',smooth:'Levigatura del contorno (mm)',corner:'Raggio degli angoli (mm)',base:'Spessore della base (mm)',rl_relief:'Altezza del rilievo (mm)',rl_flat:'Sopraelevazione lettere (mm)',depth:'Profondità (mm)',link:'Larghezza dei collegamenti (mm)',border:'Bordo in rilievo (mm, 0 = nessuno)',bgap:'Distanza del bordo (mm)',bh:'Altezza del bordo (mm, 0 = come il rilievo)',quality:'Dettaglio delle curve',
+h_ring:'Anello',hpos:'Posizione del foro',hp_none:'Nessun foro',hp_left:'A sinistra',hp_right:'A destra',hp_top:'In alto (centro)','hp_top-left':'In alto a sinistra','hp_top-right':'In alto a destra',hp_bottom:'In basso (centro)','hp_bottom-left':'In basso a sinistra','hp_bottom-right':'In basso a destra',hd:'Diametro del foro (mm)',wall:'Parete attorno al foro (mm)',hgap:'Distanza testo → foro (mm)',hdx:'Spostamento orizzontale (mm)',hdy:'Spostamento verticale (mm)',
+h_col:'Colori',c_base:'Base',c_text:'Lettere',stock:'Il mio stock',rec:'Ricette',nostock:'Nessun filamento nello stock.',norec:'Nessuna ricetta nel Laboratorio colori.',recmore:'Apri il plugin Laboratorio colori per crearne.',
+pr_classic:'Classico',pr_script:'Corsivo',pr_badge:'Badge',pr_cut:'Stencil',pr_letters:'Solo lettere',pr_inlay:'Incastonato',
+cat_all:'Tutti',cat_rond:'Arrotondati',cat_gras:'Grassetto',cat_techno:'Techno',cat_bd:'Fumetto',cat_script:'Corsivi',cat_main:'A mano',cat_serif:'Classici',cat_gothique:'Gotici',cat_sans:'Senza grazie',cat_mono:'Macchina',cat_perso:'I miei caratteri',
+h_save:'Salva',name:'Nome del file',fmt:'Formato',src:'Salva in (sorgente)',selfold:'— Scegli una cartella —',here:'Cartella: ',same:'nessuna (scegli una cartella)',mkopen:'Nuova cartella…',browse:'Sfoglia',mkenter:'Nome della nuova cartella',mkph:'Nome della cartella',cancel:'Annulla',create:'Crea',run:'Crea il portachiavi',busy:'Creazione…',fin:'Fatto',done:'{f} salvato ({x} × {y} × {z} mm, {n} facce)',savedin:'Salvato in: ',nofolder:'Scegli prima una cartella di destinazione.',outside:'Questa cartella non è in nessuna delle tue sorgenti: aggiungila prima come sorgente o scegli una cartella di una sorgente.',
+v3:'Vedi in 3D',v3close:'Chiudi',v3hint:'Trascina: ruota · Maiusc + trascina: sposta · Rotella: zoom',v3load:'Caricamento del modello…',v3_iso:'Prospettiva',v3_top:'Sopra',v3_front:'Fronte',size:'Dimensioni',grams:'Materiale'},
+pt:{perl:'Uma cor por letra',perl_sel:'Letra «{c}»',perl_all:'Aplicar esta cor a todas as letras',fsearch:'Procurar fonte…',fadd:'Adicionar a minha fonte…',fmore:'Ver mais {n} fontes',fdel:'Eliminar esta fonte',fadded:'Fonte adicionada: está em «As minhas fontes».',fbad:'Escolhe um ficheiro .ttf ou .otf.',title:'Chaveiro',intro:'Escreve um nome: o chaveiro é gerado com uma base que segue as letras, um aro e duas cores à tua escolha.',h_text:'Texto',cap:'Altura das letras (mm)',spacing:'Espaçamento (mm)',line:'Entrelinha',align:'Alinhamento',al_c:'Centrado',al_l:'À esquerda',al_r:'À direita',font:'Tipo de letra',fonthint:'Podes adicionar as tuas fontes (.ttf / .otf) nesta pasta: {dir}',sysload:'Fontes do sistema',sysnone:'Mais fontes do sistema…',sysloading:'A carregar…',bold:'Engrossar / afinar (mm)',italic:'Inclinação (°)',round:'Arredondar cantos (mm)',mirror:'Espelho',
+h_shape:'Forma e relevo',preset:'Estilos',mode:'Disposição',m_relief:'Letras em relevo',m_flat:'Embutido',m_inlay:'Embutido',m_engrave:'Gravado',m_cutout:'Letras vazadas',m_letters:'Só letras',
+hm_relief:'As letras ficam elevadas sobre a base (2 cores).',hm_flat:'Letras e base à mesma altura, encaixadas: superfície plana de 2 cores.',hm_inlay:'As letras afundam na base e são preenchidas com a 2.ª cor.',hm_engrave:'Letras gravadas na base; o fundo da gravação toma a cor das letras (2.ª cor).',hm_cutout:'As letras são recortadas de lado a lado.',hm_letters:'Sem base: só as letras, ligadas entre si, formam o chaveiro.',
+shape:'Forma da base',sh_contour:'Contorno das letras',sh_rect:'Retângulo',sh_rounded:'Retângulo arredondado',sh_pill:'Cápsula',sh_ellipse:'Oval',sh_hex:'Hexágono',sh_octagon:'Octógono',margin:'Largura à volta do texto (mm)',marginx:'Margem horizontal extra (mm)',join:'Cantos do contorno',jn_round:'Redondos',jn_mitre:'Pontiagudos',jn_bevel:'Chanfrados',smooth:'Suavização do contorno (mm)',corner:'Raio dos cantos (mm)',base:'Espessura da base (mm)',rl_relief:'Altura do relevo (mm)',rl_flat:'Sobrelevação das letras (mm)',depth:'Profundidade (mm)',link:'Largura das ligações (mm)',border:'Borda em relevo (mm, 0 = nenhuma)',bgap:'Afastamento da borda (mm)',bh:'Altura da borda (mm, 0 = como o relevo)',quality:'Detalhe das curvas',
+h_ring:'Aro',hpos:'Posição do furo',hp_none:'Sem furo',hp_left:'À esquerda',hp_right:'À direita',hp_top:'Em cima (centro)','hp_top-left':'Em cima à esquerda','hp_top-right':'Em cima à direita',hp_bottom:'Em baixo (centro)','hp_bottom-left':'Em baixo à esquerda','hp_bottom-right':'Em baixo à direita',hd:'Diâmetro do furo (mm)',wall:'Parede à volta do furo (mm)',hgap:'Distância texto → furo (mm)',hdx:'Desvio horizontal (mm)',hdy:'Desvio vertical (mm)',
+h_col:'Cores',c_base:'Base',c_text:'Letras',stock:'O meu stock',rec:'Receitas',nostock:'Nenhum filamento no teu stock.',norec:'Nenhuma receita no Laboratório de cores.',recmore:'Abre o plugin Laboratório de cores para criar algumas.',
+pr_classic:'Clássico',pr_script:'Cursivo',pr_badge:'Crachá',pr_cut:'Estêncil',pr_letters:'Só letras',pr_inlay:'Embutido',
+cat_all:'Todas',cat_rond:'Arredondadas',cat_gras:'Grossas',cat_techno:'Techno',cat_bd:'Banda desenhada',cat_script:'Cursivas',cat_main:'Manuscritas',cat_serif:'Clássicas',cat_gothique:'Góticas',cat_sans:'Sem serifa',cat_mono:'Máquina',cat_perso:'As minhas fontes',
+h_save:'Guardar',name:'Nome do ficheiro',fmt:'Formato',src:'Guardar em (fonte)',selfold:'— Escolher uma pasta —',here:'Pasta: ',same:'nenhuma (escolhe uma pasta)',mkopen:'Nova pasta…',browse:'Procurar',mkenter:'Nome da nova pasta',mkph:'Nome da pasta',cancel:'Cancelar',create:'Criar',run:'Criar o chaveiro',busy:'A criar…',fin:'Concluído',done:'{f} guardado ({x} × {y} × {z} mm, {n} faces)',savedin:'Guardado em: ',nofolder:'Escolhe primeiro uma pasta de destino.',outside:'Esta pasta não está em nenhuma das tuas fontes: adiciona-a primeiro como fonte ou escolhe uma pasta de uma fonte.',
+v3:'Ver em 3D',v3close:'Fechar',v3hint:'Arrastar: rodar · Shift + arrastar: mover · Roda: zoom',v3load:'A carregar o modelo…',v3_iso:'Perspetiva',v3_top:'Cima',v3_front:'Frente',size:'Tamanho',grams:'Material'},
+zh:{perl:'每个字母一种颜色',perl_sel:'字母“{c}”',perl_all:'将此颜色应用于所有字母',fsearch:'搜索字体…',fadd:'添加我的字体…',fmore:'再显示 {n} 个字体',fdel:'删除此字体',fadded:'字体已添加：见“我的字体”。',fbad:'请选择 .ttf 或 .otf 文件。',title:'钥匙扣',intro:'输入名字：钥匙扣会生成贴合字母轮廓的底板、挂环和两种自选颜色。',h_text:'文字',cap:'字母高度 (mm)',spacing:'字距 (mm)',line:'行距',align:'对齐',al_c:'居中',al_l:'靠左',al_r:'靠右',font:'字体',fonthint:'可将自己的字体 (.ttf / .otf) 放入此文件夹：{dir}',sysload:'系统字体',sysnone:'更多系统字体…',sysloading:'加载中…',bold:'加粗 / 变细 (mm)',italic:'倾斜 (°)',round:'圆角 (mm)',mirror:'镜像',
+h_shape:'形状与浮雕',preset:'样式',mode:'排版方式',m_relief:'浮雕字母',m_flat:'嵌入',m_inlay:'嵌入',m_engrave:'雕刻',m_cutout:'镂空字母',m_letters:'仅字母',
+hm_relief:'字母凸起于底板之上（双色）。',hm_flat:'字母与底板同高并相互嵌合：双色平整表面。',hm_inlay:'字母嵌入底板并用第二种颜色填充。',hm_engrave:'字母刻入底板；刻槽底部采用字母颜色（第二种颜色）。',hm_cutout:'字母被完全镂空。',hm_letters:'无底板：仅由相连的字母构成钥匙扣。',
+shape:'底板形状',sh_contour:'贴合字母轮廓',sh_rect:'矩形',sh_rounded:'圆角矩形',sh_pill:'胶囊形',sh_ellipse:'椭圆',sh_hex:'六边形',sh_octagon:'八边形',margin:'文字周围宽度 (mm)',marginx:'额外水平边距 (mm)',join:'轮廓转角',jn_round:'圆角',jn_mitre:'尖角',jn_bevel:'斜角',smooth:'轮廓平滑 (mm)',corner:'圆角半径 (mm)',base:'底板厚度 (mm)',rl_relief:'浮雕高度 (mm)',rl_flat:'字母额外高度 (mm)',depth:'深度 (mm)',link:'连接宽度 (mm)',border:'浮雕边框 (mm，0 = 无)',bgap:'边框内缩 (mm)',bh:'边框高度 (mm，0 = 同浮雕)',quality:'曲线精细度',
+h_ring:'挂环',hpos:'孔位置',hp_none:'无孔',hp_left:'左侧',hp_right:'右侧',hp_top:'顶部（居中）','hp_top-left':'左上','hp_top-right':'右上',hp_bottom:'底部（居中）','hp_bottom-left':'左下','hp_bottom-right':'右下',hd:'孔直径 (mm)',wall:'孔周壁厚 (mm)',hgap:'文字到孔的距离 (mm)',hdx:'水平偏移 (mm)',hdy:'垂直偏移 (mm)',
+h_col:'颜色',c_base:'底板',c_text:'字母',stock:'我的库存',rec:'配方',nostock:'库存中没有耗材。',norec:'调色实验室中没有配方。',recmore:'打开“调色实验室”插件来创建。',
+pr_classic:'经典',pr_script:'手写体',pr_badge:'徽章',pr_cut:'镂空模板',pr_letters:'仅字母',pr_inlay:'嵌入',
+cat_all:'全部',cat_rond:'圆润',cat_gras:'粗体',cat_techno:'科技',cat_bd:'漫画',cat_script:'连笔',cat_main:'手写',cat_serif:'经典',cat_gothique:'哥特',cat_sans:'无衬线',cat_mono:'打字机',cat_perso:'我的字体',
+h_save:'保存',name:'文件名',fmt:'格式',src:'保存到（来源）',selfold:'— 选择文件夹 —',here:'文件夹：',same:'无（请选择文件夹）',mkopen:'新建文件夹…',browse:'浏览',mkenter:'输入新文件夹名称',mkph:'文件夹名称',cancel:'取消',create:'创建',run:'创建钥匙扣',busy:'正在创建…',fin:'完成',done:'已保存 {f}（{x} × {y} × {z} mm，{n} 个面）',savedin:'保存位置：',nofolder:'请先选择保存文件夹。',outside:'此文件夹不在你的任何来源中：请先将其添加为来源，或选择来源中的文件夹。',
+v3:'3D 查看',v3close:'关闭',v3hint:'拖动：旋转 · Shift + 拖动：平移 · 滚轮：缩放',v3load:'正在加载模型…',v3_iso:'透视',v3_top:'顶视',v3_front:'正视',size:'尺寸',grams:'用料'},
+ja:{perl:'文字ごとに色を変える',perl_sel:'文字「{c}」',perl_all:'この色をすべての文字に適用',fsearch:'フォントを検索…',fadd:'自分のフォントを追加…',fmore:'さらに {n} 件を表示',fdel:'このフォントを削除',fadded:'フォントを追加しました：「マイフォント」にあります。',fbad:'.ttf または .otf ファイルを選択してください。',title:'キーホルダー',intro:'名前を入力すると、文字に沿った土台・リング・お好みの2色でキーホルダーを生成します。',h_text:'テキスト',cap:'文字の高さ (mm)',spacing:'文字間隔 (mm)',line:'行間',align:'配置',al_c:'中央',al_l:'左揃え',al_r:'右揃え',font:'フォント',fonthint:'独自のフォント (.ttf / .otf) は次のフォルダに追加できます：{dir}',sysload:'システムフォント',sysnone:'その他のシステムフォント…',sysloading:'読み込み中…',bold:'太く / 細く (mm)',italic:'傾き (°)',round:'角を丸める (mm)',mirror:'ミラー',
+h_shape:'形状とレリーフ',preset:'スタイル',mode:'レイアウト',m_relief:'浮き出し文字',m_flat:'象嵌',m_inlay:'象嵌',m_engrave:'彫り込み',m_cutout:'抜き文字',m_letters:'文字のみ',
+hm_relief:'文字が土台の上に盛り上がります（2色）。',hm_flat:'文字と土台が同じ高さで噛み合う、2色の平らな面。',hm_inlay:'文字を土台に沈め、2色目で埋めます。',hm_engrave:'文字を土台に彫り込み、彫り底に文字の色（2色目）を使います。',hm_cutout:'文字を貫通して切り抜きます。',hm_letters:'土台なし：つながった文字だけでキーホルダーになります。',
+shape:'土台の形',sh_contour:'文字の輪郭に沿う',sh_rect:'長方形',sh_rounded:'角丸長方形',sh_pill:'カプセル',sh_ellipse:'楕円',sh_hex:'六角形',sh_octagon:'八角形',margin:'文字まわりの幅 (mm)',marginx:'横の追加余白 (mm)',join:'輪郭の角',jn_round:'丸',jn_mitre:'尖り',jn_bevel:'面取り',smooth:'輪郭のなめらかさ (mm)',corner:'角の半径 (mm)',base:'土台の厚み (mm)',rl_relief:'レリーフの高さ (mm)',rl_flat:'文字の追加高さ (mm)',depth:'深さ (mm)',link:'連結部の幅 (mm)',border:'縁取りレリーフ (mm、0 = なし)',bgap:'縁の内側余白 (mm)',bh:'縁の高さ (mm、0 = レリーフと同じ)',quality:'曲線の細かさ',
+h_ring:'リング',hpos:'穴の位置',hp_none:'穴なし',hp_left:'左',hp_right:'右',hp_top:'上（中央）','hp_top-left':'左上','hp_top-right':'右上',hp_bottom:'下（中央）','hp_bottom-left':'左下','hp_bottom-right':'右下',hd:'穴の直径 (mm)',wall:'穴まわりの壁 (mm)',hgap:'文字から穴までの距離 (mm)',hdx:'横オフセット (mm)',hdy:'縦オフセット (mm)',
+h_col:'カラー',c_base:'土台',c_text:'文字',stock:'在庫',rec:'レシピ',nostock:'在庫にフィラメントがありません。',norec:'カラーラボにレシピがありません。',recmore:'カラーラボのプラグインで作成できます。',
+pr_classic:'クラシック',pr_script:'筆記体',pr_badge:'バッジ',pr_cut:'ステンシル',pr_letters:'文字のみ',pr_inlay:'象嵌',
+cat_all:'すべて',cat_rond:'丸ゴシック',cat_gras:'太字',cat_techno:'テクノ',cat_bd:'コミック',cat_script:'筆記体',cat_main:'手書き',cat_serif:'クラシック',cat_gothique:'ゴシック体',cat_sans:'サンセリフ',cat_mono:'タイプライター',cat_perso:'マイフォント',
+h_save:'保存',name:'ファイル名',fmt:'形式',src:'保存先（ソース）',selfold:'— フォルダを選択 —',here:'フォルダ：',same:'なし（フォルダを選択）',mkopen:'新しいフォルダ…',browse:'参照',mkenter:'新しいフォルダ名を入力',mkph:'フォルダ名',cancel:'キャンセル',create:'作成',run:'キーホルダーを作成',busy:'作成中…',fin:'完了',done:'{f} を保存しました（{x} × {y} × {z} mm、{n} 面）',savedin:'保存先：',nofolder:'先に保存先フォルダを選択してください。',outside:'このフォルダはどのソースにも含まれていません。先にソースとして追加するか、ソース内のフォルダを選んでください。',
+v3:'3Dで見る',v3close:'閉じる',v3hint:'ドラッグ：回転 · Shift + ドラッグ：移動 · ホイール：ズーム',v3load:'モデルを読み込み中…',v3_iso:'パース',v3_top:'上面',v3_front:'正面',size:'サイズ',grams:'材料'}
+};
+const $=id=>document.getElementById(id);
+let L='fr',t=k=>(T[L]||T.en)[k]||T.en[k]||k;
+const esc=x=>String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let fonts=[],samples={},curFont='b:Fredoka-Bold',cat='all',mode='relief',stock=[],recipes=[],pvTimer=0,pvSeq=0,smpTimer=0,smpSeq=0,shown=48,smpText='',sysLoaded=false,userDir='',pickKey='';
+const SL={1:{name:'',type:'PLA'},2:{name:'',type:'PLA'}};
+const MODES=['relief','flat','engrave','cutout','letters'];
+const SHAPES=['contour','rect','rounded','pill','ellipse','hex','octagon'];
+const HPOS=['left','right','top','top-left','top-right','bottom','bottom-left','bottom-right','none'];
+const PRE={classic:{font:'b:Fredoka-Bold',mode:'relief',shape:'contour',margin:3,smooth:2.5,base:2.4,relief:1.6,border:0,spacing:0.4,bold:0,italic:0,hpos:'left'},
+ script:{font:'b:Pacifico',mode:'flat',shape:'contour',margin:3.2,smooth:3,base:2.4,relief:0,border:0,spacing:0,bold:0,italic:0,hpos:'left'},
+ badge:{font:'b:Bungee',mode:'relief',shape:'pill',margin:4,base:2.6,relief:1.4,border:1,bgap:1,spacing:0.6,hpos:'left'},
+ cut:{font:'b:Anton',mode:'cutout',shape:'rounded',margin:3.5,corner:4,base:2.2,border:0,spacing:0.8,hpos:'left'},
+ letters:{font:'b:Lobster',mode:'letters',base:3,link:1.8,spacing:-0.4,hpos:'left',wall:2.6,hgap:-0.4},
+ inlay:{font:'b:PlayfairDisplay-Bold',mode:'flat',shape:'rounded',margin:4,corner:5,base:3,depth:1.2,border:0.8,bgap:1,bh:0.8,spacing:0.8,hpos:'top'}};
+const FIELDS={text:'text',cap_mm:'cap',spacing_mm:'spacing',line_gap:'line',align:'align',bold_mm:'bold',italic_deg:'italic',round_mm:'round',base_mm:'base',relief_mm:'relief',depth_mm:'depth',shape:'shape',margin_mm:'margin',margin_x_mm:'marginx',join:'join',smooth_mm:'smooth',corner_mm:'corner',link_mm:'link',border_mm:'border',border_gap:'bgap',border_h:'bh',quality:'quality',hole_pos:'hpos',hole_d:'hd',wall_mm:'wall',hole_gap:'hgap',hole_dx:'hdx',hole_dy:'hdy'};
+function params(){const pl=$('perl').checked&&mode!=='cutout',p={font:curFont,mode,mirror:$('mirror').checked,color_base:$('c1').value,color_text:pl?(LC[0]||$('c2').value):$('c2').value,type_base:SL[1].type,type_text:SL[2].type,name_base:SL[1].name||t('c_base'),name_text:SL[2].name||t('c_text')};
+ if(pl){syncLC();p.letter_colors=LC.slice()}
+ for(const k in FIELDS){const e=$(FIELDS[k]);p[k]=e.value}return p}
+function api(p,body,method){return window.stellio.api(p,'json',{method:method||'POST',body:body||{}})}
+function msg(txt,cls){const m=$('msg');m.className=cls||'';m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'':'none'}
+function setOpts(id,keys,prefix){const s=$(id),v=s.value;s.innerHTML=keys.map(k=>'<option value="'+k+'">'+esc(t(prefix+k))+'</option>').join('');if(v&&keys.includes(v))s.value=v}
+function labels(){
+ document.querySelectorAll('[id^="t_"]').forEach(e=>{const k=e.id.slice(2);if(k==='fonthint'||k==='relief'||k==='c1'||k==='c2')return;e.textContent=t(k)});
+ $('t_fonthint').textContent=t('fonthint').replace('{dir}',userDir||'…');
+ $('t_c1').textContent=t('c_base');$('t_c2').textContent=t('c_text');
+ [...$('align').options].forEach((o,i)=>o.textContent=t(['al_c','al_l','al_r'][i]));
+ [...$('join').options].forEach((o,i)=>o.textContent=t(['jn_round','jn_mitre','jn_bevel'][i]));
+ setOpts('shape',SHAPES,'sh_');setOpts('hpos',HPOS,'hp_');
+ $('modes').innerHTML=MODES.map(m=>'<button type="button" data-m="'+m+'" class="'+(m===mode?'on':'')+'">'+esc(t('m_'+m))+'</button>').join('');
+ $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;labels();preview()});
+ $('presets').innerHTML='<span style="font-size:12px;opacity:.7;align-self:center">'+esc(t('preset'))+' :</span>'+Object.keys(PRE).map(k=>'<button type="button" data-p="'+k+'">'+esc(t('pr_'+k))+'</button>').join('');
+ $('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>applyPreset(b.dataset.p));
+ $('modehint').textContent=t('hm_'+mode);
+ $('t_relief').textContent=t('rl_relief');
+ $('run').textContent=t('run');$('mkopen').textContent=t('mkopen');$('browse').textContent=t('browse');$('sysload').textContent=t('sysload');$('fadd').textContent=t('fadd');$('fq').placeholder=t('fsearch');$('fadd').textContent=t('fadd');$('fq').placeholder=t('fsearch');
+ document.querySelectorAll('.slot button').forEach(b=>b.textContent=t(b.dataset.k==='stock'?'stock':'rec'));
+ $('here').textContent=hereTxt();
+ $('sysfont').options.length||fillSys();
+ visibility();renderCats();renderFonts()}
+function visibility(){
+ const lt=mode==='letters',sh=$('shape').value;
+ $('shape').parentElement.style.display=lt?'none':'';$('margin').parentElement.style.display=lt?'none':'';$('marginx').parentElement.style.display=lt?'none':'';
+ $('w_join').style.display=(!lt&&sh==='contour')?'':'none';$('w_smooth').style.display=(!lt&&sh==='contour')?'':'none';
+ $('w_corner').style.display=(!lt&&['rounded','hex','octagon'].includes(sh))?'':'none';
+ $('w_relief').style.display=(mode==='relief')?'':'none';
+ $('w_depth').style.display=(mode==='inlay'||mode==='engrave')?'':'none';
+ $('w_link').style.display=(lt||mode==='cutout')?'':'none';
+ $('w_border').style.display=(mode==='relief'||mode==='flat'||mode==='inlay'||mode==='engrave')?'':'none';
+ $('s1').style.display=lt?'none':'';
+ $('s2').style.display=(mode==='cutout')?'none':'';
+ const pl=$('perl').checked&&mode!=='cutout';$('w_perl').style.display=mode==='cutout'?'none':'';$('lstrip').classList.toggle('hide',!pl);$('lall').classList.toggle('hide',!pl);
+ const lt2=letters();$('t_c2').textContent=pl&&lt2[selL]?t('perl_sel').replace('{c}',lt2[selL]):t('c_text');$('lallb').textContent=t('perl_all');
+ if(pl){syncLC();renderStrip()}}
+function applyPreset(k){const p=PRE[k];if(!p)return;
+ const map={margin:'margin',smooth:'smooth',base:'base',relief:'relief',border:'border',spacing:'spacing',bold:'bold',italic:'italic',hpos:'hpos',shape:'shape',corner:'corner',depth:'depth',bgap:'bgap',bh:'bh',link:'link',wall:'wall',hgap:'hgap'};
+ if(p.font)curFont=p.font;if(p.mode)mode=p.mode;
+ for(const key in map)if(p[key]!==undefined)$(map[key]).value=p[key];
+ labels();renderFonts();preview()}
+function renderCats(){const cs=['all'];fonts.forEach(f=>{if(!cs.includes(f.cat))cs.push(f.cat)});if(!cs.includes('perso'))cs.push('perso');
+ $('cats').innerHTML=cs.map(c=>'<button type="button" data-c="'+esc(c)+'" class="'+(c===cat?'on':'')+'">'+esc(t('cat_'+c))+'</button>').join('');
+ $('cats').querySelectorAll('button').forEach(b=>b.onclick=()=>{cat=b.dataset.c;shown=48;renderCats();renderFonts()})}
+function visibleFonts(){const q=$('fq').value.trim().toLowerCase();return fonts.filter(f=>(cat==='all'||f.cat===cat)&&(!q||f.name.toLowerCase().includes(q)))}
+function renderTiles(){const box=$('fonts'),all=visibleFonts(),list=all.slice(0,shown);
+ box.innerHTML=list.map(f=>{const s=samples[f.id],vb=s&&s.vb?s.vb.join(' '):'0 0 10 4';
+  return'<button type="button" data-f="'+esc(f.id)+'" class="'+(f.id===curFont?'on':'')+'" title="'+esc(f.name)+'"><svg viewBox="'+vb+'" preserveAspectRatio="xMidYMid meet"><path d="'+(s?s.d:'')+'"/></svg><small>'+esc(f.name)+'</small>'+(f.src==='user'?'<span class="fx" data-x="'+esc(f.id)+'" title="'+esc(t('fdel'))+'">✕</span>':'')+'</button>'}).join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{curFont=b.dataset.f;$('sysfont').value='';renderTiles();preview()});
+ box.querySelectorAll('.fx').forEach(x=>x.onclick=async e=>{e.stopPropagation();if(!x.classList.contains('arm')){x.classList.add('arm');x.textContent='?';setTimeout(()=>{x.classList.remove('arm');x.textContent='✕'},3000);return}
+  try{await api('/api/x/keychain/font_delete',{id:x.dataset.x});if(curFont===x.dataset.x)curFont='b:Fredoka-Bold';await loadFonts();renderCats();renderFonts();preview()}catch(er){msg(er.message,'err')}});
+ $('fmore').classList.toggle('hide',all.length<=shown);$('fmore').textContent=t('fmore').replace('{n}',all.length-shown)}
+function renderFonts(){renderTiles();ensureSamples()}
+function ensureSamples(){clearTimeout(smpTimer);smpTimer=setTimeout(async()=>{const tx=($('text').value.split('\n')[0]||'Abc');if(tx!==smpText){samples={};smpText=tx;renderTiles()}
+ const need=visibleFonts().slice(0,shown).filter(f=>!samples[f.id]).map(f=>f.id);if(!need.length)return;const my=++smpSeq;
+ for(let i=0;i<need.length;i+=30){try{const d=await api('/api/x/keychain/font_samples',{text:tx,ids:need.slice(i,i+30)});if(my!==smpSeq||tx!==smpText)return;(d.samples||[]).forEach(x=>samples[x.id]=x);renderTiles()}catch(e){break}}},350)}
+async function loadFonts(){try{const d=await window.stellio.api('/api/x/keychain/fonts');fonts=d.fonts||[];userDir=d.user_dir||userDir}catch(e){}}
+function readB64(f){return new Promise((ok,ko)=>{const r=new FileReader();r.onload=()=>ok(String(r.result).split(',')[1]||'');r.onerror=ko;r.readAsDataURL(f)})}
+async function addFonts(files){let last='';msg('');
+ for(const f of files){if(!/\.(ttf|otf)$/i.test(f.name)){msg(t('fbad'),'err');continue}
+  try{const d=await api('/api/x/keychain/font_add',{name:f.name,data:await readB64(f)});last=d.id}catch(e){msg(e.message,'err')}}
+ if(last){await loadFonts();curFont=last;cat='perso';$('fq').value='';samples={};smpText='';labels();preview();msg(t('fadded'),'ok')}}
+function fillSys(list){const s=$('sysfont');s.innerHTML='<option value="">'+esc(t('sysnone'))+'</option>'+(list||[]).map(f=>'<option value="'+esc(f.id)+'">'+esc(f.name)+'</option>').join('')}
+async function loadSys(){if(sysLoaded)return;$('sysload').disabled=true;$('sysload').textContent=t('sysloading');
+ try{const d=await window.stellio.api('/api/x/keychain/fonts?system=1');sysLoaded=true;fillSys(d.system);userDir=d.user_dir||userDir;$('t_fonthint').textContent=t('fonthint').replace('{dir}',userDir)}catch(e){}
+ $('sysload').disabled=false;$('sysload').textContent=t('sysload')}
+function preview(){clearTimeout(pvTimer);pvTimer=setTimeout(async()=>{const my=++pvSeq;
+ try{const d=await api('/api/x/keychain/preview',params());if(my!==pvSeq)return;msg('');
+  const vb=d.viewbox;let svg='<svg viewBox="'+vb.map(x=>+x.toFixed(2)).join(' ')+'" xmlns="http://www.w3.org/2000/svg" style="aspect-ratio:'+(vb[2]/vb[3]).toFixed(3)+'">';
+  d.layers.forEach(l=>{svg+='<path d="'+l.d+'" fill="'+l.c+'" fill-rule="evenodd" stroke="rgba(0,0,0,.45)" stroke-width="0.18" stroke-linejoin="round"'+(l.shade?' style="filter:brightness(.55)"':'')+'/>'});
+  svg+='</svg>';$('pv').innerHTML=svg;
+  $('info').innerHTML='<span>'+esc(t('size'))+' : '+d.size[0]+' × '+d.size[1]+' × '+d.size[2]+' mm</span>'+d.grams.map(g=>'<span><i class="sw" style="background:'+g.color+'"></i>'+esc(g.name)+' ≈ '+g.g+' g</span>').join('');
+  $('run').disabled=false;refresh3d();if(!$('name').dataset.touched)$('name').value=($('text').value.split('\n')[0]||'').trim().replace(/[<>:"\/\\|?*]/g,'').slice(0,60)}
+ catch(e){if(my!==pvSeq)return;$('pv').innerHTML='';$('info').textContent='';$('run').disabled=true;msg(e.message,'err')}},260)}
+let LC=[],selL=0;
+function letters(){return [...$('text').value].filter(c=>!/\s/.test(c))}
+function syncLC(){const n=letters().length;while(LC.length<n)LC.push(LC.length?LC[LC.length-1]:$('c2').value.toUpperCase());LC.length=n;if(selL>=n)selL=Math.max(0,n-1)}
+function lum(h){const r=parseInt(h.slice(1,3),16),g=parseInt(h.slice(3,5),16),b=parseInt(h.slice(5,7),16);return(0.299*r+0.587*g+0.114*b)/255}
+function renderStrip(){const ls=letters(),box=$('lstrip');
+ box.innerHTML=ls.map((c,i)=>'<button type="button" data-i="'+i+'" style="background:'+LC[i]+';color:'+(lum(LC[i])>0.55?'#000':'#fff')+';font-weight:700;font-size:16px;min-width:36px;padding:4px 8px;'+(i===selL?'outline:3px solid var(--st-accent,#4ea1d3);outline-offset:1px':'')+'">'+esc(c)+'</button>').join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{selL=+b.dataset.i;const h=LC[selL];$('c2').value=h.toLowerCase();$('c2h').value=h;$('t_c2').textContent=t('perl_sel').replace('{c}',ls[selL]);renderStrip()})}
+function perChanged(hex){if($('perl').checked&&mode!=='cutout'){syncLC();LC[selL]=hex.toUpperCase();renderStrip()}}
+function setSlot(s,hex,name,type){hex=String(hex||'').toUpperCase();if(!/^#[0-9A-F]{6}$/.test(hex))return;$('c'+s).value=hex.toLowerCase();$('c'+s+'h').value=hex;SL[s]={name:name||'',type:type||'PLA'};$('n'+s).textContent=name||'';if(s==='2')perChanged(hex);preview()}
+['1','2'].forEach(s=>{$('c'+s).oninput=()=>{$('c'+s+'h').value=$('c'+s).value.toUpperCase();SL[s]={name:'',type:SL[s].type};$('n'+s).textContent='';if(s==='2')perChanged($('c2').value);preview()};
+ $('c'+s+'h').oninput=()=>{let v=$('c'+s+'h').value.trim();if(v&&v[0]!=='#')v='#'+v;if(/^#[0-9a-fA-F]{6}$/.test(v)){$('c'+s).value=v.toLowerCase();SL[s]={name:'',type:SL[s].type};$('n'+s).textContent='';if(s==='2')perChanged(v);preview()}}});
+async function loadStock(){try{const d=await window.stellio.api('/api/filament/spools'),map=new Map();
+ (d.slots||[]).forEach(s=>{let hx=String(s.color_hex||'').trim();if(/^[0-9a-f]{6}$/i.test(hx))hx='#'+hx;if(!/^#[0-9a-f]{6}$/i.test(hx))return;hx=hx.toUpperCase();
+  const key=[s.name,s.material,hx].join('|'),rem=(s.remaining_g==null?null:+s.remaining_g);if(!map.has(key))map.set(key,{hex:hx,name:s.name||hx,type:s.material||'PLA',rem})});
+ stock=[...map.values()].filter(s=>s.rem==null||s.rem>0)}catch(e){stock=[]}}
+async function loadRecipes(){try{const d=await window.stellio.api('/api/x/color-lab/recipes');recipes=(d.recipes||[]).filter(r=>/^#[0-9a-fA-F]{6}$/.test(r.color||''))}catch(e){recipes=[]}}
+function openPick(s,k){const box=$('pick'),key=s+k;if(!box.classList.contains('hide')&&pickKey===key){box.classList.add('hide');return}pickKey=key;
+ const items=k==='stock'?stock.map(x=>({hex:x.hex,name:x.name,sub:x.type,type:x.type})):recipes.map(x=>({hex:x.color,name:x.name,sub:x.material||'PLA',type:x.material||'PLA'}));
+ box.classList.remove('hide');
+ if(!items.length){box.innerHTML='<div class="hint" style="grid-column:1/-1">'+esc(t(k==='stock'?'nostock':'norec'))+(k==='stock'?'':' '+esc(t('recmore')))+'</div>';return}
+ box.innerHTML=items.map((x,i)=>'<button type="button" class="sp" data-i="'+i+'"><i style="background:'+esc(x.hex)+'"></i><span><b>'+esc(x.name)+'</b><small>'+esc(x.sub)+'</small></span></button>').join('');
+ box.querySelectorAll('button').forEach(b=>b.onclick=()=>{const x=items[+b.dataset.i];setSlot(s,x.hex,x.name,x.type);box.classList.add('hide')})}
+document.querySelectorAll('.slot button').forEach(b=>b.onclick=()=>openPick(b.dataset.s,b.dataset.k));
+let cur='',curSid='';
+function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}
+const opened=new Set();
+function addOpt(sid,sub,label,depth,after,path){const o=document.createElement('option');o.value=sid+'|'+sub;o.dataset.sid=sid;o.dataset.sub=sub;o.dataset.label=label;
+ const full=(path||after.dataset.path||'')+(depth&&sub?'/'+sub.split('/').pop():'');o.dataset.path=depth?full:(path||'');
+ o.textContent=(depth?'\uD83D\uDCC2 '+label+' / '+sub.split('/').join(' / '):'\uD83D\uDCC1 '+label)+(o.dataset.path?' ('+o.dataset.path+')':'');after.after(o);return o}
+async function expand(opt){const sid=opt.dataset.sid,sub=opt.dataset.sub,key=sid+'|'+sub;if(!sid||opened.has(key))return;opened.add(key);
+ try{const d=await window.stellio.api('/api/x/keychain/folders?source_id='+encodeURIComponent(sid)+'&sub='+encodeURIComponent(sub));
+  const depth=sub?sub.split('/').length:0;let prev=opt;(d.folders||[]).forEach(f=>{prev=addOpt(sid,(sub?sub+'/':'')+f,opt.dataset.label,depth+1,prev,opt.dataset.path)})}catch(e){opened.delete(key)}}
+async function pickDest(){const o=$('src').selectedOptions[0];if(!o||!o.dataset.sid){cur='';curSid='';$('here').textContent=hereTxt();return}
+ curSid=o.dataset.sid;cur=o.dataset.sub||'';$('here').textContent=hereTxt();await expand(o)}
+async function createIn(name){const d=await api('/api/x/keychain/mkdir',{source_id:curSid,sub:cur,name});
+ const o=$('src').selectedOptions[0];await expand(o);let n=[...$('src').options].find(x=>x.value===curSid+'|'+d.sub);
+ if(!n){let prev=o,i=$('src').selectedIndex+1;const dp=cur?cur.split('/').length:0;const pre=cur?cur+'/':'';
+  while($('src').options[i]&&$('src').options[i].dataset.sid===curSid&&$('src').options[i].dataset.sub.startsWith(pre)&&$('src').options[i].dataset.sub!==cur){prev=$('src').options[i];i++}
+  n=addOpt(curSid,d.sub,o.dataset.label,dp+1,prev,o.dataset.path)}
+ $('src').value=n.value;await pickDest()}
+async function selectPath(sid,sub){let o=[...$('src').options].find(x=>x.value===sid+'|');if(!o)return false;
+ await expand(o);const parts=sub?sub.split('/'):[];let acc='';
+ for(const p of parts){acc=acc?acc+'/'+p:p;const n=[...$('src').options].find(x=>x.value===sid+'|'+acc);if(!n)break;o=n;await expand(o)}
+ $('src').value=o.value;await pickDest();return true}
+async function browse(){try{const d=await api('/api/x/keychain/browse',{});if(!(await selectPath(String(d.source_id),d.sub||'')))msg(t('outside'),'err');else msg('')}
+ catch(e){const m=String(e&&e.message||'');if(/annul|cancel/i.test(m))return false;msg(/n'est dans aucune|aucune de tes sources|outside/i.test(m)?t('outside'):m,'err');return false}return true}
+async function openMk(){if(!curSid)await browse();if(!curSid&&$('src').options.length>1){$('src').selectedIndex=1;await pickDest()}if(!curSid)return;
+ const ov=document.createElement('div');ov.className='mo';const md=document.createElement('div');md.className='md';ov.appendChild(md);
+ const h=document.createElement('h3');h.textContent=t('mkopen');md.appendChild(h);const p=document.createElement('p');p.textContent=t('mkenter');md.appendChild(p);
+ const err=document.createElement('p');err.style.cssText='color:var(--st-danger,#ef4444);display:none';md.appendChild(err);
+ const inp=document.createElement('input');inp.maxLength=50;inp.placeholder=t('mkph');md.appendChild(inp);
+ const bt=document.createElement('div');bt.className='bt';const c=document.createElement('button');c.type='button';c.textContent=t('cancel');
+ const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent=t('create');bt.appendChild(c);bt.appendChild(ok);md.appendChild(bt);
+ const close=()=>ov.remove();c.onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+ const go=async()=>{const name=inp.value.trim();if(!name){inp.style.borderColor='var(--st-danger,#ef4444)';return}ok.disabled=true;try{await createIn(name);close()}catch(e){err.textContent=e.message;err.style.display='block';ok.disabled=false}};
+ ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')close()};document.body.appendChild(ov);setTimeout(()=>inp.focus(),50)}
+async function runJob(path,body){const r=await api(path,Object.assign({async:true},body));if(!r||!r.job_id)return r;
+ for(;;){await new Promise(z=>setTimeout(z,500));const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
+  if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
+  if(j.state==='cancelled'||j.state==='failed')throw new Error(j.error||j.state)}}
+$('run').onclick=async()=>{if(!curSid){$('src').focus();return msg(t('nofolder'),'err')}msg(t('busy'),'busy');$('run').disabled=true;
+ try{const d=await runJob('/api/x/keychain/convert',Object.assign(params(),{format:$('fmt').value,filename:$('name').value.trim(),source_id:curSid,target_subfolder:cur}));
+  const m=$('msg');m.className='finished';m.innerHTML='';const k=document.createElement('div');k.className='tick';k.textContent='✓';const w=document.createElement('div');const b=document.createElement('b');
+  b.textContent=t('fin')+' — '+t('done').replace('{f}',d.output_filename).replace('{x}',d.size[0]).replace('{y}',d.size[1]).replace('{z}',d.size[2]).replace('{n}',d.faces);w.appendChild(b);
+  if(d.output_path){const sm=document.createElement('small');sm.textContent=t('savedin')+d.output_path;w.appendChild(sm)}m.appendChild(k);m.appendChild(w);m.style.display='flex'}
+ catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
+let g3=null,view3=false;
+function init3d(){const host=$('pv3');
+ host.innerHTML='<canvas id="v3c" width="860" height="520" style="width:100%;border-radius:8px;background:#0e1118;display:block;touch-action:none"></canvas><div class="chips" id="v3v" style="margin-top:8px"></div><div class="hint" id="v3h"></div>';
+ const cv=$('v3c'),gl=cv.getContext('webgl',{antialias:true});if(!gl){$('v3h').textContent='WebGL indisponible';return null}
+ const sh=(ty,src)=>{const x=gl.createShader(ty);gl.shaderSource(x,src);gl.compileShader(x);return x};
+ const pr=gl.createProgram();
+ gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec3 p;attribute vec3 n;uniform mat3 R;uniform float s;uniform vec2 o;uniform float asp;varying vec3 vn;void main(){vec3 q=R*p;vn=R*n;gl_Position=vec4(q.x*s/asp+o.x,q.y*s+o.y,-q.z*s*0.5,1.0);}'));
+ gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,'precision mediump float;varying vec3 vn;uniform vec3 c;void main(){vec3 n=normalize(vn);vec3 Lg=normalize(vec3(-0.35,0.5,0.8));float l=max(dot(n,Lg),0.0);float sp=pow(max(dot(reflect(-Lg,n),vec3(0.0,0.0,1.0)),0.0),24.0)*0.16;gl_FragColor=vec4(c*(0.34+0.66*l)+sp,1.0);}'));
+ gl.linkProgram(pr);gl.useProgram(pr);gl.enable(gl.DEPTH_TEST);
+ const ap=gl.getAttribLocation(pr,'p'),an=gl.getAttribLocation(pr,'n'),uR=gl.getUniformLocation(pr,'R'),uS=gl.getUniformLocation(pr,'s'),uO=gl.getUniformLocation(pr,'o'),uA=gl.getUniformLocation(pr,'asp'),uC=gl.getUniformLocation(pr,'c');
+ let yaw=-0.3,pitch=-0.9,zm=1,px=0,py=0,ext=1,bufs=[],drag=null;
+ const rot=()=>{const cy=Math.cos(yaw),sy=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch);
+  const Rz=[[cy,-sy,0],[sy,cy,0],[0,0,1]],Rx=[[1,0,0],[0,cp,-sp],[0,sp,cp]];const M=[0,1,2].map(i=>[0,1,2].map(j=>Rx[i][0]*Rz[0][j]+Rx[i][1]*Rz[1][j]+Rx[i][2]*Rz[2][j]));
+  return new Float32Array([M[0][0],M[1][0],M[2][0],M[0][1],M[1][1],M[2][1],M[0][2],M[1][2],M[2][2]])};
+ function draw(){gl.viewport(0,0,cv.width,cv.height);gl.clearColor(0.055,0.066,0.094,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+  gl.uniformMatrix3fv(uR,false,rot());gl.uniform1f(uS,3.3/ext*zm);gl.uniform2f(uO,px,py);gl.uniform1f(uA,cv.width/cv.height);
+  bufs.forEach(b=>{gl.uniform3fv(uC,b.c);gl.bindBuffer(gl.ARRAY_BUFFER,b.p);gl.enableVertexAttribArray(ap);gl.vertexAttribPointer(ap,3,gl.FLOAT,false,0,0);gl.bindBuffer(gl.ARRAY_BUFFER,b.n);gl.enableVertexAttribArray(an);gl.vertexAttribPointer(an,3,gl.FLOAT,false,0,0);gl.drawArrays(gl.TRIANGLES,0,b.cnt)})}
+ const VIEWS={iso:[-0.3,-0.9],top:[0,0],front:[0,-1.5707]};
+ $('v3v').innerHTML=Object.keys(VIEWS).map(k=>'<button type="button" data-v="'+k+'">'+esc(t('v3_'+k))+'</button>').join('');
+ $('v3v').querySelectorAll('button').forEach(b=>b.onclick=()=>{[yaw,pitch]=VIEWS[b.dataset.v];zm=1;px=0;py=0;draw()});
+ $('v3h').textContent=t('v3hint');
+ function load(d){bufs.forEach(b=>{gl.deleteBuffer(b.p);gl.deleteBuffer(b.n)});bufs=[];let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];
+  d.parts.forEach(pt=>{const V=pt.vertices;for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],V[i+k]);mx[k]=Math.max(mx[k],V[i+k])}});
+  const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2];ext=Math.max(Math.hypot(mx[0]-mn[0],mx[1]-mn[1],mx[2]-mn[2]),1);
+  d.parts.forEach(pt=>{const V=pt.vertices,F=pt.faces,nf=F.length/3,P=new Float32Array(nf*9),N=new Float32Array(nf*9);
+   for(let j=0;j<nf;j++){const ia=F[j*3]*3,ib=F[j*3+1]*3,ic=F[j*3+2]*3;const a=[V[ia]-c[0],V[ia+1]-c[1],V[ia+2]-c[2]],b=[V[ib]-c[0],V[ib+1]-c[1],V[ib+2]-c[2]],cc=[V[ic]-c[0],V[ic+1]-c[1],V[ic+2]-c[2]];
+    const ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],vx=cc[0]-a[0],vy=cc[1]-a[1],vz=cc[2]-a[2];let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    [a,b,cc].forEach((q,m)=>{P.set(q,j*9+m*3);N.set([nx,ny,nz],j*9+m*3)})}
+   const bp=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bp);gl.bufferData(gl.ARRAY_BUFFER,P,gl.STATIC_DRAW);const bn=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bn);gl.bufferData(gl.ARRAY_BUFFER,N,gl.STATIC_DRAW);
+   const h=pt.color;bufs.push({p:bp,n:bn,cnt:nf*3,c:new Float32Array([parseInt(h.slice(1,3),16)/255,parseInt(h.slice(3,5),16)/255,parseInt(h.slice(5,7),16)/255])})});
+  draw()}
+ cv.addEventListener('contextmenu',e=>e.preventDefault());
+ cv.addEventListener('pointerdown',e=>{drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};cv.setPointerCapture(e.pointerId)});
+ cv.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+  if(drag.pan){px+=dx/cv.clientWidth*2;py-=dy/cv.clientHeight*2}else{yaw+=dx*0.01;pitch=Math.max(-3.1,Math.min(0.2,pitch+dy*0.01))}draw()});
+ cv.addEventListener('pointerup',()=>{drag=null});
+ cv.addEventListener('wheel',e=>{e.preventDefault();zm=Math.max(0.3,Math.min(12,zm*Math.exp(-e.deltaY*0.0015)));draw()},{passive:false});
+ return {load}}
+let m3Seq=0;
+async function refresh3d(){if(!view3)return;if(!g3)g3=init3d();if(!g3)return;const my=++m3Seq;
+ try{const d=await api('/api/x/keychain/mesh',params());if(my!==m3Seq)return;g3.load(d)}catch(e){if(my===m3Seq)$('v3h').textContent=e.message}}
+function setView(v3){view3=v3;$('pv').classList.toggle('hide',v3);$('pv3').classList.toggle('hide',!v3);$('m2d').classList.toggle('on',!v3);$('m3d').classList.toggle('on',v3);if(v3){g3=g3||null;refresh3d()}}
+Object.values(FIELDS).forEach(id=>{$(id).addEventListener('input',()=>{if(id==='shape')visibility();if(id==='text'){ensureSamples();if($('perl').checked){syncLC();renderStrip();visibility()}}preview()})});
+$('mirror').onchange=preview;$('name').addEventListener('input',()=>{$('name').dataset.touched='1'});
+$('fq').oninput=()=>{shown=48;renderFonts()};$('fmore').onclick=()=>{shown+=48;renderFonts()};$('fadd').onclick=()=>$('ffile').click();$('ffile').onchange=()=>{addFonts([...$('ffile').files]);$('ffile').value=''};
+['dragover','dragenter'].forEach(ev=>$('fonts').addEventListener(ev,e=>{e.preventDefault();$('fonts').classList.add('dz')}));['dragleave','drop'].forEach(ev=>$('fonts').addEventListener(ev,e=>{e.preventDefault();$('fonts').classList.remove('dz');if(ev==='drop'&&e.dataTransfer&&e.dataTransfer.files.length)addFonts([...e.dataTransfer.files])}));
+$('perl').onchange=()=>{if($('perl').checked){LC=letters().map(()=>$('c2').value.toUpperCase());selL=0}else if(LC[0]){$('c2').value=LC[0].toLowerCase();$('c2h').value=LC[0]}visibility();preview()};
+$('lallb').onclick=()=>{const h=$('c2').value.toUpperCase();LC=letters().map(()=>h);renderStrip();preview()};
+$('m2d').onclick=()=>setView(false);$('m3d').onclick=()=>setView(true);$('sysload').onclick=loadSys;
+$('sysfont').onchange=()=>{if($('sysfont').value){curFont=$('sysfont').value;renderFonts();preview()}};
+document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';
+ try{const d=await window.stellio.api('/api/x/keychain/fonts');fonts=d.fonts||[];userDir=d.user_dir||''}catch(e){fonts=[]}
+ let sources=[];try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
+ $('src').innerHTML='<option value="">'+esc(t('selfold'))+'</option>';let prev=$('src').options[0];
+ sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});
+ $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;
+ labels();preview();ensureSamples();loadStock();loadRecipes()});
+</script>
