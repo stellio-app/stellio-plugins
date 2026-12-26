@@ -86,6 +86,10 @@ button{min-height:38px}
 .cols{display:flex;gap:14px;flex-wrap:wrap}.cols>.l{flex:1 1 360px;min-width:0}.cols>.r{flex:1 1 360px;min-width:0}
 .modes{display:flex;gap:6px;flex-wrap:wrap}.modes button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
 .dz{border:2px dashed var(--st-border,#555);border-radius:8px;padding:18px;text-align:center;cursor:pointer}.dz.over{border-color:var(--st-accent,#4ea1d3)}
+.ringbox{margin-top:10px;padding:8px 10px;border:1px solid var(--st-border,#333);border-radius:8px}.ringbox label.chk{margin:0}#pv.pick svg{cursor:crosshair}#pv{overflow:hidden;touch-action:none}
+#mainrow{align-items:flex-end}.two{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.two>.ringbox{flex:1 1 300px;min-width:0}
+.cols>.l .card{padding:10px}.cols>.l label{margin:5px 0 2px}.cols>.l input,.cols>.l select{padding:5px 8px}.cols>.l .row{gap:8px}.cols>.l .row>div,#mainrow>div{min-width:105px}
+.cols>.l .dz{padding:8px}.cols>.l .ringbox{margin-top:8px;padding:6px 10px}.cols>.l label.chk{margin:6px 0 0}.cols>.l .tg{gap:12px}.cols>.l #trace{padding:8px;margin-top:6px}
 .warn{margin-top:8px;font-size:12px;color:var(--st-warning,#e0a030)}
 .tg{display:flex;gap:14px;flex-wrap:wrap}.tg label.chk{margin:8px 0 0}
 </style>
@@ -95,26 +99,68 @@ button{min-height:38px}
  <div class="l">
   <div class="card">
    <div class="dz" id="dz"><div id="t_drop"></div><small id="fname" style="display:block;opacity:.7;margin-top:6px"></small></div>
-   <input type="file" id="file" accept=".svg,image/svg+xml" style="display:none">
+   <input type="file" id="file" accept=".svg,image/svg+xml,image/png,image/jpeg,image/webp,image/bmp,image/gif" style="display:none">
+   <div id="trace" style="display:none;margin-top:10px;padding:10px;border:1px solid var(--st-border,#333);border-radius:8px">
+    <b id="t_trh" style="font-size:13px"></b>
+    <div class="hint" id="t_trhint" style="font-size:12px;opacity:.75;margin:2px 0 6px"></div>
+    <div class="row">
+     <div><label id="t_tth"></label><input id="tth" type="range" min="0" max="255" step="1" value="0"><small id="tthv" style="opacity:.7"></small></div>
+     <div><label id="t_tsm"></label><input id="tsm" type="number" min="0" max="5" step="0.5" value="0"></div>
+     <div><label id="t_tsp"></label><input id="tsp" type="number" min="0" max="5000" step="1" value="12"></div>
+     <div><label id="t_twd"></label><input id="twd" type="number" min="1" max="2000" step="1" value="60"></div>
+    </div>
+    <label class="chk"><input type="checkbox" id="tin"><span id="t_tin"></span></label>
+   </div>
+   <button type="button" id="libbtn" style="display:none;margin-top:8px;width:100%"></button>
    <label id="t_mode"></label>
    <div class="modes" id="modes"></div>
    <div class="hint" id="modehint" style="font-size:12px;opacity:.75;margin-top:6px"></div>
-   <div class="row">
+   <div class="row" id="mainrow">
     <div><label id="t_h"></label><input id="h" type="number" min="0.2" max="500" step="0.2" value="3"></div>
     <div id="bw"><label id="t_b"></label><input id="b" type="number" min="0.2" max="100" step="0.2" value="2"></div>
-   </div>
-   <div id="plateopts">
-    <div class="row">
-     <div><label id="t_ps"></label><select id="ps"><option value="rect"></option><option value="round"></option><option value="outline"></option></select></div>
+   <div id="plateopts" style="display:contents">
+    <div class="row" style="display:contents">
+     <div><label id="t_ps"></label><select id="ps"><option value="rect"></option><option value="square"></option><option value="round"></option><option value="ellipse"></option><option value="stadium"></option><option value="hexagon"></option><option value="octagon"></option><option value="diamond"></option><option value="outline"></option></select></div>
      <div><label id="t_m"></label><input id="m" type="number" min="0" max="200" step="0.5" value="4"></div>
      <div id="cw"><label id="t_c"></label><input id="c" type="number" min="0" max="100" step="0.5" value="0"></div>
      <div><label id="t_hole"></label><input id="hole" type="number" min="0" max="50" step="0.5" value="0"></div>
     </div>
+    <div id="pwrow" style="display:contents">
+     <div><label id="t_pw"></label><input id="pw" type="number" min="0" max="2000" step="0.5" value="0"></div>
+     <div><label id="t_ph"></label><input id="ph" type="number" min="0" max="2000" step="0.5" value="0"></div>
+    </div>
+   </div>
    </div>
    <div class="tg">
     <label class="chk"><input type="checkbox" id="mir"><span id="t_mir"></span></label>
     <label class="chk"><input type="checkbox" id="str" checked><span id="t_str"></span></label>
     <label class="chk"><input type="checkbox" id="wht" checked><span id="t_wht"></span></label>
+   </div>
+   <div id="bkwrap" class="ringbox">
+    <label class="chk"><input type="checkbox" id="bk"><span id="t_bk"></span></label>
+    <div class="row" id="bkrow" style="display:none"><div><label id="t_bkmm"></label><input id="bkmm" type="number" min="0.2" max="50" step="0.2" value="1.2"></div></div>
+    <label class="chk" id="egw" style="display:none"><input type="checkbox" id="eg"><span id="t_eg"></span></label>
+    <div class="row" id="egrow" style="display:none"><div><label id="t_egmm"></label><input id="egmm" type="number" min="0.2" max="50" step="0.1" value="0.6"></div></div>
+   </div>
+   <div class="two">
+   <div class="ringbox">
+    <label class="chk"><input type="checkbox" id="rg"><span id="t_rg"></span></label>
+    <div id="rgopts" style="display:none">
+     <label class="chk"><input type="checkbox" id="rga" checked><span id="t_rga"></span></label>
+     <div class="hint" id="t_rghint" style="font-size:12px;opacity:.75;margin:4px 0"></div>
+     <div class="row">
+      <div><label id="t_rod"></label><input id="rod" type="number" min="3" max="80" step="0.5" value="10"></div>
+      <div><label id="t_rid"></label><input id="rid" type="number" min="1" max="70" step="0.5" value="4"></div>
+      <div><label id="t_rx"></label><input id="rx" type="number" step="0.5" value="0"></div>
+      <div><label id="t_ry"></label><input id="ry" type="number" step="0.5" value="0"></div>
+     </div>
+     <div class="btns" id="rgpre"></div>
+    </div>
+   </div>
+   <div class="ringbox" id="brw">
+    <label class="chk"><input id="bron" type="checkbox" checked><span id="t_bron"></span></label>
+    <div id="brw2"><label id="t_br"></label><input id="br" type="number" min="0.2" max="10" step="0.1" value="1"></div>
+   </div>
    </div>
    <div class="row">
     <div><label id="t_simp"></label><input id="simp" type="number" min="0" max="5" step="0.01" value="0.05"></div>
@@ -137,64 +183,183 @@ button{min-height:38px}
       <div class="hint" id="t_savehint" style="margin-top:6px"></div>
       <div class="here" id="here"></div>
     </div>
-    <div class="btns"><button id="run" class="primary" disabled></button></div>
+    <div class="btns"><button id="run" class="primary" disabled></button> <button type="button" id="v3btn" disabled></button></div>
     <div id="msg"></div>
   </div>
  </div>
 </div>
 <script>
 const T={
-fr:{title:'SVG vers 3D',intro:'Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir. Le fichier est lu localement et enregistré en STL ou 3MF dans ta bibliothèque.',
- drop:'Glisse un fichier SVG ici ou clique pour le choisir',mode:'Type de pièce',m_extrude:'Extrusion',m_plate:'Plaque + relief',m_stencil:'Pochoir',
- h_extrude:'Le dessin est simplement épaissi (idéal pour logos, lettres, formes).',h_plate:'Une plaque (rectangle, rond ou contour) avec le dessin en relief par-dessus : plaque, badge, porte-clés.',h_stencil:'Une plaque avec le dessin découpé à travers : pochoir, gabarit.',
- hh:'Hauteur / relief (mm)',b:'Épaisseur de la plaque (mm)',ps:'Forme de la plaque',rect:'Rectangle',round:'Rond',outline:'Contour du dessin',m:'Marge autour (mm)',c:'Coins arrondis (mm)',hole:'Trou de suspension (mm)',
+fr:{bron:'Relier les morceaux du pochoir par des ponts',br:'Largeur maximale des ponts (mm, réduite sur les petits morceaux)',title:'SVG vers 3D',intro:'Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir. Le fichier est lu localement et enregistré en STL ou 3MF dans ta bibliothèque.',
+ drop:'Glisse un fichier SVG ou une image ici, ou clique pour le choisir',lib:'Choisir dans la bibliothèque SVG',libsearch:'Rechercher un SVG…',libempty:'Aucun SVG.',libclose:'Fermer',libfail:'Impossible de lire ce SVG.',mode:'Type de pièce',m_extrude:'Extrusion',m_plate:'Plaque + relief',m_stencil:'Pochoir',
+ h_extrude:'Le dessin est simplement épaissi (idéal pour logos, lettres, formes).',h_plate:'Une plaque (rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour) avec le dessin en relief par-dessus : plaque, badge, porte-clés.',h_stencil:'Une plaque avec le dessin découpé à travers : pochoir, gabarit.',
+ hh:'Hauteur / relief (mm)',b:'Épaisseur de la plaque (mm)',ps:'Forme de la plaque',rect:'Rectangle',square:'Carré',round:'Rond (cercle)',ellipse:'Ovale',stadium:'Capsule (bouts ronds)',hexagon:'Hexagone',octagon:'Octogone',diamond:'Losange',outline:'Contour par pièce',pw:'Largeur de la plaque (mm, 0 = auto)',ph:'Hauteur de la plaque (mm, 0 = auto)',m:'Marge autour (mm)',c:'Coins arrondis (mm)',hole:'Trou de suspension (mm)',
  mir:'Inverser en miroir (tampon)',str:'Convertir les traits en formes',wht:'Ignorer le blanc (fond)',simp:'Simplification (mm)',minf:'Détail minimal (mm)',
  name:'Nom du fichier',fmt:'Format',src:'Enregistrer dans (source)',savehint:'Choisis où enregistrer la pièce.',here:'Enregistrement dans : ',same:'aucun dossier sélectionné',nofolder:'Aucun dossier sélectionné : choisis où enregistrer la pièce (liste « Enregistrer dans » ou bouton Parcourir).',savedin:'Enregistré dans : ',
  outside:'Ce dossier n\'est dans aucune de tes sources : ajoute-le d\'abord comme source, ou choisis un dossier d\'une source.',mkopen:'Créer un dossier...',mkenter:'Entrez le nom du nouveau dossier',mkph:'Nom du dossier',cancel:'Annuler',create:'Créer',browse:'Parcourir',selfold:'Veuillez sélectionner un dossier.',
  run:'Créer la pièce',busy:'Création…',fin:'Terminé',done:'{f} — {x} × {y} × {z} mm, {n} faces',pick:'Choisis d\'abord un fichier SVG.',size:'Taille de la pièce (celle du SVG) : {x} × {y} mm · surface {a} mm²',
+ eg:'Creuser le dessin dans le fond (au lieu de le surélever)',egmm:'Profondeur du creux (mm)',bk:'Ajouter un fond sous le dessin',bkmm:'Épaisseur du fond (mm)',rg:'Ajouter un anneau (porte-clés)',rga:'Un anneau sur chaque pièce (même position sur chacune)',rghint:'Clique sur l\'aperçu pour placer l\'anneau, ou utilise les boutons. Il se fond dans la pièce et son trou traverse tout.',rod:'Anneau : diamètre extérieur (mm)',rid:'Anneau : trou (mm)',rx:'Position X (mm)',ry:'Position Y (mm)',rtop:'Haut',rbot:'Bas',rleft:'Gauche',rright:'Droite',
+ v3:'Voir en 3D',v3close:'Fermer',v3hint:'Clic gauche : tourner librement · clic droit : déplacer · molette : zoomer · double-clic : recentrer',v3_iso:'3D',v3_top:'Dessus',v3_front:'Face',v3_back:'Dos',v3_left:'Gauche',v3_right:'Droite',v3_bottom:'Dessous',v3load:'Calcul de la vue 3D…',
+ trh:'Image détectée : conversion en SVG',trhint:'L\'image est vectorisée localement (noir = matière). Règle le seuil jusqu\'à ce que l\'aperçu soit propre.',tth:'Seuil (0 = automatique)',tsm:'Lissage',tsp:'Supprimer les taches (px)',twd:'Largeur finale (mm)',tin:'Inverser (le clair devient la matière)',tauto:'automatique',notimg:'Fichier non pris en charge : choisis un SVG ou une image (PNG, JPG, WebP, BMP, GIF).',
  w_text:'Ce SVG contient du texte : il est ignoré. Convertis-le en chemins (Inkscape : Chemin › Objet en chemin).',w_image:'Les images incluses dans le SVG sont ignorées.',notsvg:'Ce fichier n\'est pas un SVG.'},
-en:{title:'SVG to 3D',intro:'Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil. The file is read locally and saved as STL or 3MF in your library.',
- drop:'Drop an SVG file here or click to choose one',mode:'Part type',m_extrude:'Extrusion',m_plate:'Plate + relief',m_stencil:'Stencil',
- h_extrude:'The drawing is simply thickened (ideal for logos, letters, shapes).',h_plate:'A plate (rectangle, round or outline) with the drawing raised on top: plaque, badge, keychain.',h_stencil:'A plate with the drawing cut through: stencil, template.',
- hh:'Height / relief (mm)',b:'Plate thickness (mm)',ps:'Plate shape',rect:'Rectangle',round:'Round',outline:'Drawing outline',m:'Margin around (mm)',c:'Rounded corners (mm)',hole:'Hanging hole (mm)',
+en:{bron:'Join stencil pieces with bridges',br:'Maximum bridge width (mm, reduced on small pieces)',title:'SVG to 3D',intro:'Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil. The file is read locally and saved as STL or 3MF in your library.',
+ drop:'Drop an SVG file or an image here, or click to choose one',lib:'Choose from the SVG library',libsearch:'Search an SVG…',libempty:'No SVG.',libclose:'Close',libfail:'This SVG cannot be read.',mode:'Part type',m_extrude:'Extrusion',m_plate:'Plate + relief',m_stencil:'Stencil',
+ h_extrude:'The drawing is simply thickened (ideal for logos, letters, shapes).',h_plate:'A plate (rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline) with the drawing raised on top: plaque, badge, keychain.',h_stencil:'A plate with the drawing cut through: stencil, template.',
+ hh:'Height / relief (mm)',b:'Plate thickness (mm)',ps:'Plate shape',rect:'Rectangle',square:'Square',round:'Round (circle)',ellipse:'Oval',stadium:'Capsule (round ends)',hexagon:'Hexagon',octagon:'Octagon',diamond:'Diamond',outline:'Outline per piece',pw:'Plate width (mm, 0 = auto)',ph:'Plate height (mm, 0 = auto)',m:'Margin around (mm)',c:'Rounded corners (mm)',hole:'Hanging hole (mm)',
  mir:'Mirror (stamp)',str:'Convert strokes to shapes',wht:'Ignore white (background)',simp:'Simplification (mm)',minf:'Minimum detail (mm)',
  name:'File name',fmt:'Format',src:'Save to (source)',savehint:'Choose where to save the part.',here:'Saving to: ',same:'no folder selected',nofolder:'No folder selected: choose where to save the part ("Save to" list or the Browse button).',savedin:'Saved to: ',
  outside:'This folder is not in any of your sources: add it as a source first, or pick a folder from a source.',mkopen:'Create a folder...',mkenter:'Enter the new folder name',mkph:'Folder name',cancel:'Cancel',create:'Create',browse:'Browse',selfold:'Please select a folder.',
  run:'Create the part',busy:'Working…',fin:'Done',done:'{f} — {x} × {y} × {z} mm, {n} faces',pick:'Pick an SVG file first.',size:'Part size (same as the SVG): {x} × {y} mm · area {a} mm²',
+ eg:'Engrave the drawing into the backing (instead of raising it)',egmm:'Engraving depth (mm)',bk:'Add a backing under the drawing',bkmm:'Backing thickness (mm)',rg:'Add a ring (keychain)',rga:'One ring on every piece (same position on each)',rghint:'Click on the preview to place the ring, or use the buttons. It merges with the part and its hole goes all the way through.',rod:'Ring: outer diameter (mm)',rid:'Ring: hole (mm)',rx:'Position X (mm)',ry:'Position Y (mm)',rtop:'Top',rbot:'Bottom',rleft:'Left',rright:'Right',
+ v3:'View in 3D',v3close:'Close',v3hint:'Left click: rotate freely · right click: pan · wheel: zoom · double-click: reset',v3_iso:'3D',v3_top:'Top',v3_front:'Front',v3_back:'Back',v3_left:'Left',v3_right:'Right',v3_bottom:'Bottom',v3load:'Building the 3D view…',
+ trh:'Image detected: converting to SVG',trhint:'The image is traced locally (black = material). Adjust the threshold until the preview is clean.',tth:'Threshold (0 = automatic)',tsm:'Smoothing',tsp:'Remove specks (px)',twd:'Final width (mm)',tin:'Invert (light becomes material)',tauto:'automatic',notimg:'Unsupported file: choose an SVG or an image (PNG, JPG, WebP, BMP, GIF).',
  w_text:'This SVG contains text: it is ignored. Convert it to paths (Inkscape: Path › Object to Path).',w_image:'Images embedded in the SVG are ignored.',notsvg:'This file is not an SVG.'}};
+let LASTV=null;
 let L='fr',svgText='',svgName='',mode='extrude',pvTimer=0,pvSeq=0;
 const $=id=>document.getElementById(id),t=k=>(T[L]||T.en)[k]||T.en[k]||k;
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function labels(){
-  const m={t_title:'title',t_intro:'intro',t_drop:'drop',t_mode:'mode',t_h:'hh',t_b:'b',t_ps:'ps',t_m:'m',t_c:'c',t_hole:'hole',t_mir:'mir',t_str:'str',t_wht:'wht',t_simp:'simp',t_minf:'minf',t_name:'name',t_fmt:'fmt',t_src:'src'};
+  const m={t_title:'title',t_intro:'intro',t_drop:'drop',t_mode:'mode',t_h:'hh',t_b:'b',t_ps:'ps',t_m:'m',t_c:'c',t_hole:'hole',t_pw:'pw',t_ph:'ph',t_mir:'mir',t_str:'str',t_wht:'wht',t_simp:'simp',t_minf:'minf',t_br:'br',t_bron:'bron',t_name:'name',t_fmt:'fmt',t_src:'src',t_bk:'bk',t_eg:'eg',t_egmm:'egmm',t_bkmm:'bkmm',t_rg:'rg',t_rga:'rga',t_rghint:'rghint',t_rod:'rod',t_rid:'rid',t_rx:'rx',t_ry:'ry',t_trh:'trh',t_trhint:'trhint',t_tth:'tth',t_tsm:'tsm',t_tsp:'tsp',t_twd:'twd',t_tin:'tin'};
+  $('libbtn').textContent=t('lib');
   for(const k in m)$(k).textContent=t(m[k]);
-  $('ps').options[0].textContent=t('rect');$('ps').options[1].textContent=t('round');$('ps').options[2].textContent=t('outline');
-  $('run').textContent=t('run');$('t_savehint').textContent=t('savehint');
+  [...$('ps').options].forEach(o=>o.textContent=t(o.value));
+  $('run').textContent=t('run');$('v3btn').textContent=t('v3');$('t_savehint').textContent=t('savehint');
   $('modes').innerHTML=['extrude','plate','stencil'].map(k=>`<button type="button" data-m="${k}" class="${k===mode?'on':''}">${esc(t('m_'+k))}</button>`).join('');
   $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;labels();preview()});
-  $('modehint').textContent=t('h_'+mode);$('t_h').textContent=mode==='stencil'?t('b'):t('hh');
-  $('bw').style.display=mode==='plate'?'':'none';$('plateopts').style.display=mode==='extrude'?'none':'';
-  $('cw').style.display=$('ps').value==='rect'?'':'none';
+  $('modehint').textContent=t('h_'+mode);$('brw').style.display=mode==='stencil'?'':'none';$('brw2').style.display=(mode==='stencil'&&$('bron').checked)?'':'none';$('t_h').textContent=mode==='stencil'?t('b'):t('hh');
+  $('bw').style.display=mode==='plate'?'':'none';$('bkwrap').style.display=mode==='extrude'?'':'none';$('bkrow').style.display=$('bk').checked?'':'none';$('egw').style.display=($('bk').checked&&mode==='extrude')?'':'none';$('egrow').style.display=($('bk').checked&&$('eg').checked&&mode==='extrude')?'':'none';$('plateopts').style.display=(mode==='extrude'&&!$('bk').checked)?'none':'contents';$('rgopts').style.display=$('rg').checked?'':'none';$('pv').classList.toggle('pick',$('rg').checked);
+  $('rgpre').innerHTML=['top','bot','left','right'].map(k=>`<button type="button" data-p="${k}">${esc(t('r'+k))}</button>`).join('');$('rgpre').querySelectorAll('button').forEach(b=>b.onclick=()=>ringPreset(b.dataset.p));
+  $('cw').style.display=['rect','square'].includes($('ps').value)?'':'none';$('pwrow').style.display=$('ps').value==='outline'?'none':'contents';
   $('mkopen').innerHTML='<span class="mi">'+ICO_PLUS+'</span> ';$('mkopen').appendChild(document.createTextNode(t('mkopen')));$('browse').innerHTML=ICO_OPEN;$('browse').title=t('browse');
   $('here').textContent=hereTxt()}
-function params(){return{svg:svgText,mode,height_mm:mode==='stencil'?+$('b').value:+$('h').value,base_mm:mode==='stencil'?+$('h').value:+$('b').value,plate_shape:$('ps').value,margin:+$('m').value,corner:+$('c').value,hole_mm:+$('hole').value,
-  mirror:$('mir').checked,strokes:$('str').checked,skip_white:$('wht').checked,simplify:+$('simp').value,min_feature:+$('minf').value}}
+function params(){return{svg:svgText,mode,height_mm:mode==='stencil'?+$('b').value:+$('h').value,base_mm:mode==='stencil'?+$('h').value:+$('b').value,plate_shape:$('ps').value,plate_w:$('ps').value==='outline'?0:+$('pw').value,plate_h:$('ps').value==='outline'?0:+$('ph').value,margin:+$('m').value,corner:+$('c').value,hole_mm:+$('hole').value,
+  backing_mm:(mode==='extrude'&&$('bk').checked)?+$('bkmm').value:0,engrave_mm:(mode==='extrude'&&$('bk').checked&&$('eg').checked)?Math.min(+$('egmm').value,Math.max(0,+$('bkmm').value-0.2)):0,ring:$('rg').checked,ring_all:$('rga').checked,ring_od:+$('rod').value,ring_id:+$('rid').value,ring_x:+$('rx').value,ring_y:+$('ry').value,
+  mirror:$('mir').checked,strokes:$('str').checked,skip_white:$('wht').checked,simplify:+$('simp').value,min_feature:+$('minf').value,bridge_mm:(mode==='stencil'&&$('bron').checked)?+$('br').value:0}}
 function msg(txt,cls){const m=$('msg');m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;m.className=cls||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
 function preview(){clearTimeout(pvTimer);if(!svgText)return;pvTimer=setTimeout(async()=>{const my=++pvSeq;
   try{const p=params();
     const d=await window.stellio.api('/api/x/svg-print/preview','json',{method:'POST',body:p});if(my!==pvSeq)return;
-    const v=d.view,pad=Math.max(v[2],v[3])*0.04;
-    $('pv').innerHTML=`<svg viewBox="${v[0]-pad} ${v[1]-pad} ${v[2]+2*pad} ${v[3]+2*pad}" xmlns="http://www.w3.org/2000/svg">${d.plate?`<path d="${d.plate}" fill="#5d6b7a" fill-rule="evenodd"/>`:''}${d.relief?`<path d="${d.relief}" fill="${d.plate?'#e8a33d':'#4ea1d3'}" fill-rule="evenodd"/>`:''}</svg>`;
-    $('info').textContent=t('size').replace('{x}',d.width).replace('{y}',d.depth).replace('{a}',d.area);
-    $('warn').textContent=(d.warnings||[]).map(w=>t('w_'+w)).join(' ');$('run').disabled=false;if(!$('name').dataset.touched&&svgName)$('name').value=svgName;msg('')}
-  catch(e){if(my!==pvSeq)return;$('pv').innerHTML='';$('info').textContent='';$('warn').textContent='';$('run').disabled=true;msg(e.message,'err')}},300)}
-function loadFile(f){if(!f)return;if(!/\.svg$/i.test(f.name)&&f.type!=='image/svg+xml'){msg(t('notsvg'),'err');return}
+    const v=d.view,pad=Math.max(v[2],v[3])*0.04;LASTV={top:d.top,anchor:d.anchor,base:d.base_size};if($('rg').checked&&d.ring_pos){if(Math.abs(d.ring_pos[0]-+$('rx').value)>0.05||Math.abs(d.ring_pos[1]-+$('ry').value)>0.05){$('rx').value=d.ring_pos[0];$('ry').value=d.ring_pos[1]}}
+    $('pv').innerHTML=`<svg data-vb="${v[0]-pad} ${v[1]-pad} ${v[2]+2*pad} ${v[3]+2*pad}" viewBox="${v[0]-pad} ${v[1]-pad} ${v[2]+2*pad} ${v[3]+2*pad}" xmlns="http://www.w3.org/2000/svg">${d.plate?`<path d="${d.plate}" fill="#5d6b7a" fill-rule="evenodd"/>`:''}${d.relief?`<path d="${d.relief}" fill="${d.plate?'#e8a33d':'#4ea1d3'}" fill-rule="evenodd"/>`:''}</svg>`;
+    pvApply();$('info').textContent=t('size').replace('{x}',d.width).replace('{y}',d.depth).replace('{a}',d.area);
+    $('warn').textContent=(d.warnings||[]).map(w=>t('w_'+w)).join(' ');$('run').disabled=false;$('v3btn').disabled=false;if(!$('name').dataset.touched&&svgName)$('name').value=svgName;msg('')}
+  catch(e){if(my!==pvSeq)return;$('pv').innerHTML='';$('info').textContent='';$('warn').textContent='';$('run').disabled=true;$('v3btn').disabled=true;msg(e.message,'err')}},300)}
+let imgData='',traceTimer=0,traceSeq=0;
+const IMG_RE=/\.(png|jpe?g|webp|bmp|gif)$/i;
+function showTrace(on){$('trace').style.display=on?'block':'none';if(!on)imgData=''}
+function traceParams(){return{image:imgData,threshold:+$('tth').value,invert:$('tin').checked,smooth:+$('tsm').value,min_speck:+$('tsp').value,width_mm:+$('twd').value}}
+function traceNow(){clearTimeout(traceTimer);if(!imgData)return;$('tthv').textContent=+$('tth').value?$('tth').value:t('tauto');
+  traceTimer=setTimeout(async()=>{const my=++traceSeq;
+    try{const d=await window.stellio.api('/api/x/svg-print/trace','json',{method:'POST',body:traceParams()});if(my!==traceSeq)return;
+      svgText=d.svg;preview()}
+    catch(e){if(my!==traceSeq)return;svgText='';$('pv').innerHTML='';$('info').textContent='';$('run').disabled=true;$('v3btn').disabled=true;msg(e.message,'err')}},350)}
+function loadImage(f){const r=new FileReader();r.onload=()=>{imgData=String(r.result||'');svgName=f.name.replace(/\.[^.]+$/,'');$('fname').textContent=f.name;$('name').dataset.touched='';$('name').value=svgName;showTrace(true);msg('');traceNow()};r.readAsDataURL(f)}
+function open3d(){
+  if(!svgText)return;const o=document.createElement('div');o.className='mo';
+  o.innerHTML='<div class="md" style="max-width:900px;width:94%;padding:16px"><h3 style="margin:0 0 8px"><span>'+esc(t('v3'))+'</span></h3><canvas id="v3c" width="860" height="540" style="width:100%;border-radius:10px;background:#0e1118;touch-action:none"></canvas><div class="bt" id="v3v" style="justify-content:flex-start;margin:8px 0 0"></div><p style="margin:8px 0 10px;font-size:12px" id="v3h">'+esc(t('v3load'))+'</p><div class="bt"><button type="button" id="v3x">'+esc(t('v3close'))+'</button></div></div>';
+  document.body.appendChild(o);$('v3x').onclick=()=>o.remove();
+  const cv=$('v3c'),cx=cv.getContext('2d');let V=null,F=null,zm=1,px=0,py=0,drag=null,raf=0,fast=false,vel=[0,0],inertia=0;
+  const lookR=(yw,pt)=>{const cy=Math.cos(yw),sy=Math.sin(yw),cp=Math.cos(pt),sp=Math.sin(pt);return[[cy,-sy,0],[sy*sp,cy*sp,cp],[sy*cp,cy*cp,-sp]]};
+  let R=lookR(-0.6,0.95);
+  const norm3=v=>{const l=Math.hypot(v[0],v[1],v[2])||1;return[v[0]/l,v[1]/l,v[2]/l]};
+  const cross3=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]];
+  const orth=()=>{const a=norm3(R[0]);let c=norm3(cross3(a,R[1]));const u=cross3(c,a);R=[a,u,c]};
+  const spin=(dx,dy)=>{const ang=Math.hypot(dx,dy)*0.012;if(ang<1e-6)return;const ax=norm3([dy,dx,0]),c=Math.cos(ang),sn=Math.sin(ang),k=1-c,[x,y,z]=ax;
+    const M=[[c+x*x*k,x*y*k-z*sn,x*z*k+y*sn],[y*x*k+z*sn,c+y*y*k,y*z*k-x*sn],[z*x*k-y*sn,z*y*k+x*sn,c+z*z*k]];
+    R=[0,1,2].map(i=>[0,1,2].map(j=>M[i][0]*R[0][j]+M[i][1]*R[1][j]+M[i][2]*R[2][j]));orth()};const PT=new Map();let pinch=0;
+  const VIEWS={top:[0,1.5707],front:[0,0],back:[3.1416,0],left:[-1.5708,0],right:[1.5708,0],bottom:[0,-1.5707],iso:[-0.6,0.95]};
+  $('v3v').innerHTML=['iso','top','front','back','left','right','bottom'].map(k=>'<button type="button" data-v="'+k+'">'+esc(t('v3_'+k))+'</button>').join('');
+  $('v3v').querySelectorAll('button').forEach(b=>b.onclick=()=>{const v=VIEWS[b.dataset.v];inertia=0;R=lookR(v[0],v[1]);px=0;py=0;zm=1;draw()});
+  window.stellio.api('/api/x/svg-print/mesh','json',{method:'POST',body:params()}).then(d=>{V=d.vertices;F=d.faces;
+    let mn=[1e9,1e9,1e9],mx=[-1e9,-1e9,-1e9];for(let i=0;i<V.length;i+=3)for(let k=0;k<3;k++){mn[k]=Math.min(mn[k],V[i+k]);mx[k]=Math.max(mx[k],V[i+k])}
+    const c=[(mn[0]+mx[0])/2,(mn[1]+mx[1])/2,(mn[2]+mx[2])/2],ext=Math.max(mx[0]-mn[0],mx[1]-mn[1],(mx[2]-mn[2])*2,1);
+    for(let i=0;i<V.length;i+=3){V[i]-=c[0];V[i+1]-=c[1];V[i+2]-=c[2]}
+    window._v3={ext};$('v3h').textContent=t('v3hint');draw()}).catch(e=>{$('v3h').textContent=e.message});
+  function draw(){cancelAnimationFrame(raf);raf=requestAnimationFrame(()=>{if(!V)return;const W=cv.width,H=cv.height,sc=Math.min(W,H)*0.8/window._v3.ext*zm;
+    const n=V.length/3,X=new Float32Array(n),Y=new Float32Array(n),Z=new Float32Array(n);
+    for(let i=0;i<n;i++){const x=V[i*3],y=V[i*3+1],z=V[i*3+2];X[i]=W/2+px+(R[0][0]*x+R[0][1]*y+R[0][2]*z)*sc;Y[i]=H/2+py-(R[1][0]*x+R[1][1]*y+R[1][2]*z)*sc;Z[i]=R[2][0]*x+R[2][1]*y+R[2][2]*z}
+    const m=F.length/3,ord=new Array(m),dp=new Float32Array(m);
+    for(let j=0;j<m;j++){dp[j]=(Z[F[j*3]]+Z[F[j*3+1]]+Z[F[j*3+2]])/3;ord[j]=j}
+    ord.sort((a,b)=>dp[b]-dp[a]);cx.clearRect(0,0,W,H);cx.lineJoin='round';
+    const L=[0.4,-0.5,0.75],ll=Math.hypot(...L);
+    const stp=(fast&&m>30000)?Math.ceil(m/30000):1;for(let q=0;q<m;q+=stp){const j=ord[q],a=F[j*3],b=F[j*3+1],c2=F[j*3+2];
+      const ux=V[b*3]-V[a*3],uy=V[b*3+1]-V[a*3+1],uz=V[b*3+2]-V[a*3+2],vx=V[c2*3]-V[a*3],vy=V[c2*3+1]-V[a*3+1],vz=V[c2*3+2]-V[a*3+2];
+      let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const nl=Math.hypot(nx,ny,nz)||1;nx/=nl;ny/=nl;nz/=nl;
+      const rx=R[0][0]*nx+R[0][1]*ny+R[0][2]*nz,rz=R[1][0]*nx+R[1][1]*ny+R[1][2]*nz,rd=R[2][0]*nx+R[2][1]*ny+R[2][2]*nz,lam=Math.abs((rx*L[0]+rz*L[1]*-1+rd*L[2]*-0.4)/ll);
+      const sh=Math.max(0.25,Math.min(1,0.35+lam*0.75)),col='rgb('+Math.round(86*sh+20)+','+Math.round(160*sh+20)+','+Math.round(215*sh+20)+')';
+      cx.fillStyle=col;cx.strokeStyle=col;cx.lineWidth=0.6;cx.beginPath();cx.moveTo(X[a],Y[a]);cx.lineTo(X[b],Y[b]);cx.lineTo(X[c2],Y[c2]);cx.closePath();cx.fill();cx.stroke()}})}
+  const toC=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  const kick=()=>{cancelAnimationFrame(window._v3i);const step=()=>{if(drag||inertia<=0.02)return;spin(vel[0]*inertia,vel[1]*inertia);inertia*=0.9;draw();window._v3i=requestAnimationFrame(step)};window._v3i=requestAnimationFrame(step)};
+  cv.addEventListener('contextmenu',e=>e.preventDefault());
+  cv.addEventListener('pointerdown',e=>{inertia=0;PT.set(e.pointerId,[e.clientX,e.clientY]);drag={x:e.clientX,y:e.clientY,mode:(e.button===2||e.shiftKey||e.ctrlKey)?'pan':(e.button===1?'zoom':'rot'),t:performance.now()};vel=[0,0];fast=true;cv.setPointerCapture(e.pointerId);if(PT.size===2){const a=[...PT.values()];pinch=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);drag.mode='pan'}});
+  cv.addEventListener('pointermove',e=>{if(!PT.has(e.pointerId))return;const old=PT.get(e.pointerId);PT.set(e.pointerId,[e.clientX,e.clientY]);
+    const r=cv.getBoundingClientRect(),k=cv.width/r.width;
+    if(PT.size>=2){const a=[...PT.values()],d=Math.hypot(a[0][0]-a[1][0],a[0][1]-a[1][1]);if(pinch>0)zm=Math.max(0.2,Math.min(12,zm*d/pinch));pinch=d;px+=(e.clientX-old[0])*k/2;py+=(e.clientY-old[1])*k/2;draw();return}
+    if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;
+    if(drag.mode==='pan'){px+=dx*k;py+=dy*k}else if(drag.mode==='zoom'){zm=Math.max(0.2,Math.min(12,zm*Math.exp(-dy*0.01)))}else{spin(dx,dy);vel=[dx,dy]}
+    drag.x=e.clientX;drag.y=e.clientY;draw()});
+  const endp=e=>{PT.delete(e.pointerId);pinch=0;if(!PT.size){const was=drag;drag=null;fast=false;if(was&&was.mode==='rot'&&Math.hypot(vel[0],vel[1])>2){inertia=1;kick()}draw()}};
+  cv.addEventListener('pointerup',endp);cv.addEventListener('pointercancel',endp);
+  cv.addEventListener('wheel',e=>{e.preventDefault();inertia=0;zm=Math.max(0.2,Math.min(12,zm*(e.deltaY<0?1.15:1/1.15)));fast=true;draw();clearTimeout(window._v3t);window._v3t=setTimeout(()=>{fast=false;draw()},180)},{passive:false});
+  cv.addEventListener('dblclick',()=>{inertia=0;R=lookR(-0.6,0.95);zm=1;px=0;py=0;draw()})}
+function ringPreset(k){if(!LASTV||!LASTV.base)return;const od=+$('rod').value,idm=+$('rid').value,off=idm/2+(od-idm)/4,w=LASTV.base[0],h=LASTV.base[1];
+  const m={top:[w/2,-off],bot:[w/2,h+off],left:[-off,h/2],right:[w+off,h/2]}[k];$('rx').value=m[0].toFixed(1);$('ry').value=m[1].toFixed(1);preview()}
+function ringPick(e){if(!$('rg').checked||!LASTV||!LASTV.anchor)return;const sv=$('pv').querySelector('svg');if(!sv)return;
+  const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+  const y=LASTV.top-q.y;$('rx').value=(q.x-LASTV.anchor[0]).toFixed(1);$('ry').value=(LASTV.anchor[1]-y).toFixed(1);preview()}
+$('pv').addEventListener('click',e=>{if(PVZ.moved){PVZ.moved=false;return}ringPick(e)});
+const PVZ={z:1,cx:0.5,cy:0.5,moved:false};
+function pvApply(){const sv=$('pv').querySelector('svg');if(!sv||!sv.dataset.vb)return;const b=sv.dataset.vb.split(' ').map(Number),w=b[2]/PVZ.z,h=b[3]/PVZ.z;
+  PVZ.cx=Math.min(Math.max(PVZ.cx,w/b[2]/2),1-w/b[2]/2);PVZ.cy=Math.min(Math.max(PVZ.cy,h/b[3]/2),1-h/b[3]/2);
+  sv.setAttribute('viewBox',`${b[0]+PVZ.cx*b[2]-w/2} ${b[1]+PVZ.cy*b[3]-h/2} ${w} ${h}`);$('pv').style.cursor=PVZ.z>1?'grab':''}
+function pvReset(){PVZ.z=1;PVZ.cx=0.5;PVZ.cy=0.5;pvApply()}
+$('pv').addEventListener('wheel',e=>{const sv=$('pv').querySelector('svg');if(!sv)return;e.preventDefault();
+  const r=sv.getBoundingClientRect(),b=sv.dataset.vb.split(' ').map(Number),vb=sv.viewBox.baseVal;
+  const pt=sv.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const q=pt.matrixTransform(sv.getScreenCTM().inverse());
+  const nz=Math.min(Math.max(PVZ.z*(e.deltaY<0?1.2:1/1.2),1),40),k=PVZ.z/nz,nw=vb.width*k,nh=vb.height*k;
+  const nx=q.x-(q.x-vb.x)*k,ny=q.y-(q.y-vb.y)*k;PVZ.z=nz;PVZ.cx=(nx+nw/2-b[0])/b[2];PVZ.cy=(ny+nh/2-b[1])/b[3];pvApply()},{passive:false});
+let pvDrag=null;
+$('pv').addEventListener('pointerdown',e=>{if(PVZ.z<=1||e.button!==0)return;pvDrag={x:e.clientX,y:e.clientY,cx:PVZ.cx,cy:PVZ.cy};PVZ.moved=false;$('pv').setPointerCapture(e.pointerId);$('pv').style.cursor='grabbing'});
+$('pv').addEventListener('pointermove',e=>{if(!pvDrag)return;const sv=$('pv').querySelector('svg');if(!sv)return;const dx=e.clientX-pvDrag.x,dy=e.clientY-pvDrag.y;if(Math.abs(dx)+Math.abs(dy)>4)PVZ.moved=true;
+  const r=sv.getBoundingClientRect(),vb=sv.viewBox.baseVal,b=sv.dataset.vb.split(' ').map(Number),sc=Math.min(r.width/vb.width,r.height/vb.height);
+  PVZ.cx=pvDrag.cx-dx/sc/b[2];PVZ.cy=pvDrag.cy-dy/sc/b[3];pvApply()});
+$('pv').addEventListener('pointerup',()=>{pvDrag=null;$('pv').style.cursor=PVZ.z>1?'grab':''});
+$('pv').addEventListener('dblclick',pvReset);
+function loadFile(f){if(!f)return;pvReset();
+  if(IMG_RE.test(f.name)||(/^image\//.test(f.type)&&f.type!=='image/svg+xml')){loadImage(f);return}
+  showTrace(false);
+  if(!/\.svg$/i.test(f.name)&&f.type!=='image/svg+xml'){msg(t('notimg'),'err');return}
   const r=new FileReader();r.onload=()=>{svgText=String(r.result||'');svgName=f.name.replace(/\.svg$/i,'');$('fname').textContent=f.name;$('name').dataset.touched='';$('name').value=svgName;preview()};r.readAsText(f)}
+const encQ=x=>encodeURIComponent(x).replace(/[!'()*]/g,c=>'%'+c.charCodeAt(0).toString(16).toUpperCase());
+function setSvg(text,name){showTrace(false);svgText=String(text||'');svgName=String(name||'').replace(/\.svg$/i,'');$('fname').textContent=name||'';$('name').dataset.touched='';$('name').value=svgName;preview()}
+async function loadFromLib(path,name){
+  try{const d=await window.stellio.api('/api/svg-library/content?path='+encQ(path));setSvg(d.svg,d.name||name||path.split('/').pop())}
+  catch(e){msg(t('libfail'),'err')}}
+async function openLib(){
+  let items=[];try{const d=await window.stellio.api('/api/svg-library');items=d.files||[]}catch(e){msg(e.message,'err');return}
+  const ov=document.createElement('div');ov.className='mo';const md=document.createElement('div');md.className='md';md.style.maxWidth='560px';ov.appendChild(md);
+  const h=document.createElement('h3');h.textContent=t('lib');md.appendChild(h);
+  const q=document.createElement('input');q.placeholder=t('libsearch');q.style.marginBottom='10px';md.appendChild(q);
+  const list=document.createElement('div');list.style.cssText='max-height:48vh;overflow:auto;display:flex;flex-direction:column;gap:4px';md.appendChild(list);
+  const bt=document.createElement('div');bt.className='bt';bt.style.marginTop='14px';const c=document.createElement('button');c.type='button';c.textContent=t('libclose');bt.appendChild(c);md.appendChild(bt);
+  const close=()=>ov.remove();c.onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+  const paint=()=>{const k=q.value.trim().toLowerCase();list.innerHTML='';
+    const part=items.filter(f=>!k||(f.name+' '+f.source+' '+f.folder).toLowerCase().includes(k)).slice(0,200);
+    if(!part.length){const e=document.createElement('p');e.textContent=t('libempty');list.appendChild(e);return}
+    part.forEach(f=>{const b=document.createElement('button');b.type='button';b.style.cssText='text-align:left;padding:8px 10px;display:block;width:100%';
+      const n=document.createElement('b');n.textContent=f.name;const s=document.createElement('small');s.style.cssText='display:block;opacity:.7';s.textContent=f.source+(f.folder?' / '+f.folder:'');
+      b.appendChild(n);b.appendChild(s);b.onclick=()=>{close();loadFromLib(f.path,f.name)};list.appendChild(b)})};
+  q.oninput=paint;ov.addEventListener('keydown',e=>{if(e.key==='Escape')close()});document.body.appendChild(ov);paint();q.focus()}
+async function initLib(){
+  try{const d=await window.stellio.api('/api/svg-library/status');if(d&&d.available){$('libbtn').style.display='block';$('libbtn').onclick=openLib}}catch(e){}
+  const o=window.stellio.open;if(o&&o.path)loadFromLib(o.path,o.name)}
 $('dz').onclick=()=>$('file').click();$('file').onchange=e=>loadFile(e.target.files[0]);
 $('dz').ondragover=e=>{e.preventDefault();$('dz').classList.add('over')};$('dz').ondragleave=()=>$('dz').classList.remove('over');
 $('dz').ondrop=e=>{e.preventDefault();$('dz').classList.remove('over');loadFile(e.dataTransfer.files[0])};
 $('name').oninput=()=>{$('name').dataset.touched='1'};
-['h','b','m','c','hole','simp','minf','mir','str','wht'].forEach(i=>$(i).addEventListener('input',preview));$('ps').onchange=()=>{labels();preview()};
+['h','b','m','c','hole','pw','ph','simp','minf','mir','str','wht'].forEach(i=>$(i).addEventListener('input',preview));['bkmm','egmm','rod','rid','rx','ry'].forEach(i=>$(i).addEventListener('input',preview));$('br').addEventListener('input',preview);$('bron').onchange=()=>{labels();preview()};$('eg').onchange=()=>{labels();preview()};$('rga').onchange=preview;$('bk').onchange=()=>{if($('bk').checked&&$('ps').value==='rect'){$('ps').value='outline'}labels();preview()};$('v3btn').onclick=open3d;$('rg').onchange=()=>{labels();if($('rg').checked&&+$('rx').value===0&&+$('ry').value===0)ringPreset('top');else preview()};
+['tth','tsm','tsp','twd','tin'].forEach(i=>$(i).addEventListener('input',traceNow));$('ps').onchange=()=>{labels();preview()};
 let cur='',curSid='';   // dossier choisi : source + sous-dossier relatif
 function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}
 const opened=new Set();
@@ -274,5 +439,5 @@ $('run').onclick=async()=>{if(!svgText)return msg(t('pick'),'err');if(!curSid){$
 document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();
   let sources=[];try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
   $('src').innerHTML=`<option value="">${esc(t('selfold'))}</option>`;let prev=$('src').options[0];sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});
-  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;labels()});
+  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;labels();initLib()});
 </script>

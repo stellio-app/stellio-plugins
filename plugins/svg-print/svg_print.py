@@ -49,6 +49,28 @@ from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box
 from shapely.ops import unary_union
 from shapely.validation import make_valid
 
+
+try:
+    from defusedxml.ElementTree import fromstring as _defused_fromstring
+except ImportError:
+    _defused_fromstring = None
+
+
+def _safe_fromstring(data):
+    """Analyse un XML non fiable : defusedxml (bombes d'entités, entités externes) ou, à défaut, refus de toute DTD."""
+    raw = bytes(data) if isinstance(data, (bytes, bytearray)) else str(data).encode('utf-8')
+    if _defused_fromstring is None:
+        head = raw[:65536].upper()
+        if b'<!DOCTYPE' in head or b'<!ENTITY' in head:
+            raise ET.ParseError('DTD ou entités non autorisées')
+        return ET.fromstring(raw)
+    try:
+        return _defused_fromstring(raw)
+    except ET.ParseError:
+        raise
+    except ValueError as e:
+        raise ET.ParseError(str(e))
+
 MAX_BYTES = 6 * 1024 * 1024
 MAX_POINTS = 400000
 CURVE_STEPS = 18
@@ -369,7 +391,7 @@ def load_svg(text, options):
     if re.search(r'<!ENTITY|<!DOCTYPE[^>]*\[', text, re.I):
         raise SvgError('SVG refusé : déclarations d\'entités non autorisées')
     try:
-        root = ET.fromstring(text.strip().encode('utf-8'))
+        root = _safe_fromstring(text.strip().encode('utf-8'))
     except ET.ParseError:
         raise SvgError('Ce fichier n\'est pas un SVG lisible')
     if _local(root.tag) != 'svg':
@@ -520,6 +542,116 @@ def _polys_only(g):
     return MultiPolygon(parts2) if parts2 else None
 
 
+PLATE_SHAPES = ('rect', 'square', 'round', 'ellipse', 'stadium', 'hexagon', 'octagon', 'diamond', 'outline')
+_POLYGONS = {'hexagon': (6, 0.0), 'octagon': (8, -math.pi / 8), 'diamond': (4, 0.0)}
+
+
+def _round_corners(plate, rr):
+    minx, miny, maxx, maxy = plate.bounds
+    rr = min(rr, (maxx - minx) / 2 - 0.01, (maxy - miny) / 2 - 0.01)
+    if rr <= 0:
+        return plate
+    return plate.buffer(-rr, join_style=1).buffer(rr, quad_segs=10)
+
+
+def _stadium(cx, cy, hw, hh):
+    if abs(hw - hh) < 1e-6:
+        return Point(cx, cy).buffer(hw, quad_segs=32)
+    if hw > hh:
+        return LineString([(cx - hw + hh, cy), (cx + hw - hh, cy)]).buffer(hh, quad_segs=16)
+    return LineString([(cx, cy - hh + hw), (cx, cy + hh - hw)]).buffer(hw, quad_segs=16)
+
+
+def _regular(cx, cy, hw, hh, sides, rot):
+    """Polygone régulier (sommet à l'angle rot) le plus petit qui contient le rectangle de demi-côtés (hw, hh) centré en (cx, cy)."""
+    normals = [rot + math.pi / sides + 2 * math.pi * k / sides for k in range(sides)]
+    reach = max(sx * hw * math.cos(n) + sy * hh * math.sin(n) for n in normals for sx in (-1, 1) for sy in (-1, 1))
+    radius = reach / math.cos(math.pi / sides)
+    return Polygon([(cx + radius * math.cos(rot + 2 * math.pi * k / sides), cy + radius * math.sin(rot + 2 * math.pi * k / sides)) for k in range(sides)])
+
+
+def _plate_geom(g, opts):
+    """Plaque autour du dessin g : forme choisie, marge, dimensions imposées (0 = automatique) et coins arrondis."""
+    margin = max(0.0, float(opts.get('margin') or 0))
+    shape = opts.get('plate_shape', 'rect')
+    pw = float(opts.get('plate_w') or 0)
+    ph = float(opts.get('plate_h') or 0)
+    minx, miny, maxx, maxy = g.bounds
+    cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
+    w, h = maxx - minx, maxy - miny
+    if shape == 'outline':
+        plate = g.buffer(margin, join_style=1)
+        return unary_union([Polygon(p.exterior) for p in (plate.geoms if hasattr(plate, 'geoms') else [plate])])
+    hw, hh = w / 2 + margin, h / 2 + margin
+    if shape == 'square':
+        if float(opts.get('hole_mm') or 0) > 0:
+            hh = max(hh, h / 2 + float(opts['hole_mm']) + 3.5)
+        hw = hh = max(hw, hh)
+    if shape == 'round':
+        hw = hh = max(math.hypot(w, h) / 2 + margin, 1.0)
+    if shape in ('square', 'round') and (pw > 0 or ph > 0):
+        hw = hh = max(pw, ph) / 2
+    elif pw > 0 or ph > 0:
+        hw = pw / 2 if pw > 0 else hw
+        hh = ph / 2 if ph > 0 else hh
+    forced = pw > 0 or ph > 0
+    if shape in ('rect', 'square'):
+        top = 0.0
+        if shape == 'rect' and not forced and float(opts.get('hole_mm') or 0) > 0:
+            top = max(0.0, float(opts['hole_mm']) + 3.5 - margin)
+        plate = box(cx - hw, cy - hh, cx + hw, cy + hh + top)
+        rr = float(opts.get('corner') or 0)
+        if rr > 0:
+            plate = _round_corners(plate, rr)
+    elif shape == 'round':
+        plate = Point(cx, cy).buffer(hw, quad_segs=32)
+    elif shape == 'ellipse':
+        k = 1.0 if forced else math.sqrt(2.0)
+        plate = affinity.scale(Point(cx, cy).buffer(1.0, quad_segs=32), hw * k, hh * k)
+    elif shape == 'stadium':
+        top = 0.0
+        if not forced:
+            if float(opts.get('hole_mm') or 0) > 0:
+                top = max(0.0, float(opts['hole_mm']) + 3.5 - margin)
+                hh += top / 2
+            if hw >= hh:
+                hw = hw + hh
+            else:
+                hh = hh + hw
+        plate = _stadium(cx, cy + top / 2, hw, hh)
+    elif shape in _POLYGONS:
+        sides, rot = _POLYGONS[shape]
+        plate = _regular(cx, cy, w / 2 + margin, h / 2 + margin, sides, rot)
+        if forced:
+            b = plate.bounds
+            plate = affinity.scale(plate, (2 * hw) / (b[2] - b[0]), (2 * hh) / (b[3] - b[1]), origin=((b[0] + b[2]) / 2, (b[1] + b[3]) / 2))
+    else:
+        raise SvgError('Forme de plaque inconnue')
+    if forced and not plate.buffer(1e-4).contains(g):
+        raise SvgError('La plaque est plus petite que le dessin : agrandissez ses dimensions ou changez de forme')
+    return plate
+
+
+def _hang_hole(plate, g, hd):
+    """Trou de suspension au centre du haut de la plaque, descendu si besoin jusqu'à la première position où il tient avec au moins 1 mm de paroi."""
+    pb = plate.bounds
+    hx = (pb[0] + pb[2]) / 2
+    keep = g.buffer(0.8)
+    top = pb[3] - hd / 2 - 1.5
+    steps = int(max(0.0, (pb[3] - pb[1]) * 0.6) / 0.5) + 1
+    seen_inside = False
+    for i in range(steps):
+        hole = Point(hx, top - 0.5 * i).buffer(hd / 2, quad_segs=16)
+        if not plate.buffer(1e-6).contains(hole.buffer(1.0 if i else 0.0)):
+            continue
+        seen_inside = True
+        if not hole.intersects(keep):
+            return hole
+    if seen_inside:
+        raise SvgError('Le trou de suspension chevauche le dessin : augmentez la marge')
+    raise SvgError('Le trou de suspension ne tient pas dans la plaque : augmentez la marge')
+
+
 def build_shapes(geom, opts):
     """Applique taille, miroir, simplification et plaque ; renvoie dict(relief, plate, holes, size)."""
     minx, miny, maxx, maxy = geom.bounds
@@ -544,42 +676,124 @@ def build_shapes(geom, opts):
     mode = opts.get('mode', 'extrude')
     res = {'relief': g, 'plate': None, 'hole': None}
     if mode in ('plate', 'stencil'):
-        margin = max(0.0, float(opts.get('margin') or 0))
-        shape = opts.get('plate_shape', 'rect')
-        minx, miny, maxx, maxy = g.bounds
-        if shape == 'outline':
-            plate = g.buffer(margin, join_style=1)
-            plate = unary_union([Polygon(p.exterior) for p in (plate.geoms if hasattr(plate, 'geoms') else [plate])])
-        elif shape == 'round':
-            cx, cy = (minx + maxx) / 2, (miny + maxy) / 2
-            r = max(math.hypot(maxx - minx, maxy - miny) / 2 + margin, 1.0)
-            plate = Point(cx, cy).buffer(r, quad_segs=32)
-        else:
-            top = margin
-            if float(opts.get('hole_mm') or 0) > 0:
-                top = max(margin, float(opts['hole_mm']) + 3.5)
-            plate = box(minx - margin, miny - margin, maxx + margin, maxy + top)
-            rr = float(opts.get('corner') or 0)
-            if rr > 0:
-                rr = min(rr, (plate.bounds[2] - plate.bounds[0]) / 2, (plate.bounds[3] - plate.bounds[1]) / 2)
-                plate = plate.buffer(-rr, join_style=1).buffer(rr, quad_segs=10)
+        plate = _plate_geom(g, opts)
         hd = float(opts.get('hole_mm') or 0)
         if hd > 0:
-            pb = plate.bounds
-            hx = (pb[0] + pb[2]) / 2
-            hy = pb[3] - hd / 2 - 1.5
-            hole = Point(hx, hy).buffer(hd / 2, quad_segs=16)
-            if not plate.contains(hole):
-                raise SvgError('Le trou de suspension ne tient pas dans la plaque : augmentez la marge')
-            if hole.intersects(g.buffer(0.8)):
-                raise SvgError('Le trou de suspension chevauche le dessin : augmentez la marge')
+            hole = _hang_hole(plate, g, hd)
             res['hole'] = hole
             plate = plate.difference(hole)
         res['plate'] = plate
         if mode == 'stencil':
             res['plate'] = plate.difference(g)
             res['relief'] = None
+            bw = float(opts.get('bridge_mm') or 0)
+            if bw > 0:
+                res['plate'], res['bridges'] = _stencil_bridges(res['plate'], bw)
+    _b = unary_union([x for x in (res.get('plate'), res.get('relief')) if x is not None]).bounds
+    res['anchor'] = [round(_b[0], 3), round(_b[3], 3)]
+    res['base_size'] = [round(_b[2] - _b[0], 3), round(_b[3] - _b[1], 3)]
+    if opts.get('ring'):
+        _add_ring(res, opts)
     return res
+
+
+def _thickness(poly):
+    per = poly.length
+    return 2.0 * poly.area / per if per > 1e-9 else 0.0
+
+
+def _stencil_bridges(plate, bw):
+    """Pochoir : chaque îlot (ex. le centre d'un O) est relié par un pont fin à la partie principale, comme sur un vrai pochoir."""
+    from shapely.ops import nearest_points
+    from shapely.geometry import LineString
+    polys = [p for p in (list(plate.geoms) if hasattr(plate, 'geoms') else [plate]) if not p.is_empty and p.area > 1e-6]
+    if len(polys) < 2:
+        return plate, 0
+    polys.sort(key=lambda p: -p.area)
+    linked = [polys[0]]
+    todo = polys[1:]
+    bridges = []
+    while todo:
+        base = unary_union(linked)
+        best = None
+        for i, q in enumerate(todo):
+            a, b = nearest_points(base, q)
+            d = a.distance(b)
+            if best is None or d < best[0]:
+                best = (d, i, a, b)
+        d, i, a, b = best
+        q = todo.pop(i)
+        if d < 1e-6:
+            linked.append(q)
+            continue
+        dx, dy = (b.x - a.x) / d, (b.y - a.y) / d
+        src = min(linked, key=lambda m: m.distance(a))
+        w = min(bw, 0.6 * _thickness(q), 0.6 * _thickness(src))
+        w = max(w, min(0.2, bw))
+        ext = max(w * 0.5, 0.2)
+        line = LineString([(a.x - dx * ext, a.y - dy * ext), (b.x + dx * ext, b.y + dy * ext)])
+        bridges.append(line.buffer(w / 2.0, cap_style=2))
+        linked.append(q)
+    out = unary_union([plate] + bridges)
+    return out, len(bridges)
+
+
+def _add_ring(res, opts):
+    """Anneau de porte-clés : disque externe fusionné à la plaque (ou au dessin en extrusion), trou débouchant percé dans le tout.
+    Position (ring_x, ring_y) en mm depuis le coin haut-gauche de la pièce avant l'anneau (Y vers le bas, comme l'aperçu)."""
+    parts = [x for x in (res.get('plate'), res.get('relief')) if x is not None]
+    base = unary_union(parts)
+    minx, miny, maxx, maxy = base.bounds
+    od = float(opts.get('ring_od') or 10)
+    idm = float(opts.get('ring_id') or 4)
+    if idm >= od - 1.0:
+        raise SvgError("Le trou de l'anneau doit être plus petit que son diamètre extérieur (au moins 1 mm de paroi)")
+    cx = minx + float(opts.get('ring_x') or 0)
+    cy = maxy - float(opts.get('ring_y') or 0)
+    err = "L'anneau ne touche pas la pièce : rapprochez-le du dessin ou de la plaque"
+    from shapely.ops import nearest_points
+
+    def place(piece, x, y):
+        wall = Point(x, y).buffer(od / 2.0, quad_segs=32).difference(Point(x, y).buffer(idm / 2.0, quad_segs=24))
+        if wall.intersects(piece) and wall.intersection(piece).area >= 0.5:
+            return x, y
+        near = nearest_points(piece, Point(x, y))[0]
+        dx, dy = x - near.x, y - near.y
+        dist = (dx * dx + dy * dy) ** 0.5
+        if dist < 1e-9 or dist > max(maxx - minx, maxy - miny) * 2 + od:
+            raise SvgError(err)
+        want = idm / 2.0 + (od - idm) / 4.0
+        x, y = near.x + dx / dist * want, near.y + dy / dist * want
+        wall = Point(x, y).buffer(od / 2.0, quad_segs=32).difference(Point(x, y).buffer(idm / 2.0, quad_segs=24))
+        if wall.intersection(piece).area < 0.5:
+            raise SvgError(err)
+        return x, y
+    pieces = list(base.geoms) if hasattr(base, 'geoms') else [base]
+    centers = []
+    if opts.get('ring_all') and len(pieces) > 1:
+        ref = min(pieces, key=lambda g: g.distance(Point(cx, cy)))
+        rx, ry = place(ref, cx, cy)
+        ox, oy = rx - ref.bounds[0], ry - ref.bounds[3]
+        for g in pieces:
+            if g is ref:
+                centers.append((rx, ry))
+            else:
+                centers.append(place(g, g.bounds[0] + ox, g.bounds[3] + oy))
+        cx, cy = rx, ry
+    else:
+        cx, cy = place(base, cx, cy)
+        centers.append((cx, cy))
+    outer = unary_union([Point(x, y).buffer(od / 2.0, quad_segs=32) for x, y in centers])
+    hole = unary_union([Point(x, y).buffer(idm / 2.0, quad_segs=24) for x, y in centers])
+    res['ring_pos'] = [round(cx - minx, 2), round(maxy - cy, 2)]
+    key = 'plate' if res.get('plate') is not None else 'relief'
+    res[key] = unary_union([res[key], outer])
+    for k in ('plate', 'relief'):
+        if res.get(k) is not None:
+            g2 = res[k].difference(hole)
+            res[k] = _polys_only(g2) if not g2.is_empty else None
+    if res.get('plate') is None and res.get('relief') is None:
+        raise SvgError('Rien à imprimer avec ces réglages')
 
 
 def _tri_poly(poly, z0, z1):
@@ -610,8 +824,13 @@ def build_mesh(shapes, opts):
     elif mode == 'plate':
         if base <= 0:
             raise SvgError('Épaisseur de plaque invalide')
-        add(shapes['plate'], 0.0, base)
-        add(shapes['relief'], base, base + height)
+        eg = float(opts.get('engrave_mm') or 0)
+        if eg > 0:
+            add(shapes['plate'], 0.0, base - eg)
+            add(shapes['plate'].difference(shapes['relief']), base - eg, base)
+        else:
+            add(shapes['plate'], 0.0, base)
+            add(shapes['relief'], base, base + height)
     elif mode == 'stencil':
         if base <= 0:
             raise SvgError('Épaisseur de plaque invalide')
@@ -890,16 +1109,142 @@ def _options(data):
     if mode not in ('extrude', 'plate', 'stencil'):
         raise ValueError("Mode inconnu")
     shape = str(data.get('plate_shape') or 'rect')
-    if shape not in ('rect', 'round', 'outline'):
+    if shape not in PLATE_SHAPES:
         raise ValueError("Forme de plaque inconnue")
+    backing = _num(data, 'backing_mm', 0, 0, 50)
+    base_mm = _num(data, 'base_mm', 2, 0.2, 100)
+    if mode == 'extrude' and backing > 0:
+        mode, base_mm = 'plate', max(0.2, backing)
+    engrave = _num(data, 'engrave_mm', 0, 0, 50) if (mode == 'plate' and backing > 0) else 0
+    if engrave > 0:
+        engrave = min(engrave, max(0.0, base_mm - 0.2))
     return {
+        'engrave_mm': engrave,
+        'ring': bool(data.get('ring')), 'ring_all': data.get('ring_all') is not False, 'ring_x': _num(data, 'ring_x', 0, -1000, 3000), 'ring_y': _num(data, 'ring_y', 0, -1000, 3000),
+        'ring_od': _num(data, 'ring_od', 10, 3, 80), 'ring_id': _num(data, 'ring_id', 4, 1, 70),
         'mode': mode, 'plate_shape': shape,
         'height_mm': _num(data, 'height_mm', 3, 0.2, 500),
-        'base_mm': _num(data, 'base_mm', 2, 0.2, 100), 'margin': _num(data, 'margin', 4, 0, 200),
-        'corner': _num(data, 'corner', 0, 0, 100), 'hole_mm': _num(data, 'hole_mm', 0, 0, 50),
+        'base_mm': base_mm, 'margin': _num(data, 'margin', 4, 0, 200),
+        'corner': _num(data, 'corner', 0, 0, 100), 'plate_w': _num(data, 'plate_w', 0, 0, 2000), 'plate_h': _num(data, 'plate_h', 0, 0, 2000), 'hole_mm': _num(data, 'hole_mm', 0, 0, 50),
         'simplify': _num(data, 'simplify', 0.05, 0, 5), 'min_feature': _num(data, 'min_feature', 0, 0, 10),
+        'bridge_mm': _num(data, 'bridge_mm', 1.0, 0, 10),
         'mirror': bool(data.get('mirror')), 'strokes': data.get('strokes', True) is not False, 'skip_white': data.get('skip_white', True) is not False,
     }
+
+
+MAX_IMAGE_BYTES = 12 * 1024 * 1024
+MAX_IMAGE_SIDE = 1400
+MAX_IMAGE_PIXELS = 40_000_000
+
+
+def _decode_image(data):
+    import base64
+    import io
+    from PIL import Image
+    raw = data.get('image')
+    if not isinstance(raw, str) or not raw:
+        raise ValueError("Choisissez une image")
+    if raw.startswith('data:'):
+        raw = raw.split(',', 1)[-1]
+    try:
+        blob = base64.b64decode(raw, validate=False)
+    except Exception:
+        raise ValueError("Image illisible")
+    if not blob or len(blob) > MAX_IMAGE_BYTES:
+        raise ValueError("Image trop volumineuse (12 Mo maximum)")
+    Image.MAX_IMAGE_PIXELS = MAX_IMAGE_PIXELS
+    try:
+        img = Image.open(io.BytesIO(blob))
+        img.load()
+    except Exception:
+        raise ValueError("Ce fichier n'est pas une image lisible (PNG, JPG, WebP, BMP, GIF)")
+    return img
+
+
+def trace_image(img, threshold=0, invert=False, smooth=0.0, min_speck=12, simplify=0.6, width_mm=60.0):
+    """Vectorise une image en SVG : binarisation (seuil fixe ou automatique d'Otsu), contours par marching squares, trous gérés par parité."""
+    from PIL import Image
+    from scipy import ndimage
+    from skimage import filters, measure
+    if img.mode in ('RGBA', 'LA', 'P'):
+        rgba = img.convert('RGBA')
+        bg = Image.new('RGBA', rgba.size, (255, 255, 255, 255))
+        bg.alpha_composite(rgba)
+        img = bg
+    gray = np.asarray(img.convert('L'), dtype=np.float32)
+    h0, w0 = gray.shape
+    if max(h0, w0) > MAX_IMAGE_SIDE:
+        k = MAX_IMAGE_SIDE / float(max(h0, w0))
+        gray = np.asarray(Image.fromarray(gray.astype(np.uint8)).resize((max(1, int(w0 * k)), max(1, int(h0 * k))), Image.LANCZOS), dtype=np.float32)
+    h, w = gray.shape
+    if smooth > 0:
+        gray = ndimage.gaussian_filter(gray, float(smooth))
+    t = float(threshold)
+    if t <= 0:
+        t = float(filters.threshold_otsu(gray)) if gray.max() > gray.min() else 127.5
+    dark = gray < t
+    if invert:
+        dark = ~dark
+    if min_speck > 0:
+        lab, n = ndimage.label(dark)
+        if n:
+            sizes = ndimage.sum(dark, lab, index=np.arange(1, n + 1))
+            dark = np.isin(lab, np.nonzero(sizes >= min_speck)[0] + 1)
+        lab, n = ndimage.label(~dark)
+        if n:
+            sizes = ndimage.sum(~dark, lab, index=np.arange(1, n + 1))
+            dark = ~np.isin(lab, np.nonzero(sizes >= min_speck)[0] + 1)
+    if not dark.any():
+        raise ValueError("Aucune forme trouvée : changez le seuil ou inversez l'image")
+    padded = np.pad(dark.astype(np.float32), 1)
+    geom = None
+    for c in measure.find_contours(padded, 0.5):
+        if len(c) < 4:
+            continue
+        pts = [(float(x) - 1.0, float(y) - 1.0) for y, x in c]
+        try:
+            poly = Polygon(pts)
+            if not poly.is_valid:
+                poly = make_valid(poly)
+            if poly.is_empty or poly.area < 1.0:
+                continue
+        except Exception:
+            continue
+        geom = poly if geom is None else geom.symmetric_difference(poly)
+    if geom is None or geom.is_empty:
+        raise ValueError("Aucune forme trouvée : changez le seuil ou inversez l'image")
+    if simplify > 0:
+        geom = geom.simplify(float(simplify), preserve_topology=True)
+    geom = _polys_only(geom)
+    d = geom_to_path(geom, 2)
+    if not d:
+        raise ValueError("Aucune forme trouvée : changez le seuil ou inversez l'image")
+    wmm = max(1.0, min(float(width_mm), MAX_SIZE_MM))
+    hmm = wmm * h / float(w)
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{wmm:.2f}mm" height="{hmm:.2f}mm" viewBox="0 0 {w} {h}">'
+           f'<path d="{d}" fill="#000000" fill-rule="evenodd"/></svg>')
+    return svg, w, h
+
+
+def api_svg_print_trace():
+    data = request.get_json(silent=True) or {}
+    try:
+        img = _decode_image(data)
+        svg, w, h = trace_image(
+            img,
+            threshold=_num(data, 'threshold', 0, 0, 255),
+            invert=bool(data.get('invert')),
+            smooth=_num(data, 'smooth', 0, 0, 5),
+            min_speck=_num(data, 'min_speck', 12, 0, 5000),
+            simplify=_num(data, 'simplify', 0.6, 0, 5),
+            width_mm=_num(data, 'width_mm', 60, 1, MAX_SIZE_MM),
+        )
+        return jsonify({"svg": svg, "width_px": w, "height_px": h})
+    except (ValueError, SvgError) as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        app_logger.warning(f"[SVG vers 3D] vectorisation impossible : {e}")
+        return jsonify({"error": f"Vectorisation impossible : {e}"}), 500
 
 
 def _shapes_from(data):
@@ -923,6 +1268,8 @@ def api_svg_print_preview():
         flip = lambda g: None if g is None else _aff.scale(g, 1.0, -1.0, origin=(0, h / 2.0))
         return jsonify({
             "width": round(maxx - minx, 2), "depth": round(maxy - miny, 2), "view": [round(minx, 2), 0, round(maxx - minx, 2), round(maxy - miny, 2)],
+            "top": round(maxy, 3), "anchor": shapes.get('anchor'), "base_size": shapes.get('base_size'),
+            "ring_pos": shapes.get("ring_pos"),
             "relief": geom_to_path(flip(shapes['relief'])), "plate": geom_to_path(flip(shapes['plate'])),
             "area": round(float(allg.area), 1), "warnings": warns,
         })
@@ -931,6 +1278,27 @@ def api_svg_print_preview():
     except Exception as e:
         app_logger.warning(f"[SVG vers 3D] aperçu impossible : {e}")
         return jsonify({"error": f"Aperçu impossible : {e}"}), 500
+
+
+MAX_VIEW_FACES = 150000
+
+
+def api_svg_print_mesh():
+    try:
+        opts, shapes, warns = _shapes_from(request.get_json(silent=True) or {})
+        v, f = build_mesh(shapes, opts)
+        if len(f) > MAX_VIEW_FACES:
+            raise SvgError(f"Pièce trop détaillée pour la vue 3D ({len(f)} triangles) : augmentez la simplification")
+        return jsonify({
+            "vertices": [round(float(x), 2) for x in np.asarray(v).reshape(-1)],
+            "faces": [int(x) for x in np.asarray(f).reshape(-1)],
+            "warnings": warns,
+        })
+    except (ValueError, SvgError) as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        app_logger.warning(f"[SVG vers 3D] vue 3D impossible : {e}")
+        return jsonify({"error": f"Vue 3D impossible : {e}"}), 500
 
 
 def api_svg_print_convert():
@@ -964,6 +1332,8 @@ _ROUTES = (
     ('/api/x/svg-print/browse', ['POST'], 'api_svg_print_browse', ('login_required', '_owner_post')),
     ('/api/x/svg-print/mkdir', ['POST'], 'api_svg_print_mkdir', ('login_required', '_owner_post')),
     ('/api/x/svg-print/preview', ['POST'], 'api_svg_print_preview', ('login_required', '_owner_post')),
+    ('/api/x/svg-print/trace', ['POST'], 'api_svg_print_trace', ('login_required', '_owner_post')),
+    ('/api/x/svg-print/mesh', ['POST'], 'api_svg_print_mesh', ('login_required', '_owner_post')),
     ('/api/x/svg-print/convert', ['POST'], 'api_svg_print_convert', ('login_required', '_owner_post', '_asyncable')),
 )
 

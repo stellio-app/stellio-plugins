@@ -1,9 +1,10 @@
 {
   "id": "svg-print",
   "name": "SVG to 3D",
-  "version": "1.0.0",
+  "version": "1.0.5",
   "api": 1,
   "author": "Stellio",
+  "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/svg-print",
   "description": {
     "fr": "Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir (STL / 3MF).",
     "en": "Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil (STL / 3MF).",
