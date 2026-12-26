@@ -132,11 +132,11 @@
     {
       "id": "svg-print",
       "name": "SVG to 3D",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.4/svg-print-1.0.4.zip",
-      "sha256": "2ef3614d9891169fb2f5ec983a9ce8074d94919f9371182c9fd52ff847ab10ba",
-      "signature": "a3719ab50cf358ec92ba8ff317bcd63fa30a599cac35326204fe3d67a154a59f27f9a810d7a2b22122f614524a5bfce3667f01e117195a3ba1b96fafccb8b70b",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.5/svg-print-1.0.5.zip",
+      "sha256": "4b65e7deec924c53eef7ec367d56c40ffce5a065fda605c2febad6d44b2ad0da",
+      "signature": "eea28e6f0467c55265aa51da68da9a0a55edcf66a47e1f2fae4f98448b2c3da0fabf8c6c7f4422d35f3d861f39dd9a9d8533981d9c0b67bfd1f68005a008830d",
       "permissions": [
         "ui",
         "api:read",
