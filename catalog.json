@@ -132,25 +132,25 @@
     {
       "id": "svg-print",
       "name": "SVG to 3D",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.5/svg-print-1.0.5.zip",
-      "sha256": "4b65e7deec924c53eef7ec367d56c40ffce5a065fda605c2febad6d44b2ad0da",
-      "signature": "eea28e6f0467c55265aa51da68da9a0a55edcf66a47e1f2fae4f98448b2c3da0fabf8c6c7f4422d35f3d861f39dd9a9d8533981d9c0b67bfd1f68005a008830d",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.6/svg-print-1.0.6.zip",
+      "sha256": "ea3d05161c842929cd4592f37daf538e25a271edcfc7cabbaccbfd73e7cbd680",
+      "signature": "344a5c791af69a4d8a5d49df0fdaa2b4413e6bf688ec2851d3209ad48c227300fce8fe025bf9f1fbb939630d0a05a5183762d474e1cda601d57e980638250704",
       "permissions": [
         "ui",
         "api:read",
         "api:write"
       ],
       "description": {
-        "fr": "Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir (STL / 3MF).",
-        "en": "Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil (STL / 3MF).",
-        "de": "Verwandelt eine SVG-Zeichnung in ein druckbares Teil: Extrusion, Platte mit Relief oder Schablone (STL / 3MF).",
-        "es": "Convierte un dibujo SVG en una pieza imprimible: extrusión, placa con relieve o plantilla (STL / 3MF).",
-        "pt": "Transforma um desenho SVG numa peça imprimível: extrusão, placa com relevo ou estêncil (STL / 3MF).",
-        "it": "Trasforma un disegno SVG in un pezzo stampabile: estrusione, piastra con rilievo o stencil (STL / 3MF).",
-        "zh": "将 SVG 图形转换为可打印零件：拉伸、带浮雕的底板或镂空模板（STL / 3MF）。",
-        "ja": "SVG の図を印刷可能なパーツに変換：押し出し、レリーフ付きプレート、ステンシル（STL / 3MF）。"
+        "fr": "Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir (STL / 3MF). Export 2D SVG / DXF pour découpeuse laser.",
+        "en": "Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil (STL / 3MF). 2D SVG / DXF export for laser cutters.",
+        "de": "Verwandelt eine SVG-Zeichnung in ein druckbares Teil: Extrusion, Platte mit Relief oder Schablone (STL / 3MF). 2D-Export als SVG / DXF für Laserschneider.",
+        "es": "Convierte un dibujo SVG en una pieza imprimible: extrusión, placa con relieve o plantilla (STL / 3MF). Exportación 2D en SVG / DXF para cortadoras láser.",
+        "pt": "Transforma um desenho SVG numa peça imprimível: extrusão, placa com relevo ou estêncil (STL / 3MF). Exportação 2D em SVG / DXF para cortadoras a laser.",
+        "it": "Trasforma un disegno SVG in un pezzo stampabile: estrusione, piastra con rilievo o stencil (STL / 3MF). Esportazione 2D in SVG / DXF per taglierine laser.",
+        "zh": "将 SVG 图形转换为可打印零件：拉伸、带浮雕的底板或镂空模板（STL / 3MF）。另可导出 2D SVG / DXF，用于激光切割机。",
+        "ja": "SVG の図を印刷可能なパーツに変換：押し出し、レリーフ付きプレート、ステンシル（STL / 3MF）。レーザーカッター向けの 2D SVG / DXF 書き出しにも対応。"
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/svg-print/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/svg-print"
