@@ -8,6 +8,8 @@
 Color mixing lab for Stellio, built on the spools of your own filament stock. Opens from the **Plugins** menu in the left bar.
 
 - My lab: pick up to 4 spools, set their shares with sliders, see the resulting color live (same blending as the Paint stock mixer), add temperatures and a note, save the recipe
+- Gradients: in “My lab”, pick the recipe type “Gradient” (2 to 4 spools); each spool gets a position from 0 to 100% along the chosen direction (Z height, X axis or Y axis). The preview, cards and saved, exported or shared recipes show the gradient; the “Random” tab can also roll gradients. Existing recipes stay solid mixes.
+- No stock: the “Don't use my stock” checkbox replaces the spool list with your own colors (color picker, optional name, material), remembered in the browser; they also feed “Approach a color” and “Random”.
 - Match a color: pick any color and the lab finds the best recipe (1 to 3 spools, 5 % steps) with the spools you really own, with its distance to the target, plus a line with the best possible recipe from common generic spools, even if you do not own them
 - Random: an achievable random color, or a random mix of your spools
 - My recipes: export and import as JSON, recipes already present are skipped
@@ -28,6 +30,8 @@ License: GNU AGPL v3.
 Laboratoire de mélange de couleurs pour Stellio, basé sur les bobines de votre propre stock de filament. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
 - Mon labo : choisissez jusqu'à 4 bobines, réglez leurs parts avec les curseurs, voyez la couleur obtenue en direct (même mélange que celui de Paint stock), ajoutez températures et note, enregistrez la recette
+- Dégradés : dans « Mon labo », choisissez le type de recette « Dégradé » (2 à 4 bobines) ; chaque bobine a une position de 0 à 100 % le long du sens choisi (hauteur Z, axe X ou axe Y). L'aperçu, les cartes et les recettes enregistrées, exportées ou partagées affichent le dégradé ; l'onglet « Au hasard » sait aussi tirer des dégradés. Les anciennes recettes restent des mélanges unis.
+- Sans stock : la case « Ne pas utiliser mon stock » remplace la liste de bobines par vos propres couleurs (sélecteur de couleur, nom facultatif, matière), mémorisées dans le navigateur ; elles servent aussi à « Approcher une couleur » et à « Au hasard ».
 - Approcher une couleur : choisissez une couleur et le labo trouve la meilleure recette (1 à 3 bobines, par pas de 5 %) avec les bobines que vous possédez, avec l'écart par rapport à la cible, et une ligne avec la meilleure recette possible à partir de bobines courantes, même si vous ne les possédez pas
 - Au hasard : une couleur aléatoire réalisable, ou un mélange aléatoire de vos bobines
 - Mes recettes : export et import en JSON, les recettes déjà présentes sont ignorées
