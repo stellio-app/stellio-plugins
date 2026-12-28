@@ -13,6 +13,7 @@ import os
 import re
 import threading
 import zipfile
+import time
 from collections import OrderedDict
 
 _REQUIRED = (
@@ -95,7 +96,37 @@ def _library_files():
     except Exception:
         return []
 
-def _repair_core(vertices, faces, max_loops=4000):
+def _directed_edges(f):
+    """Arêtes orientées (a→b, b→c, c→a) de chaque face, dans l'ordre des faces : deux tableaux (début, fin)."""
+    return np.column_stack([f[:, 0], f[:, 1], f[:, 2]]).ravel(), np.column_stack([f[:, 1], f[:, 2], f[:, 0]]).ravel()
+
+
+def _edge_counts(f):
+    """(arêtes ouvertes, arêtes partagées par plus de 2 faces) d'un maillage, sans boucle Python."""
+    f = np.asarray(f, dtype=np.int64).reshape(-1, 3)
+    if len(f) == 0:
+        return 0, 0
+    a, b = _directed_edges(f)
+    nv = int(f.max()) + 1
+    _u, cnt = np.unique(np.minimum(a, b) * nv + np.maximum(a, b), return_counts=True)
+    return int((cnt == 1).sum()), int((cnt > 2).sum())
+
+
+def _open_edges_in_order(f):
+    """Arêtes orientées sans arête inverse (bords ouverts), dans l'ordre de leur première apparition : tableaux (a, b)."""
+    a, b = _directed_edges(f)
+    nv = int(f.max()) + 1
+    key = a * nv + b
+    uk, first = np.unique(key, return_index=True)
+    ua, ub = uk // nv, uk % nv
+    rev = ub * nv + ua
+    pos = np.minimum(np.searchsorted(uk, rev), len(uk) - 1)
+    open_ = uk[pos] != rev
+    order = np.argsort(first[open_], kind='stable')
+    return ua[open_][order], ub[open_][order]
+
+
+def _repair_core(vertices, faces, max_loops=4000, decimals=4):
     """Répare un maillage avant livraison : soude les sommets, retire les faces dégénérées ou en double, referme les trous
     (chaque bord ouvert est comblé par un éventail depuis son centre, dans le bon sens), oriente le volume vers l'extérieur.
     Renvoie (sommets, faces, {'filled': trous refermés, 'open': arêtes encore ouvertes, 'nonmanifold': arêtes partagées par > 2 faces})."""
@@ -103,7 +134,7 @@ def _repair_core(vertices, faces, max_loops=4000):
     f = np.asarray(faces, dtype=np.int64).reshape(-1, 3)
     if len(f) == 0:
         return v, f, {'filled': 0, 'open': 0, 'nonmanifold': 0}
-    uniq, inv = np.unique(np.round(v, 4), axis=0, return_inverse=True)
+    uniq, inv = np.unique(v if decimals is None else np.round(v, decimals), axis=0, return_inverse=True)
     f = np.asarray(inv).reshape(-1)[f]
     v = uniq
     f = f[(f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 0] != f[:, 2])]
@@ -112,13 +143,10 @@ def _repair_core(vertices, faces, max_loops=4000):
         f = f[np.sort(first)]
         area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
         f = f[area > 1e-12]
-    de = {}
-    for a, b, c in f.tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            de[e] = de.get(e, 0) + 1
     nxt = {}
-    for (a, b), n in de.items():
-        if (b, a) not in de:
+    if len(f):
+        oa, ob = _open_edges_in_order(f)
+        for a, b in zip(oa.tolist(), ob.tolist()):
             nxt.setdefault(b, []).append(a)       # bord ouvert a→b : le comblement le parcourt dans le sens b→a
     new_v, new_f, filled = [], [], 0
     base = len(v)
@@ -161,27 +189,19 @@ def _repair_core(vertices, faces, max_loops=4000):
         vol = float(np.einsum('ij,ij->', tri[:, 0], np.cross(tri[:, 1], tri[:, 2])) / 6.0)
         if vol < 0:
             f = f[:, ::-1].copy()
-    cnt = {}
-    for a, b, c in f.tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            k = e if e[0] < e[1] else (e[1], e[0])
-            cnt[k] = cnt.get(k, 0) + 1
-    return v, f, {'filled': filled, 'open': sum(1 for n in cnt.values() if n == 1), 'nonmanifold': sum(1 for n in cnt.values() if n > 2)}
+    n_open, n_nonmanifold = _edge_counts(f)
+    return v, f, {'filled': filled, 'open': n_open, 'nonmanifold': n_nonmanifold}
 
 
 def _edge_stats(v, f):
-    cnt = {}
-    for a, b, c in np.asarray(f).tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            k = e if e[0] < e[1] else (e[1], e[0])
-            cnt[k] = cnt.get(k, 0) + 1
-    return {'open': sum(1 for n in cnt.values() if n == 1), 'nonmanifold': sum(1 for n in cnt.values() if n > 2)}
+    n_open, n_nonmanifold = _edge_counts(f)
+    return {'open': n_open, 'nonmanifold': n_nonmanifold}
 
 
-def _repair_mesh(vertices, faces, max_loops=4000):
+def _repair_mesh(vertices, faces, max_loops=4000, decimals=4):
     """Répare un maillage (voir _repair_core) puis, s'il reste des arêtes ouvertes ou partagées par plus de 2 faces (contours pincés
     de surfaces peintes), termine avec pymeshfix (livré avec Stellio) : le résultat est un volume fermé, orienté vers l'extérieur."""
-    v, f, st = _repair_core(vertices, faces, max_loops)
+    v, f, st = _repair_core(vertices, faces, max_loops, decimals)
     if (st['open'] or st['nonmanifold']) and len(f) >= 4:
         try:
             import pymeshfix
@@ -204,11 +224,35 @@ def _repair_mesh(vertices, faces, max_loops=4000):
     return v, f, st
 
 
+def _status_ok(m):
+    """Vrai si manifold3d ne signale aucune erreur (le nom du statut varie selon la version de la bibliothèque)."""
+    try:
+        raw = re.sub(r'[^a-z]', '', str(m.status()).lower())
+    except Exception:
+        return True
+    return raw.endswith('noerror') or raw in ('success', 'ok')
+
+
 def _solid(v, f):
     """Manifold (manifold3d, livré avec Stellio) d'un maillage fermé ; None s'il n'est pas utilisable."""
     from manifold3d import Manifold, Mesh
     m = Manifold(Mesh(vert_properties=np.ascontiguousarray(v, dtype=np.float32), tri_verts=np.ascontiguousarray(f, dtype=np.uint32)))
-    return None if (m.is_empty() or not str(m.status()).endswith('NoError')) else m
+    return None if (m.is_empty() or not _status_ok(m)) else m
+
+
+def _solid_status(v, f):
+    """Statut de manifold3d pour un maillage (texte), pour le message d'erreur."""
+    try:
+        from importlib.metadata import version as _pkg_version
+        ver = _pkg_version('manifold3d')
+    except Exception:
+        ver = '?'
+    try:
+        from manifold3d import Manifold, Mesh
+        m = Manifold(Mesh(vert_properties=np.ascontiguousarray(v, dtype=np.float32), tri_verts=np.ascontiguousarray(f, dtype=np.uint32)))
+        return ('vide' if m.is_empty() and _status_ok(m) else str(m.status()).split('.')[-1]) + f', manifold3d {ver}'
+    except Exception as e:
+        return f'{str(e)[:80]}, manifold3d {ver}'
 
 
 def _unsolid(m):
@@ -387,7 +431,108 @@ def api_hollow_browse():
     return jsonify({"source_id": str(best[0]), "sub": norm[len(best[1]):].strip('/'), "path": norm})
 
 
+_BUDGET_CACHE = {}
+_REDUCED = {}
+_INFO = {}
+
+
+def _jp(done, total, key, *args):
+    """Progression de la tâche en cours : étape `done` sur `total`, message `clé|valeur|…` traduit par la page. Sans effet hors tâche ; relaie l'annulation."""
+    try:
+        from modules import job_manager as _jm
+        ctx = getattr(getattr(_jm, '_TL', None), 'ctx', None)
+        if ctx is not None:
+            ctx.progress(done, total, '|'.join([key] + [str(a) for a in args]))
+    except Exception as e:
+        if e.__class__.__name__ == 'Cancelled':
+            raise
+
+
+def _available_ram():
+    try:
+        import psutil
+        return int(psutil.virtual_memory().available)
+    except Exception:
+        pass
+    try:
+        with open('/proc/meminfo', encoding='ascii') as fh:
+            for line in fh:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _face_budget():
+    """Nombre maximal de faces traité en pleine résolution sur CETTE machine : environ 400 000 faces par Go de mémoire libre, plafonné à
+    1 000 000 (4 cœurs physiques ou moins, comme un Raspberry Pi) ou 2 000 000 ; imposable avec STELLIO_PLUGIN_MAX_FACES."""
+    raw = str(os.environ.get('STELLIO_PLUGIN_MAX_FACES') or '').strip()
+    if raw.isdigit() and int(raw) >= 50000:
+        return int(raw)
+    hit = _BUDGET_CACHE.get('v')
+    if hit and time.time() - hit[0] < 30:
+        return hit[1]
+    cores = None
+    try:
+        import psutil
+        cores = psutil.cpu_count(logical=False)
+    except Exception:
+        pass
+    cores = cores or os.cpu_count() or 2
+    cap = 1000000 if cores <= 4 else 2000000
+    ram = _available_ram()
+    n = cap // 2 if ram is None else int(ram / 1e9 * 400000)
+    n = int(max(150000, min(cap, n)) // 10000 * 10000)
+    _BUDGET_CACHE['v'] = (time.time(), n)
+    return n
+
+
+def _reduce_to_budget(path, v, f):
+    """(sommets, faces) ramenés au budget de la machine ; l'information (maximum, faces d'origine, faces gardées) reste dans `_INFO[chemin]`."""
+    limit = _face_budget()
+    orig = int(len(f))
+    if len(_INFO) > 40:
+        _INFO.clear()
+    _INFO[path] = {'max': limit, 'original': orig, 'kept': orig}
+    if orig <= limit:
+        return v, f
+    try:
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size, limit)
+    except OSError:
+        key = (path, 0, 0, limit)
+    hit = _REDUCED.get('k')
+    if hit and hit[0] == key:
+        _INFO[path] = dict(hit[3])
+        return hit[1], hit[2]
+    _jp(2, 4, 'reduce', orig, limit)
+    try:
+        import fast_simplification
+        nv, nf = fast_simplification.simplify(np.ascontiguousarray(v, dtype=np.float32), np.ascontiguousarray(f, dtype=np.int32), target_count=limit)
+        nv, nf = np.asarray(nv, dtype=float), np.asarray(nf, dtype=np.int64)
+        if len(nf) < 200:
+            raise ValueError('vide')
+    except Exception:
+        raise ValueError(f"Modèle trop détaillé pour cette machine ({orig} faces, maximum {limit}) et la simplification est indisponible : réduisez-le d'abord")
+    info = {'max': limit, 'original': orig, 'kept': int(len(nf))}
+    _INFO[path] = dict(info)
+    _REDUCED['k'] = (key, nv, nf, info)
+    return nv, nf
+
+
+def _budget_info(path):
+    return dict(_INFO.get(path) or {})
+
+
 def _load_mesh(path):
+    _jp(1, 4, 'read')
+    v, f = _load_mesh_raw(path)
+    v, f = _reduce_to_budget(path, v, f)
+    return v, f
+
+
+def _load_mesh_raw(path):
     """Maillage (sommets, faces) d'un 3MF (tous les plateaux) ou d'un STL, de la bibliothèque. Lève ValueError si illisible."""
     ext = os.path.splitext(path)[1].lower()
     if ext not in ('.3mf', '.stl'):
@@ -457,13 +602,47 @@ def _tri_volume(v, f):
 
 
 def _model_for(path):
-    """(sommets, faces, dimensions) du modèle, réparé (soudure, trous, orientation). Lève ValueError si ce n'est pas un volume fermé."""
-    v, f = _load_mesh(path)
-    v, f, _st = _repair_core(v, f)
-    if _solid(v, f) is None:
-        v, f, _st = _repair_mesh(v, f)
-        if _solid(v, f) is None:
-            raise ValueError("Le modèle n'est pas un volume fermé exploitable (même après réparation)")
+    """(sommets, faces, dimensions) du modèle, réparé (soudure, trous, orientation). Lève ValueError si ce n'est pas un volume fermé.
+    Plusieurs stratégies sont essayées tour à tour : soudure à 1e-4 puis 1e-6 puis exacte, réparation pymeshfix, puis réparation trimesh."""
+    v0, f0 = _load_mesh(path)
+    last = None
+    result = None
+    for dec in (4, 6, None):
+        v, f, _st = _repair_core(v0, f0, decimals=dec)
+        last = (v, f)
+        if _solid(v, f) is not None:
+            result = (v, f)
+            break
+        v, f, _st = _repair_mesh(v0, f0, decimals=dec)
+        last = (v, f)
+        if _solid(v, f) is not None:
+            result = (v, f)
+            break
+    if result is None:
+        try:
+            import trimesh
+            m = trimesh.Trimesh(np.asarray(v0, dtype=float), np.asarray(f0, dtype=np.int64).reshape(-1, 3), process=True)
+            trimesh.repair.fix_inversion(m)
+            trimesh.repair.fix_normals(m)
+            trimesh.repair.fill_holes(m)
+            for dec in (None, 6):
+                v, f, _st = _repair_core(np.asarray(m.vertices, dtype=float), np.asarray(m.faces, dtype=np.int64), decimals=dec)
+                last = (v, f)
+                if _solid(v, f) is not None:
+                    result = (v, f)
+                    break
+        except Exception as e:
+            try:
+                app_logger.info(f"[Évidement 3D] réparation trimesh indisponible : {e}")
+            except Exception:
+                pass
+    if result is None:
+        st = _edge_stats(*last) if len(last[1]) else {'open': 0, 'nonmanifold': 0}
+        raise ValueError(
+            "Le modèle n'est pas un volume fermé exploitable (même après réparation) : "
+            f"{st['open']} arête(s) ouverte(s), {st['nonmanifold']} arête(s) multiple(s), statut {_solid_status(*last)}"
+        )
+    v, f = result
     used = v[np.unique(f)]
     return v, f, used.max(axis=0) - used.min(axis=0)
 
@@ -862,7 +1041,9 @@ def _compute(path, data):
         if key in _CACHE:
             _CACHE.move_to_end(key)
             return _CACHE[key], P, v, f
+    _jp(3, 4, 'hollow', len(f))
     res = hollow(v, f, P)
+    _jp(4, 4, 'preview')
     res['preview'] = _pack(res['vertices'], res['faces'])
     with _CACHE_LOCK:
         _CACHE[key] = res
@@ -886,12 +1067,14 @@ def api_hollow_model():
         return jsonify({"error": "Fichier hors des sources de la bibliothèque"}), 400
     try:
         v, f, size = _model_for(path)
+        _jp(3, 4, 'prepare', len(f))
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
         app_logger.warning(f"[Évidement 3D] lecture impossible : {e}")
         return jsonify({"error": f"Lecture du fichier impossible : {e}"}), 500
-    return jsonify({"size": [float(x) for x in size], "faces": int(len(f)), "volume": round(abs(_tri_volume(v, f)) / 1000.0, 2), "preview": _pack(v, f)})
+    _jp(4, 4, 'preview')
+    return jsonify({"budget": _budget_info(path), "size": [float(x) for x in size], "faces": int(len(f)), "volume": round(abs(_tri_volume(v, f)) / 1000.0, 2), "preview": _pack(v, f)})
 
 
 def api_hollow_run():
@@ -950,7 +1133,7 @@ _ROUTES = (
     ('/api/x/hollow-drain/folders', ['GET'], 'api_hollow_folders', ('login_required', )),
     ('/api/x/hollow-drain/browse', ['POST'], 'api_hollow_browse', ('login_required', '_owner_post')),
     ('/api/x/hollow-drain/mkdir', ['POST'], 'api_hollow_mkdir', ('login_required', '_owner_post')),
-    ('/api/x/hollow-drain/model', ['POST'], 'api_hollow_model', ('login_required', '_owner_post')),
+    ('/api/x/hollow-drain/model', ['POST'], 'api_hollow_model', ('login_required', '_owner_post', '_asyncable')),
     ('/api/x/hollow-drain/run', ['POST'], 'api_hollow_run', ('login_required', '_owner_post', '_asyncable')),
 )
 

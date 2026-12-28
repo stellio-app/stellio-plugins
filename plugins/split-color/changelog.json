@@ -1,0 +1,31 @@
+[
+ {
+  "version": "1.2.6",
+  "items": {
+   "fr": [
+    "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour."
+   ],
+   "en": [
+    "Added the change log: the changes of each version will be listed here after every update."
+   ],
+   "de": [
+    "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt."
+   ],
+   "es": [
+    "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización."
+   ],
+   "pt": [
+    "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização."
+   ],
+   "it": [
+    "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento."
+   ],
+   "zh": [
+    "新增更改日志：每次更新后，这里会列出各版本的更改内容。"
+   ],
+   "ja": [
+    "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。"
+   ]
+  }
+ }
+]

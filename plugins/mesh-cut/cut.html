@@ -1,7 +1,7 @@
 <style>
 html,body{background:transparent}
 body{margin:0;padding:16px;color:var(--st-text,#eee);font:14px/1.5 system-ui,sans-serif}
-h1{font-size:18px;margin:0 0 4px}
+h1{font-size:18px;margin:0 0 4px;display:flex;align-items:center;gap:2px}
 p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
 .card{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:8px;padding:14px;margin-bottom:12px}
 label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;margin:10px 0 0}label.chk input{width:auto}
@@ -42,17 +42,51 @@ button:disabled{opacity:.5;cursor:default}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--st-border,#333);border-radius:6px;background:var(--st-panel,#161616)}
 .chip i{width:14px;height:14px;border-radius:3px;border:1px solid var(--st-border,#333);display:inline-block}
-#msg{margin-top:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--st-border,#333);display:none}
+#msg,#z_msg{margin-top:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--st-border,#333);display:none}
 #msg.finished{display:flex!important;align-items:center;gap:14px;padding:16px 18px;border:2px solid var(--st-success,#30a46c);background:color-mix(in srgb,var(--st-success,#30a46c) 14%,transparent);animation:pop .45s ease-out}#msg.finished .tick{flex:none;width:38px;height:38px;border-radius:50%;background:var(--st-success,#30a46c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}#msg.finished b{display:block;font-size:15px}#msg.finished small{opacity:.8}@keyframes pop{0%{transform:scale(.96);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
-#msg.err{border-color:var(--st-danger,#e5484d)}#msg.ok{border-color:var(--st-success,#30a46c)}
+#msg.err,#z_msg.err{border-color:var(--st-danger,#e5484d)}#msg.ok,#z_msg.ok{border-color:var(--st-success,#30a46c)}
 .cuts .cut{display:flex;gap:8px;align-items:center;margin:6px 0}.cuts .cut select{width:72px;flex:none}.cuts .cut input[type=range]{flex:1;padding:0}.cuts .cut input[type=number]{width:84px;flex:none}
 .cuts .cut button{padding:4px 10px}.btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
 .work{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(300px,1fr);gap:16px;align-items:start}.wl{position:sticky;top:8px}@media(max-width:900px){.work{grid-template-columns:1fr}.wl{position:static}}
-#stage{position:relative}#stage canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;border:1px solid var(--st-border,#333);border-radius:8px;background:rgba(127,127,127,.08);cursor:grab;touch-action:none}
+#stage{position:relative}#stage .recenter{position:absolute;right:10px;top:10px;width:30px;height:30px;padding:0;border-radius:50%;line-height:1;font-size:15px;background:rgba(20,22,28,.78);color:#fff;border:1px solid var(--st-border,#444);cursor:pointer}#camhint{font-size:12px;color:var(--st-muted,#999);margin-top:6px}#stage canvas{width:100%;height:auto;aspect-ratio:4/3;display:block;border:1px solid var(--st-border,#333);border-radius:8px;cursor:grab;touch-action:none}#stage #cvg,#stage #cv{background:#1a1d23}
+.zseg{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;align-items:end;margin-top:10px}
+.zseg>div{min-width:0!important;flex:none!important;display:flex;flex-direction:column;justify-content:flex-end}
+.zseg label{display:block;line-height:1.3;margin:0 0 4px}
+.zseg input[type=range]{height:36px}
+.zseg input,.zseg select{width:100%;box-sizing:border-box;margin:0}
+#zonebox .btns button{min-height:36px}
+#z_msg{margin-top:8px}
+.zlist{max-height:230px;overflow:auto;border:1px solid var(--st-border,#333);border-radius:8px;background:var(--st-panel,#161616);margin-top:8px}
+.zrow{display:flex;align-items:center;gap:8px;padding:5px 9px;cursor:pointer;font-size:12.5px;border-bottom:1px solid var(--st-border,#2a2a2a)}
+.zrow:last-child{border-bottom:0}.zrow:hover{background:rgba(255,255,255,.06)}.zrow.on{background:rgba(255,159,28,.22)}.zrow.off{opacity:.45;cursor:default}
+.zrow i{width:12px;height:12px;border-radius:3px;flex:none}.zrow b{font-weight:600}.zrow small{opacity:.7;margin-left:auto;white-space:nowrap}
+.zdlg{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50}
+.zdlg>div{background:var(--st-panel,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:12px;padding:20px 22px;max-width:440px;width:92%}
+.zdlg h3{margin:0 0 10px}.zdlg p{margin:4px 0;font-size:13.5px;line-height:1.5}.zdlg .btns{justify-content:flex-end;margin-top:14px}
+.zsrc,#z_umb_h,#z_pin_h2,#t_jointh,#z_umbrow,#z_pinrow{display:none!important}.zq,.btns .zq{width:20px!important;height:20px!important;min-width:20px!important;min-height:20px!important;max-height:20px!important;padding:0!important;margin:0 0 0 6px;vertical-align:middle;flex:none;align-self:center;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font:bold 12px system-ui,sans-serif;line-height:1;cursor:pointer;background:transparent;color:inherit;border:1px solid var(--st-border,#555);opacity:.85}.zq:hover{opacity:1;border-color:var(--st-accent,#4aa3df)}
+#zbusyov{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:99999;display:none;align-items:center;gap:10px;padding:9px 16px;border-radius:22px;background:rgba(20,24,32,.92);color:#fff;font:600 13px system-ui,sans-serif;box-shadow:0 4px 18px rgba(0,0,0,.4);pointer-events:none}#zbusyov .zsp{width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.3);border-top-color:#ffd43b;animation:zspin .8s linear infinite}@keyframes zspin{to{transform:rotate(360deg)}}
+.zdlg.zhelp>div{max-width:620px;max-height:80vh;overflow:auto}.zdlg.zhelp .zbody{font-size:13.5px;line-height:1.55}
 .pl{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.pl .chip small{opacity:.7}
 .hint{font-size:12px;opacity:.7}.seg{display:flex;gap:8px;flex-wrap:wrap}.seg>div{flex:1;min-width:140px}
 h2{font-size:14px;margin:0 0 6px}
 .oc{margin-top:16px;padding-top:12px;border-top:1px solid var(--st-border,#333)}.oc .btns{margin-top:10px}
+/* téléphone : une seule colonne, champs pleine largeur, rien ne dépasse de l'écran */
+@media(max-width:600px){
+body{padding:8px}
+.row>div,.seg>div,.oc .row>div{flex:1 1 100%;min-width:0}
+.files{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-height:300px}
+#view .grid,.stock{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.work{display:grid;grid-template-columns:minmax(0,1fr)}
+.wl,.wr{position:static;flex:1 1 100%;min-width:0;max-width:100%;width:100%}
+.cuts .cut,.prow,.srcrow,.btns,.dsel{flex-wrap:wrap}
+.cuts .cut input[type=range]{min-width:120px}
+img,canvas,video,svg{max-width:100%}
+table{display:block;overflow-x:auto;max-width:100%}
+pre,code{white-space:pre-wrap;word-break:break-word}
+button{min-height:38px}
+}
+.zrow.cutd small{opacity:.75;font-style:italic}
+.pgbar{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 18%,transparent);margin-top:8px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:3px;background-color:var(--st-accent,#4ea1d3);background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);background-size:40px 100%;animation:pgs 1s linear infinite;transition:width .35s}@keyframes pgs{from{background-position:-40px 0}to{background-position:40px 0}}
 </style>
 <h1 id="t_title"></h1>
 <p class="sub" id="t_intro"></p>
@@ -65,23 +99,27 @@ h2{font-size:14px;margin:0 0 6px}
 </div>
 <div class="card work" id="work" style="display:none">
   <div class="wl">
-    <div id="stage"><canvas id="cvg" width="800" height="600"></canvas><canvas id="cv" width="800" height="600" style="display:none"></canvas></div>
+    <div id="stage"><canvas id="cvg" width="800" height="600"></canvas><canvas id="cv" width="800" height="600" style="display:none"></canvas><button type="button" class="recenter" id="recenter">⌖</button><button type="button" class="recenter" id="zvm" style="top:48px">◼</button><button type="button" class="recenter" id="zvc" style="top:86px;display:none">🎨</button><div id="znw" style="display:none;position:absolute;right:10px;bottom:10px;align-items:center;gap:6px;padding:4px 10px;border-radius:14px;background:rgba(20,22,28,.78);border:1px solid var(--st-border,#444);color:#fff;font-size:12px"><span id="znl">✂</span><input type="range" id="znear" min="0" max="100" value="0" style="width:130px;padding:0"></div></div>
+    <div id="camhint"></div>
     <div class="pl" id="pl"></div>
-    <div id="exrow" style="display:none;margin-top:8px"><label id="t_explode"></label><input id="explode" type="range" min="0" max="100" value="35"></div>
+    <div id="exrow" style="display:none;margin-top:8px"><label id="t_explode"></label><input id="explode" type="range" min="0" max="300" value="70"></div>
   </div>
   <div class="wr">
+    <div class="btns" id="modebar" style="margin:0 0 12px"><button type="button" id="m_plane" class="primary"></button><button type="button" id="m_zone"></button></div>
+    <div id="planebox">
     <h2 id="t_cuth"></h2>
     <div class="hint" id="t_dims"></div>
-    <div class="btns" id="addbtns"><button type="button" id="ax_x"></button><button type="button" id="ax_y"></button><button type="button" id="ax_z"></button><button type="button" id="auto"></button></div>
+    <div class="btns" id="addbtns"><button type="button" id="ax_x"></button><button type="button" id="ax_y"></button><button type="button" id="ax_z"></button><button type="button" id="auto"></button><button type="button" id="ax_line"></button></div>
     <div class="cuts" id="cuts"></div>
     <div class="seg" style="margin-top:8px">
       <div><label id="t_bw"></label><input id="bw" type="number" min="20" value="220"></div>
       <div><label id="t_bd"></label><input id="bd" type="number" min="20" value="220"></div>
       <div><label id="t_bh"></label><input id="bh" type="number" min="20" value="250"></div>
     </div>
+    <div id="connslot_plane"><div id="connbox">
     <h2 id="t_cnh" style="margin-top:16px"></h2>
     <div class="seg">
-      <div><label id="t_joint"></label><select id="joint"><option value="peg"></option><option value="dowel"></option><option value="magnet"></option><option value="none"></option></select></div>
+      <div><label id="t_joint"></label><select id="joint"><option value="peg"></option><option value="dowel"></option><option value="magnet"></option><option value="none" selected></option></select></div>
       <div id="shapebox"><label id="t_shape"></label><select id="shape"><option value="round"></option><option value="square"></option><option value="cross"></option></select></div>
       <div><label id="t_fit"></label><select id="fit"><option value="0.1"></option><option value="0.2" selected></option><option value="0.35"></option></select></div>
     </div>
@@ -92,16 +130,61 @@ h2{font-size:14px;margin:0 0 6px}
       <div id="mdbox" style="display:none"><label id="t_md"></label><input id="md" type="number" min="1" max="20" step="0.5" value="3"></div>
     </div>
     <div class="hint" id="t_jointh" style="margin-top:6px"></div>
+    </div></div>
     <div class="btns"><button type="button" id="preview"></button></div>
+    </div>
+    <div id="zonebox" style="display:none">
+      <h2 id="z_h"></h2>
+      <div class="hint" id="z_intro"></div>
+      <div class="seg zseg" style="margin-top:8px">
+        <div><label id="z_sens_l"></label><input id="z_sens" type="range" min="0" max="100" value="55"></div>
+        <div><label id="z_tgt_l"></label><input id="z_tgt" type="number" min="0" max="400" step="1" value="0"></div>
+      </div>
+      <div><label id="z_segmode_l"></label><select id="z_segmode"><option value="auto"></option><option value="edges"></option><option value="curv"></option><option value="color"></option></select></div>
+      <div><label id="z_qual_l"></label><select id="z_qual"><option value="standard"></option><option value="high"></option><option value="max"></option></select></div>
+      <div class="hint" id="z_modeused" style="margin:2px 0 6px;font-size:12px;opacity:.8"></div>
+      <div class="btns"><button type="button" id="z_seg"></button></div>
+      <div class="btns"><button type="button" id="z_mreg" class="primary"></button><button type="button" id="z_mloop"></button><button type="button" id="z_mring"></button><button type="button" id="z_mringv"></button><button type="button" id="z_mcrease"></button><button type="button" id="z_clear"></button></div>
+      <div class="hint" id="z_modehint" style="margin-top:6px"></div>
+      <div id="z_regbox"><div class="zlist" id="z_list"></div>
+        <div class="btns"><button type="button" id="z_merge"></button><button type="button" id="z_sub"></button></div></div>
+      <div id="z_loopbox" style="display:none">
+        <div class="seg zseg"><div><label id="z_pow_l"></label><input id="z_pow" type="range" min="0" max="8" step="0.5" value="2"></div><div><label id="z_str_l"></label><input id="z_str" type="range" min="0" max="8" step="0.5" value="1.5"></div><div id="z_help" class="zhelp" style="grid-column:1/-1;font-size:12px;opacity:.75;line-height:1.45"><p id="z_pow_h" style="margin:0 0 4px"></p><p id="z_str_h" style="margin:0"></p></div></div>
+        <div class="btns" id="z_ptsrow"><button type="button" id="z_addh"></button><button type="button" id="z_addv"></button><button type="button" id="z_arc"></button><button type="button" id="z_link"></button></div>
+        <div class="btns" id="z_rnav" style="display:none"><button type="button" id="z_rup"></button><button type="button" id="z_rdn"></button><button type="button" id="z_rlf"></button><button type="button" id="z_rrt"></button><label id="z_rstep_l" style="display:flex;align-items:center;gap:6px"></label><input id="z_rstep" type="number" min="0.1" max="20" step="0.1" value="1" style="width:70px"><span id="z_rpos" class="mut"></span><label style="display:flex;align-items:center;gap:6px"><input type="checkbox" id="z_flat" checked><span id="z_flat_l"></span></label><button type="button" id="z_rconv"></button></div>
+        <div class="btns"><button type="button" id="z_close"></button><button type="button" id="z_pop"></button><button type="button" id="z_wipe"></button><button type="button" id="z_flip"></button></div>
+        <div class="btns" id="z_offrow" style="display:none;align-items:center;gap:8px;flex-wrap:wrap"><button type="button" id="z_shr"></button><button type="button" id="z_grw"></button><label id="z_ostep_l" style="display:flex;align-items:center;gap:6px;width:auto;margin:0"></label><input id="z_ostep" type="number" min="0.1" max="50" step="0.1" value="1" style="width:70px"><span id="z_oval" class="hint"></span><button type="button" id="z_oreset"></button></div>
+      </div>
+        <div class="btns" id="z_umbrow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap"><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><input type="checkbox" id="z_umb" checked style="width:auto;margin:0"><span id="z_umb_l" style="white-space:nowrap"></span></label><button type="button" id="z_umb_reset"></button><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_cone_l"></span><input type="number" id="z_cone" min="0" max="200" step="1" value="0" style="width:72px"></label></div><p id="z_umb_h" style="display:none;margin:4px 0 0;font-size:12px;opacity:.75;line-height:1.45"></p><div class="btns" id="z_extrow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><input type="checkbox" id="z_ext" checked style="width:auto;margin:0"><span id="z_ext_l"></span></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_ext_dl"></span><input type="number" id="z_ext_d" min="0" max="400" step="0.5" value="6" style="width:72px"></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_ext_wl"></span><select id="z_ext_shape" style="width:auto"><option value="contour"></option><option value="circle"></option><option value="square"></option><option value="hexagon"></option></select><input type="number" id="z_ext_wd" min="0" max="100" step="1" value="100" style="width:72px"></label></div><p id="z_ext_h" style="display:none;margin:4px 0 0;font-size:12px;opacity:.75;line-height:1.45"></p><p id="z_ext_w" style="display:none;margin:4px 0 0;font-size:12px;font-weight:600;color:#ff3b30;line-height:1.45"></p><div class="btns" id="z_snaprow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_snap_l"></span><select id="z_snap"><option value="0"></option><option value="1"></option><option value="2.5" selected></option><option value="5"></option></select></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_snap_al"></span><input type="number" id="z_snap_a" min="5" max="80" step="5" value="30" style="width:68px"></label></div><p id="z_snap_h" style="display:none;margin:4px 0 0;font-size:12px;opacity:.75;line-height:1.45"></p><div class="btns" id="z_pinrow" style="display:none;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px"><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><input type="checkbox" id="z_pin" style="width:auto;margin:0"><span id="z_pin_l"></span></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_pin_dl"></span><input type="number" id="z_pin_d" min="1" max="200" step="0.5" value="10" style="width:68px"></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_pin_hl"></span><input type="number" id="z_pin_h" min="1" max="300" step="0.5" value="16" style="width:68px"></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_pin_cl"></span><input type="number" id="z_pin_c" min="0" max="2" step="0.05" value="0.2" style="width:68px"></label><label style="display:flex;gap:6px;align-items:center;width:auto;white-space:nowrap;margin:0"><span id="z_pin_ol"></span><select id="z_pin_o"><option value="piece"></option><option value="rest"></option></select></label></div><p id="z_pin_h2" style="display:none;margin:4px 0 0;font-size:12px;opacity:.75;line-height:1.45"></p>
+      <div class="seg zseg" style="margin-top:10px">
+        <div><label id="z_depth_l"></label><input id="z_depth" type="number" min="0.8" max="60" step="0.5" value="6"></div>
+        <div><label id="z_gap_l"></label><input id="z_gap" type="number" min="0" max="1.5" step="0.05" value="0.3"></div>
+        <div style="display:none"><label id="z_fin_l"></label><input id="z_fin" type="number" min="0" max="2" step="0.1" value="0.5"></div>
+        <div style="display:none"><label id="z_pitch_l"></label><input id="z_pitch" type="number" min="0.2" max="2" step="0.1" value="0.6"></div>
+        <div><label id="z_lock_l"></label><select id="z_lock"><option value="0" selected></option><option value="3"></option><option value="4"></option><option value="6"></option></select></div>
+      </div>
+      <div id="z_connslot" style="display:none"></div>
+      <div class="hint" id="z_info" style="margin-top:6px"></div>
+      <div class="btns"><button type="button" id="z_cut" class="primary"></button><button type="button" id="z_undo"></button><button type="button" id="z_redo"></button><button type="button" id="z_audit"></button><button type="button" id="z_expl"></button></div>
+      <div id="z_cutlist" style="margin-top:8px"></div>
+      <div class="hint" id="z_report" style="margin-top:6px"></div>
+      <div id="z_msg"></div>
+      <div class="seg zseg" id="z_expopt" style="margin-top:10px;display:none">
+        <div><label id="z_lay_l"></label><select id="z_lay"><option value="plates"></option><option value="assembled"></option></select></div>
+      </div>
+      <label class="chk" id="z_colrow" style="display:none"><input type="checkbox" id="z_col" checked><span id="z_col_l"></span></label>
+    </div>
 <div id="outcard" class="oc" style="display:none">
     <div class="row"><div><label id="t_name"></label><input id="name" maxlength="120"></div></div>
+    <div class="row"><div><label id="t_tpl"></label><select id="tpl"><option value=""></option></select><div class="hint" id="t_tplh"></div></div></div>
     <div>
       <label id="t_src"></label>
       <div class="srcrow"><select id="src"></select><div class="dsel"><button type="button" id="mkopen"></button><button type="button" id="browse" class="ico"></button></div></div>
       <div class="hint" id="t_savehint" style="margin-top:6px"></div>
       <div class="here" id="here"></div>
     </div>
-    <label class="chk"><input type="checkbox" id="guide" checked><span id="t_guide"></span></label>
+    <label class="chk"><input type="checkbox" id="guide"><span id="t_guide"></span></label>
+    <label class="chk"><input type="checkbox" id="isl"><span id="t_isl"></span></label>
     <div class="btns"><button id="run" class="primary" disabled></button><button type="button" id="chg" style="display:none"></button></div>
     <div id="msg"></div>
   </div>
@@ -111,7 +194,7 @@ h2{font-size:14px;margin:0 0 6px}
 const T={
 fr:{change:'Changer de modèle',title:'Découpe 3D',intro:'Découpe un modèle 3MF ou STL en pièces qui tiennent sur le plateau, avec connecteurs d\'emboîtement, pièces posées à plat et guide d\'assemblage PDF. Le fichier d\'origine n\'est pas modifié.',
  search:'Rechercher un modèle (3MF / STL) de la bibliothèque',none:'Aucun modèle trouvé.',pick:'Choisissez d\'abord un modèle.',busy:'Traitement…',
- cuth:'Plans de coupe',dims:'Dimensions : {x} × {y} × {z} mm',ax_x:'+ Coupe X',ax_y:'+ Coupe Y',ax_z:'+ Coupe Z',auto:'Automatique selon le plateau',
+ cuth:'Plans de coupe',dims:'Dimensions : {x} × {y} × {z} mm',ax_line:'✎ Tracer une ligne',ax_x:'+ Coupe X',ax_y:'+ Coupe Y',ax_z:'+ Coupe Z',auto:'Automatique selon le plateau',
  bw:'Plateau : largeur (mm)',bd:'Plateau : profondeur (mm)',bh:'Hauteur max d\'impression (mm)',del:'Supprimer',
  cnh:'Connecteurs d\'emboîtement',joint:'Type de jonction',j_peg:'Tenon + logement (mâle / femelle)',j_dowel:'Logements + tige libre (femelle / femelle)',j_magnet:'Logements d\'aimant',j_none:'Aucun connecteur',
  shape:'Forme',s_round:'Rond',s_square:'Carré',s_cross:'Croix',fit:'Ajustement',f_tight:'Serré (0,1 mm)',f_norm:'Normal (0,2 mm)',f_loose:'Lâche (0,35 mm)',
@@ -119,13 +202,13 @@ fr:{change:'Changer de modèle',title:'Découpe 3D',intro:'Découpe un modèle 3
  jh_peg:'Un tenon est soudé à la pièce du dessous, le logement (avec du jeu) est creusé dans celle du dessus. Un second tenon est ajouté si la surface de coupe est longue.',
  jh_dowel:'Chaque pièce reçoit un logement ; des tiges libres sont ajoutées au 3MF, à imprimer et à coller.',jh_magnet:'Un logement rond par face de coupe : diamètre = taille, profondeur = épaisseur de l\'aimant.',jh_none:'Les pièces sont seulement découpées, sans emboîtement.',
  preview:'Aperçu des pièces',explode:'Éclater',pieces:'{n} pièces',
- name:'Nom du nouveau fichier',src:'Enregistrer dans (source)',savehint:'Choisis où enregistrer le 3MF et le guide.',guide:'Créer aussi le guide d\'assemblage (PDF)',run:'Découper et créer le 3MF',
+ name:'Nom du nouveau fichier',tpl:'Réglages d\'un 3MF existant',tpln:'Aucun (réglages du fichier d\'origine)',tplh:'Reprend à l\'identique imprimante, procédé et filament d\'un 3MF enregistré depuis votre slicer.',src:'Enregistrer dans (source)',savehint:'Choisis où enregistrer le 3MF et le guide.',guide:'Créer aussi le guide d\'assemblage (PDF)',isl:'Séparer les îlots d\'une même coupe en pièces distinctes (sinon ils restent avec leur moitié)',run:'Découper et créer le 3MF',
  fin:'Terminé',done:'{p} pièces, {c} connecteur(s) — {f}',pdf:'guide : {g}',dow:'{n} tige(s) libre(s) à imprimer',big:'Attention : une pièce dépasse le plateau indiqué.',
  outside:'Ce dossier n\'est dans aucune de tes sources : ajoute-le d\'abord comme source, ou choisis un dossier de la liste.',
  mkenter:'Entrez le nom du nouveau dossier',mkph:'Nom du dossier',cancel:'Annuler',create:'Créer',browse:'Parcourir',selfold:'Veuillez sélectionner un dossier.',mkopen:'Créer un dossier...',here:'Enregistrement dans : ',same:'Dossier du fichier d\'origine',nocut:'Ajoutez au moins un plan de coupe.',autoNone:'Le modèle tient déjà sur le plateau : aucune coupe nécessaire.'},
 en:{change:'Change model',title:'3D cutter',intro:'Cuts a 3MF or STL model into pieces that fit your bed, with alignment connectors, pieces laid flat and a PDF assembly guide. The original file is never modified.',
  search:'Search a model (3MF / STL) in the library',none:'No model found.',pick:'Pick a model first.',busy:'Working…',
- cuth:'Cut planes',dims:'Size: {x} × {y} × {z} mm',ax_x:'+ X cut',ax_y:'+ Y cut',ax_z:'+ Z cut',auto:'Automatic for the bed',
+ cuth:'Cut planes',dims:'Size: {x} × {y} × {z} mm',ax_line:'✎ Draw a line',ax_x:'+ X cut',ax_y:'+ Y cut',ax_z:'+ Z cut',auto:'Automatic for the bed',
  bw:'Bed width (mm)',bd:'Bed depth (mm)',bh:'Max print height (mm)',del:'Delete',
  cnh:'Alignment connectors',joint:'Joint type',j_peg:'Peg + socket (male / female)',j_dowel:'Sockets + loose dowel (female / female)',j_magnet:'Magnet sockets',j_none:'No connector',
  shape:'Shape',s_round:'Round',s_square:'Square',s_cross:'Cross',fit:'Fit',f_tight:'Tight (0.1 mm)',f_norm:'Normal (0.2 mm)',f_loose:'Loose (0.35 mm)',
@@ -133,28 +216,30 @@ en:{change:'Change model',title:'3D cutter',intro:'Cuts a 3MF or STL model into 
  jh_peg:'A peg is fused to the lower piece and the socket (with clearance) is cut in the upper one. A second peg is added on long cut faces.',
  jh_dowel:'Each piece gets a socket; loose dowels are added to the 3MF to print and glue.',jh_magnet:'One round socket per cut face: diameter = size, depth = magnet thickness.',jh_none:'Pieces are only cut, with no interlock.',
  preview:'Preview pieces',explode:'Explode',pieces:'{n} pieces',
- name:'New file name',src:'Save to (source)',savehint:'Choose where to save the 3MF and the guide.',guide:'Also create the assembly guide (PDF)',run:'Cut and create the 3MF',
+ name:'New file name',tpl:'Settings from an existing 3MF',tpln:'None (settings of the original file)',tplh:'Reuses the printer, process and filament of a 3MF saved from your slicer exactly as they are.',src:'Save to (source)',savehint:'Choose where to save the 3MF and the guide.',guide:'Also create the assembly guide (PDF)',isl:'Split the islands of a same cut into separate pieces (otherwise they stay with their half)',run:'Cut and create the 3MF',
  fin:'Done',done:'{p} pieces, {c} connector(s) — {f}',pdf:'guide: {g}',dow:'{n} loose dowel(s) to print',big:'Warning: a piece is larger than the bed.',
  outside:'This folder is not in any of your sources: add it as a source first, or pick a folder from the list.',
  mkenter:'Enter the new folder name',mkph:'Folder name',cancel:'Cancel',create:'Create',browse:'Browse',selfold:'Please select a folder.',mkopen:'Create a folder...',here:'Saving to: ',same:'Folder of the original file',nocut:'Add at least one cut plane.',autoNone:'The model already fits the bed: no cut needed.'}
 };
 let L='fr',sel=null,sources=[],size=null,model=null,cuts=[],pieces=null;
+var ZM={on:false};
 const $=id=>document.getElementById(id),t=k=>(T[L]||T.en)[k]||T.en[k]||k;
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function labels(){
-  const m={t_title:'title',t_intro:'intro',t_search:'search',t_cuth:'cuth',t_bw:'bw',t_bd:'bd',t_bh:'bh',t_cnh:'cnh',t_joint:'joint',t_shape:'shape',t_fit:'fit',t_csize:'csize',t_clen:'clen',t_cclr:'cclr',t_md:'md',t_name:'name',t_src:'src',t_guide:'guide',t_explode:'explode'};
+  const m={t_title:'title',t_intro:'intro',t_search:'search',t_cuth:'cuth',t_bw:'bw',t_bd:'bd',t_bh:'bh',t_cnh:'cnh',t_joint:'joint',t_shape:'shape',t_fit:'fit',t_csize:'csize',t_clen:'clen',t_cclr:'cclr',t_md:'md',t_name:'name',t_tpl:'tpl',t_tplh:'tplh',t_src:'src',t_isl:'isl',t_guide:'guide',t_explode:'explode'};
   for(const k in m)$(k).textContent=t(m[k]);
-  ['x','y','z'].forEach(a=>$('ax_'+a).textContent=t('ax_'+a));$('auto').textContent=t('auto');$('preview').textContent=t('preview');$('run').textContent=t('run');
+  $('camhint').textContent=t('cam_hint');$('recenter').title=t('cam_center');
+  ['x','y','z'].forEach(a=>$('ax_'+a).textContent=t('ax_'+a));$('auto').textContent=t('auto');$('ax_line').textContent=t('ax_line');$('preview').textContent=t('preview');$('run').textContent=t('run');
   const o=(id,keys)=>[...$(id).options].forEach((op,i)=>op.textContent=t(keys[i]));
   o('joint',['j_peg','j_dowel','j_magnet','j_none']);o('shape',['s_round','s_square','s_cross']);o('fit',['f_tight','f_norm','f_loose']);
-  $('mkopen').innerHTML='<span class="mi">'+ICO_PLUS+'</span> ';$('mkopen').appendChild(document.createTextNode(t('mkopen')));$('browse').innerHTML=ICO_OPEN;$('browse').title=t('browse');$('t_savehint').textContent=t('savehint');
+  $('mkopen').innerHTML='<span class="mi">'+ICO_PLUS+'</span> ';$('mkopen').appendChild(document.createTextNode(t('mkopen')));$('browse').innerHTML=ICO_OPEN;$('browse').title=t('browse');$('t_savehint').textContent=t('savehint');$('tpl').options[0].textContent=t('tpln');
   jointUi();showDims();
 }
-function msg(txt,cls){const m=$('msg');m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;m.className=cls||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
+function msg(txt,cls){const m=$((window.ZM&&ZM.on&&$('outcard').style.display==='none')?'z_msg':'msg');$('msg').textContent='';$('z_msg')&&!(m.id==='z_msg')&&($('z_msg').textContent='');m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;m.className=cls||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
 function finished(d){const m=$('msg');m.className='finished';m.innerHTML='';
   const k=document.createElement('div');k.className='tick';k.textContent='✓';const w=document.createElement('div');
   const b=document.createElement('b');b.textContent=t('fin')+' — '+t('done').replace('{p}',d.piece_count).replace('{c}',d.connectors).replace('{f}',d.output_filename);w.appendChild(b);
-  const parts=[];if(d.guide)parts.push(t('pdf').replace('{g}',d.guide));if(d.dowels)parts.push(t('dow').replace('{n}',d.dowels));if(d.too_big)parts.push(t('big'));
+  const parts=[];if(d.guide)parts.push(t('pdf').replace('{g}',d.guide));if(!d.connectors&&$('joint').value!=='none')parts.push(t('noconn'));if(d.dowels)parts.push(t('dow').replace('{n}',d.dowels));if(d.too_big)parts.push(t('big'));
   const sm=document.createElement('small');sm.style.display='block';sm.textContent=parts.join(' · ');if(sm.textContent)w.appendChild(sm);
   m.appendChild(k);m.appendChild(w);m.style.display='flex';try{m.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 const thumbs=new Map();
@@ -177,6 +262,11 @@ function collapse(on){const c=$('pick').closest('.card');c.style.display=on?'non
 $('chg').onclick=()=>collapse(false);
 function showBig(){const b=$('chg');b.style.display=sel?'':'none';b.textContent=t('change')}
 
+async function loadTemplates(){
+  const s=$('tpl');if(s.dataset.ok)return;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/files?ext=3mf');
+    (d.files||[]).forEach(f=>{const o=document.createElement('option');o.value=f.path;o.textContent=f.name;s.appendChild(o)});s.dataset.ok='1'}catch(e){}
+}
 async function search(){
   try{const d=await window.stellio.api('/api/x/mesh-cut/files?q='+encodeURIComponent($('q').value.trim()));
     const box=$('files');if(io)io.disconnect();
@@ -186,12 +276,12 @@ async function search(){
   }catch(e){msg(e.message,'err')}
 }
 async function choose(f){
-  sel=f;showBig();collapse(true);cuts=[];pieces=null;model=null;$('pl').innerHTML='';$('exrow').style.display='none';$('run').disabled=true;msg('');
+  sel=f;if(ZM.reset)ZM.reset();showBig();collapse(true);cuts=[];setLineArm(false);pieces=null;model=null;$('pl').innerHTML='';$('exrow').style.display='none';$('run').disabled=true;msg('');
   $('name').value=f.name.replace(/\.(3mf|stl)$/i,'')+'_decoupe';
-  $('work').style.display='';$('outcard').style.display='block';renderCuts();
+  $('work').style.display='';$('outcard').style.display='block';loadTemplates();renderCuts();
   msg(t('busy'),'busy');
-  try{const d=await window.stellio.api('/api/x/mesh-cut/model','json',{method:'POST',body:{path:f.path}});
-    if(sel!==f)return;size=d.size;model=prep(d.preview);showDims();msg('');draw();$('run').disabled=false}
+  try{const d=await pgJob('/api/x/mesh-cut/model',{path:f.path},$('msg'));
+    if(sel!==f)return;size=d.size;model=prep(d.preview);showDims();msg(pgBudgetNote(d.budget),'');draw();$('run').disabled=false;if(ZM.on&&ZM.open)ZM.open()}
   catch(e){msg(e.message,'err')}
 }
 function showDims(){$('t_dims').textContent=size?t('dims').replace('{x}',size[0].toFixed(1)).replace('{y}',size[1].toFixed(1)).replace('{z}',size[2].toFixed(1)):''}
@@ -202,8 +292,36 @@ function showBig(){const b=$('chg');b.style.display=sel?'':'none';b.textContent=
 
 /* ── plans de coupe ── */
 const AXN={x:0,y:1,z:2};
+let lineArm=false;
+function cplane(c){if(c.axis==='L')return{n:c.n,d:c.d};const a=AXN[c.axis],n=[0,0,0];n[a]=1;return{n,d:c.pos-size[a]/2}}
+function planeBasis(n){const h=Math.abs(n[2])<0.9?[0,0,1]:[1,0,0],u=[n[1]*h[2]-n[2]*h[1],n[2]*h[0]-n[0]*h[2],n[0]*h[1]-n[1]*h[0]],l=Math.hypot(...u)||1;u[0]/=l;u[1]/=l;u[2]/=l;return[u,[n[1]*u[2]-n[2]*u[1],n[2]*u[0]-n[0]*u[2],n[0]*u[1]-n[1]*u[0]]]}
+function obliqueQuad(c,H){const n=c.n,[u,w]=planeBasis(n);return[[-1,-1],[1,-1],[1,1],[-1,1]].map(([a,b])=>[0,1,2].map(k=>n[k]*c.d+(u[k]*a+w[k]*b)*H))}
+function lineToPlane(x0,y0,x1,y1){
+  if(!model)return null;const M=ZM.metrics(),T=ZM.trig(),r=M.el.getBoundingClientRect();if(!r.width)return null;
+  const f=(cx,cy)=>[((cx-r.left)*(M.W/r.width)-M.ox)/M.sc,(M.oy-(cy-r.top)*(M.H/r.height))/M.sc,0];
+  const A=f(x0,y0),B=f(x1,y1),E=M.per?[0,0,-1/M.per]:[A[0],A[1],1];
+  const ab=[B[0]-A[0],B[1]-A[1],0],ae=[E[0]-A[0],E[1]-A[1],E[2]-A[2]],nc=[ab[1]*ae[2]-ab[2]*ae[1],ab[2]*ae[0]-ab[0]*ae[2],ab[0]*ae[1]-ab[1]*ae[0]];
+  const c2w=p=>{const y1=p[2]*T.ce+p[1]*T.se,z=p[1]*T.ce-p[2]*T.se;return[p[0]*T.cy+y1*T.sy,-p[0]*T.sy+y1*T.cy,z]};
+  const n=c2w(nc),l=Math.hypot(...n);if(!l||Math.hypot(...ab)*M.sc<10)return null;n[0]/=l;n[1]/=l;n[2]/=l;
+  const a=c2w(A);return{n:n.map(v=>+v.toFixed(5)),d:+(n[0]*a[0]+n[1]*a[1]+n[2]*a[2]).toFixed(2)}}
+function lineFinish(ln){
+  const c=lineToPlane(ln[0],ln[1],ln[2],ln[3]);setLineArm(false);lineOv(null);
+  const R=size?Math.hypot(size[0],size[1],size[2])/2:0;
+  if(!c||Math.abs(c.d)>R*0.97){msg(t('line_bad'),'err');return}
+  cuts.push({axis:'L',n:c.n,d:c.d});msg('');renderCuts();dirty()}
+function setLineArm(on){lineArm=!!on;$('ax_line').className=lineArm?'primary':'';$('stage').style.cursor=lineArm?'crosshair':'grab';if(lineArm)msg(t('line_arm'),'ok');else if($('msg').textContent===t('line_arm'))msg('')}
+function lineOv(ln){let cv=$('lov');const st=$('stage');
+  if(!ln){if(cv)cv.style.display='none';return}
+  if(!cv){cv=document.createElement('canvas');cv.id='lov';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';st.appendChild(cv)}
+  const dpr=window.devicePixelRatio||1,w=Math.round(st.clientWidth*dpr),h=Math.round(st.clientHeight*dpr);if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.display='';
+  const r=st.getBoundingClientRect(),ctx=cv.getContext('2d');ctx.clearRect(0,0,w,h);ctx.lineWidth=2.5*dpr;ctx.strokeStyle='#ffd23f';ctx.setLineDash([9*dpr,6*dpr]);ctx.beginPath();ctx.moveTo((ln[0]-r.left)*dpr,(ln[1]-r.top)*dpr);ctx.lineTo((ln[2]-r.left)*dpr,(ln[3]-r.top)*dpr);ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle='#ffd23f';[[ln[0],ln[1]],[ln[2],ln[3]]].forEach(p=>{ctx.beginPath();ctx.arc((p[0]-r.left)*dpr,(p[1]-r.top)*dpr,5*dpr,0,6.2832);ctx.fill()})}
 function renderCuts(){const box=$('cuts');box.innerHTML='';
   cuts.forEach((c,i)=>{const row=document.createElement('div');row.className='cut';
+    if(c.axis==='L'){const R=Math.hypot(size[0],size[1],size[2])/2;
+      row.innerHTML=`<b style="flex:none;min-width:72px">${esc(t('cut_line'))} ${cuts.slice(0,i+1).filter(q=>q.axis==='L').length}</b><input type="range" min="${(-R).toFixed(1)}" max="${R.toFixed(1)}" step="0.5" value="${c.d}"><input type="number" step="0.5" value="${c.d}"><button type="button">✕</button>`;
+      const [,r,n,b]=row.children;r.oninput=()=>{c.d=+r.value;n.value=r.value;dirty();draw()};n.onchange=()=>{c.d=+n.value;r.value=n.value;dirty();draw()};
+      b.title=t('del');b.onclick=()=>{cuts.splice(i,1);renderCuts();dirty()};box.appendChild(row);return}
     const lim=size?size[AXN[c.axis]]:100;
     row.innerHTML=`<select>${['x','y','z'].map(a=>`<option value="${a}"${a===c.axis?' selected':''}>${a.toUpperCase()}</option>`).join('')}</select><input type="range" min="1" max="${Math.max(2,lim-1).toFixed(1)}" step="0.5" value="${c.pos}"><input type="number" step="0.5" value="${c.pos}"><button type="button">✕</button>`;
     const [s,r,n,b]=row.children;
@@ -212,41 +330,46 @@ function renderCuts(){const box=$('cuts');box.innerHTML='';
     b.title=t('del');b.onclick=()=>{cuts.splice(i,1);renderCuts();dirty()};
     box.appendChild(row)});draw()}
 function dirty(){pieces=null;$('pl').innerHTML='';$('exrow').style.display='none';draw()}
+$('ax_line').onclick=()=>{if(!size)return;setLineArm(!lineArm)};
 ['x','y','z'].forEach(a=>$('ax_'+a).onclick=()=>{if(!size)return;cuts.push({axis:a,pos:+(size[AXN[a]]/2).toFixed(1)});renderCuts();dirty()});
 $('auto').onclick=()=>{if(!size)return;const bed=[+$('bw').value||220,+$('bd').value||220,+$('bh').value||250];cuts=[];
   ['x','y','z'].forEach((a,k)=>{const lim=Math.max(bed[k]-2,10),n=Math.ceil(size[k]/lim-1e-9)-1;for(let i=1;i<=n;i++)cuts.push({axis:a,pos:+(size[k]*i/(n+1)).toFixed(1)})});
   if(!cuts.length)msg(t('autoNone'),'ok');else msg('');renderCuts();dirty()};
 
 /* ── rendu 3D (canvas) : modèle + plans, ou pièces éclatées ── */
-const VW={yaw:-0.6,el:0.62};
+const VW={yaw:-0.6,el:0.62,zoom:1,ox:0,oy:0},CAM={noPick:false,drag:-1,pf:0,px:null};
 function decode(p){const s=atob(p.tris),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return new Int16Array(u.buffer)}
+function decodeN(b64){const bin=atob(b64),a=new Int8Array(bin.length);for(let i=0;i<bin.length;i++){const c=bin.charCodeAt(i);a[i]=c>127?c-256:c}const o=new Float32Array(a.length);for(let i=0;i<a.length;i++)o[i]=a[i]/127;return o}
+function decode8(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
 function shade(hex,k){const n=parseInt(hex.slice(1),16);return'rgb('+[(n>>16)&255,(n>>8)&255,n&255].map(c=>Math.round(c*k)).join(',')+')'}
 function zoneHex(i,n){const h=(i/Math.max(n,1))%1,idx=Math.floor(h*6)%6,f=(h*6)%1,hi=0.92,lo=hi*0.45,d=hi*(1-0.55*f),u=hi*(1-0.55*(1-f));
   const rgb=[[hi,u,lo],[d,hi,lo],[lo,hi,u],[lo,d,hi],[u,lo,hi],[hi,lo,d]][idx].map(x=>Math.round(x*255));return'#'+rgb.map(x=>x.toString(16).padStart(2,'0')).join('')}
 /* Rendu optimisé : tout est précalculé une fois (positions, normales, centres) ; à chaque image, projection + tri par seaux + remplissage (aucune chaîne de couleur recréée). */
 function prep(pv){
-  const q=pv.q,ex=pv.extent,tris=[],cols=[];let n=0;pv.pieces.forEach(p=>n+=decode(p).length/9);
+  const q=pv.q,ex=pv.extent,tris=[],cols=[],fcs=[];let n=0;pv.pieces.forEach(p=>n+=decode(p).length/9);
   const pos=new Float32Array(n*9),nrm=new Float32Array(n*3),pid=new Uint16Array(n),ctr=[];let o=0,t=0;
-  pv.pieces.forEach((p,pi)=>{const a=decode(p),m=a.length/9,c=pcenter(a);ctr.push(c.map(v=>v/q));cols.push(p.hex);
+  pv.pieces.forEach((p,pi)=>{const a=decode(p),m=a.length/9,c=pcenter(a);ctr.push(c.map(v=>v/q));cols.push(p.hex);fcs.push(p.rgb?decode8(p.rgb):null);
     for(let i=0;i<m;i++){for(let k=0;k<9;k++)pos[o+k]=a[i*9+k]/q;
       const ux=pos[o+3]-pos[o],uy=pos[o+4]-pos[o+1],uz=pos[o+5]-pos[o+2],vx=pos[o+6]-pos[o],vy=pos[o+7]-pos[o+1],vz=pos[o+8]-pos[o+2];
       let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nrm[t*3]=nx/l;nrm[t*3+1]=ny/l;nrm[t*3+2]=nz/l;pid[t]=pi;o+=9;t++}});
-  return{q,extent:ex,n,pos,nrm,pid,ctr,cols,zone:null,zkey:''}}
+  let vn=null;if(pv.pieces.length&&pv.pieces.every(p=>p.vn)){vn=new Float32Array(n*9);let k=0;pv.pieces.forEach(p=>{const a=decodeN(p.vn);vn.set(a,k);k+=a.length})}
+  let fcol=null;if(fcs.some(x=>x)){fcol=new Uint8Array(n*3);let k=0;pv.pieces.forEach((p,pi)=>{const m=decode(p).length/9,r=fcs[pi];for(let i=0;i<m;i++,k++){if(r){fcol[k*3]=r[i*3];fcol[k*3+1]=r[i*3+1];fcol[k*3+2]=r[i*3+2]}else{const c=hexRGB(p.hex);fcol[k*3]=c[0]*255;fcol[k*3+1]=c[1]*255;fcol[k*3+2]=c[2]*255}}})}
+  return{q,extent:ex,n,pos,nrm,pid,ctr,cols,fcol,vn,zone:null,zkey:''}}
 function pcenter(a){let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(let i=0;i<a.length;i+=3)for(let k=0;k<3;k++){const v=a[i+k];if(v<lo[k])lo[k]=v;if(v>hi[k])hi[k]=v}return[0,1,2].map(k=>(lo[k]+hi[k])/2)}
 const LV=24,pal=new Map();
 function colStr(base,lv){const k=base+lv;let s=pal.get(k);if(!s){s=shade(base,0.38+0.62*lv/(LV-1));pal.set(k,s)}return s}
 function zonesFor(S){
-  const key=cuts.map(c=>c.axis+c.pos).join('|');if(S.zkey===key&&S.zone)return;S.zkey=key;S.bases=[];
+  const key=cuts.map(c=>c.axis==='L'?'L'+c.n.join(',')+c.d:c.axis+c.pos).join('|');if(S.zkey===key&&S.zone)return;S.zkey=key;S.bases=[];
   const nz=1<<cuts.length;for(let i=0;i<nz;i++)S.bases.push(zoneHex(i,nz));
   const z=new Uint16Array(S.n),sz=size;
-  for(let t=0;t<S.n;t++){let v=0;for(let ci=0;ci<cuts.length;ci++){const c=cuts[ci],ax=AXN[c.axis],m=(S.pos[t*9+ax]+S.pos[t*9+3+ax]+S.pos[t*9+6+ax])/3+sz[ax]/2;if(m>c.pos)v|=1<<ci}z[t]=v}S.zone=z}
-let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;render()})}
-function render(){if(glInit())renderGL();else render2d()}
+  for(let t=0;t<S.n;t++){let v=0;for(let ci=0;ci<cuts.length;ci++){const cp=cplane(cuts[ci]),n=cp.n;let m=0;for(let q=0;q<3;q++)if(n[q])m+=n[q]*(S.pos[t*9+q]+S.pos[t*9+3+q]+S.pos[t*9+6+q])/3;if(m>cp.d)v|=1<<ci}z[t]=v}S.zone=z}
+let raf=0;function draw(){if(!raf)raf=requestAnimationFrame(()=>{raf=0;if(window.vcLabel)vcLabel();render()})}
+function render(){if(glInit())renderGL();else render2d();if(ZM.overlay)ZM.overlay()}
 function render2d(){
   const cv=$('cv');if(!cv||!model)return;const ctx=cv.getContext('2d'),W=cv.width,H=cv.height;ctx.clearRect(0,0,W,H);
-  const S=pieces||model,e=S.extent,R=Math.hypot(e[0],e[1],e[2])/2*(pieces?1.25:1),sc=Math.min(W,H)/2/R*0.9;
+  const S=pieces||model,e=S.extent,R=Math.hypot(e[0],e[1],e[2])/2*(pieces?1.25:1),sc=Math.min(W,H)/2/R*0.9*VW.zoom;
   const cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),ce=Math.cos(VW.el),se=Math.sin(VW.el);
-  const useZ=!pieces&&cuts.length&&size;if(useZ)zonesFor(S);
+  const useZ=!pieces&&cuts.length&&size&&!ZM.on;if(useZ)zonesFor(S);
   const ex=pieces?(+$('explode').value/100)*0.8:0,N=S.n,pos=S.pos,nrm=S.nrm,PX=new Float32Array(N*3),PY=new Float32Array(N*3),D=new Float32Array(N),K=new Uint8Array(N);
   let dmin=1e30,dmax=-1e30;
   for(let t=0;t<N;t++){let ox=0,oy=0,oz=0;if(ex){const c=S.ctr[S.pid[t]];ox=c[0]*ex;oy=c[1]*ex;oz=c[2]*ex}let dz=0;
@@ -256,26 +379,26 @@ function render2d(){
   const B=2048,cnt=new Uint32Array(B+1),span=(dmax-dmin)||1;
   for(let t=0;t<N;t++){const b=Math.min(B-1,Math.floor((dmax-D[t])/span*B));D[t]=b;cnt[b+1]++}   // le plus loin d'abord
   for(let i=0;i<B;i++)cnt[i+1]+=cnt[i];const ord=new Uint32Array(N);for(let t=0;t<N;t++)ord[cnt[D[t]]++]=t;
-  const X=v=>W/2+v*sc,Y=v=>H*0.52-v*sc;ctx.lineJoin='round';ctx.lineWidth=0.7;let last='';
-  for(let i=0;i<N;i++){const t=ord[i],base=useZ?S.bases[S.zone[t]]:S.cols[S.pid[t]],cs=colStr(base,K[t]);
+  const X=v=>W/2+VW.ox*W+v*sc,Y=v=>H*0.52+VW.oy*W-v*sc;ctx.lineJoin='round';ctx.lineWidth=0.7;let last='';
+  for(let i=0;i<N;i++){const t=ord[i];if(ZM.on&&ZM.hm&&S===ZM.model&&ZM.hm[t])continue;const base=useZ?S.bases[S.zone[t]]:(S.tbase?S.tbase[t]:S.cols[S.pid[t]]),cs=colStr(base,K[t]);
     if(cs!==last){ctx.fillStyle=cs;ctx.strokeStyle=cs;last=cs}
     const x0=X(PX[t*3]),y0=Y(PY[t*3]),x1=X(PX[t*3+1]),y1=Y(PY[t*3+1]),x2=X(PX[t*3+2]),y2=Y(PY[t*3+2]),mx=(x0+x1+x2)/3,my=(y0+y1+y2)/3,g=1.08;   // triangle agrandi de 8 % : plus de fentes entre voisins, sans trait
     ctx.beginPath();ctx.moveTo(mx+(x0-mx)*g,my+(y0-my)*g);ctx.lineTo(mx+(x1-mx)*g,my+(y1-my)*g);ctx.lineTo(mx+(x2-mx)*g,my+(y2-my)*g);ctx.fill()}
-  if(!pieces&&size)cuts.forEach(c=>{const a=AXN[c.axis],h=[e[0]/2,e[1]/2,e[2]/2].map(v=>v*1.08),v=c.pos-size[a]/2,pts=[],ot=[0,1,2].filter(k=>k!==a);
-    [[-1,-1],[1,-1],[1,1],[-1,1]].forEach(([u,w])=>{const p=[0,0,0];p[a]=v;p[ot[0]]=u*h[ot[0]];p[ot[1]]=w*h[ot[1]];const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy;pts.push([x1,p[2]*ce+y1*se])});
+  if(!pieces&&size&&!ZM.on)cuts.forEach(c=>{const a=AXN[c.axis],h=[e[0]/2,e[1]/2,e[2]/2].map(v=>v*1.08),v=c.axis==='L'?0:c.pos-size[a]/2,pts=[],ot=[0,1,2].filter(k=>k!==a);
+    (c.axis==='L'?obliqueQuad(c,Math.hypot(e[0],e[1],e[2])/2*1.05).map(p=>({o:p})):[[-1,-1],[1,-1],[1,1],[-1,1]]).forEach(q=>{let p;if(q.o)p=q.o;else{const[u,w]=q;p=[0,0,0];p[a]=v;p[ot[0]]=u*h[ot[0]];p[ot[1]]=w*h[ot[1]]}const x1=p[0]*cy-p[1]*sy,y1=p[0]*sy+p[1]*cy;pts.push([x1,p[2]*ce+y1*se])});
     ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.closePath();ctx.fillStyle='rgba(78,161,211,.28)';ctx.fill();ctx.strokeStyle='rgba(78,161,211,.95)';ctx.lineWidth=1.6;ctx.stroke()});
 }
 
 /* ── rendu WebGL (carte graphique) : tampon de profondeur, aucun tri ; repli sur le canvas 2D si WebGL est indisponible ── */
-const VS=`attribute vec3 aPos;attribute vec3 aNrm;attribute vec3 aCtr;attribute vec3 aCol;uniform vec4 uT;uniform float uEx;uniform vec2 uSc;uniform float uInvR;varying vec3 vCol;varying float vK;varying vec3 vP;
-void main(){vP=aPos;vec3 p=aPos+aCtr*uEx;float x1=p.x*uT.x-p.y*uT.y;float y1=p.x*uT.y+p.y*uT.x;
-gl_Position=vec4(x1*uSc.x,(p.z*uT.z+y1*uT.w)*uSc.y,(y1*uT.z-p.z*uT.w)*uInvR*0.9,1.0);
+const VS=`attribute vec3 aPos;attribute vec3 aNrm;attribute vec3 aCtr;attribute vec3 aCol;uniform vec4 uT;uniform float uEx;uniform vec2 uSc;uniform float uInvR;uniform vec2 uOf;varying vec3 vCol;varying vec3 vN;varying vec3 vP;varying float vD;
+void main(){vP=aPos;vec3 p=aPos+aCtr*uEx;float x1=p.x*uT.x-p.y*uT.y;float y1=p.x*uT.y+p.y*uT.x;float d=y1*uT.z-p.z*uT.w;float w=1.0+d*uInvR*0.48;vD=d;
+gl_Position=vec4(x1*uSc.x+uOf.x*w,(p.z*uT.z+y1*uT.w)*uSc.y+uOf.y*w,0.5*w-0.5,w);
 float nx=aNrm.x*uT.x-aNrm.y*uT.y;float ny=aNrm.x*uT.y+aNrm.y*uT.x;float vy=aNrm.z*uT.z+ny*uT.w;float vz=ny*uT.z-aNrm.z*uT.w;
-vK=0.38+0.62*abs(-0.3*nx+0.45*vy+0.55*vz);vCol=aCol;}`;
-const FS1='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+'varying vec3 vCol;varying float vK;varying vec3 vP;uniform float uZn;uniform vec4 uCut[8];'+
+vN=vec3(nx,vy,-vz);vCol=aCol;}`;
+const FS1='#ifdef GL_FRAGMENT_PRECISION_HIGH\nprecision highp float;\n#else\nprecision mediump float;\n#endif\n'+'varying vec3 vCol;varying vec3 vN;varying vec3 vP;varying float vD;uniform float uNear;uniform float uZn;uniform float uAl;uniform vec4 uCut[8];'+
  'vec3 zc(float h){float hi=0.92,lo=hi*0.45;float k=floor(h*6.0);float f=h*6.0-k;float d=hi*(1.0-0.55*f),u=hi*(1.0-0.55*(1.0-f));'+
  'if(k<0.5)return vec3(hi,u,lo);if(k<1.5)return vec3(d,hi,lo);if(k<2.5)return vec3(lo,hi,u);if(k<3.5)return vec3(lo,d,hi);if(k<4.5)return vec3(u,lo,hi);return vec3(hi,lo,d);}'+
- 'void main(){vec3 c=vCol;if(uZn>0.5){float z=0.0,w=1.0;for(int i=0;i<8;i++){if(float(i)<uZn){if(dot(vP,uCut[i].xyz)>uCut[i].w)z+=w;w*=2.0;}}c=zc(fract(z/w));}gl_FragColor=vec4(c*vK,1.0);}';   // zones coupées exactement par les plans (par pixel), pas par triangle
+ 'void main(){if(vD<uNear)discard;vec3 c=vCol;if(uZn>0.5){float z=0.0,w=1.0;for(int i=0;i<8;i++){if(float(i)<uZn){if(dot(vP,uCut[i].xyz)>uCut[i].w)z+=w;w*=2.0;}}c=zc(fract(z/w));}float nl=abs(normalize(vN).z);vec3 lit=c*(0.327+0.7*nl)+vec3(0.714*nl*pow(nl,120.0));gl_FragColor=vec4(min(lit,vec3(1.0)),uAl);}';   // zones coupées exactement par les plans (par pixel), pas par triangle
 const FS2='precision mediump float;varying vec3 vCol;uniform float uA;void main(){gl_FragColor=vec4(vCol,uA);}';
 let GL=null;
 function hexRGB(x){const n=parseInt(x.slice(1),16);return[((n>>16)&255)/255,((n>>8)&255)/255,(n&255)/255]}
@@ -285,36 +408,65 @@ function glInit(){
     const mk=(fs)=>{const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(o));return o};
       const p=gl.createProgram();gl.attachShader(p,sh(gl.VERTEX_SHADER,VS));gl.attachShader(p,sh(gl.FRAGMENT_SHADER,fs));
       ['aPos','aNrm','aCtr','aCol'].forEach((n,i)=>gl.bindAttribLocation(p,i,n));gl.linkProgram(p);if(!gl.getProgramParameter(p,gl.LINK_STATUS))throw new Error('link');
-      const u={};['uT','uEx','uSc','uInvR','uA','uZn'].forEach(n=>u[n]=gl.getUniformLocation(p,n));u.uCut=gl.getUniformLocation(p,'uCut');return{p,u}};
+      const u={};['uT','uEx','uSc','uInvR','uOf','uA','uZn','uAl','uNear'].forEach(n=>u[n]=gl.getUniformLocation(p,n));u.uCut=gl.getUniformLocation(p,'uCut');return{p,u}};
     GL={gl,cv,m:mk(FS1),pl:mk(FS2),bufs:[0,1,2,3].map(()=>gl.createBuffer()),pb:[0,1,2,3].map(()=>gl.createBuffer())};
     $('cv').style.display='none';cv.style.display='block';
     if(window.ResizeObserver)new ResizeObserver(()=>draw()).observe($('stage'));
     return true}catch(e){GL=false;$('cv').style.display='block';$('cvg').style.display='none';return false}}
+function smoothNormals(S){
+  const N=S.n,P=S.pos,q=S.q,maps=[],vid=new Int32Array(N*3);let nv=0;
+  for(let i=0;i<N*3;i++){const pi=S.pid[(i/3)|0],mp=maps[pi]||(maps[pi]=new Map());
+    const k=((Math.round(P[i*3]*q)+32768)*65536+(Math.round(P[i*3+1]*q)+32768))*65536+(Math.round(P[i*3+2]*q)+32768);
+    let v=mp.get(k);if(v===undefined){v=nv++;mp.set(k,v)}vid[i]=v}
+  const st=new Int32Array(nv+1);for(let i=0;i<N*3;i++)st[vid[i]+1]++;for(let v=0;v<nv;v++)st[v+1]+=st[v];
+  const fill=st.slice(0,nv),fl=new Int32Array(N*3);for(let i=0;i<N*3;i++)fl[fill[vid[i]]++]=(i/3)|0;
+  const out=new Float32Array(N*9),F=S.nrm;
+  for(let i=0;i<N*3;i++){const t=(i/3)|0,v=vid[i],fx=F[t*3],fy=F[t*3+1],fz=F[t*3+2];let x=0,y=0,z=0;
+    for(let j=st[v];j<st[v+1];j++){const u=fl[j],d=F[u*3]*fx+F[u*3+1]*fy+F[u*3+2]*fz;if(d>0.55){x+=F[u*3];y+=F[u*3+1];z+=F[u*3+2]}}
+    const l=Math.hypot(x,y,z)||1;out[i*3]=x/l;out[i*3+1]=y/l;out[i*3+2]=z/l}
+  return out}
 function glData(S){
-  if(S.g)return S.g;const N=S.n,nr=new Float32Array(N*9),ct=new Float32Array(N*9);
-  for(let t=0;t<N;t++){const c=S.ctr[S.pid[t]];for(let j=0;j<3;j++){nr[t*9+j*3]=S.nrm[t*3];nr[t*9+j*3+1]=S.nrm[t*3+1];nr[t*9+j*3+2]=S.nrm[t*3+2];ct[t*9+j*3]=c[0];ct[t*9+j*3+1]=c[1];ct[t*9+j*3+2]=c[2]}}
+  if(S.g){if(GL.owner!==S){const gl=GL.gl,up=(i,a)=>{gl.bindBuffer(gl.ARRAY_BUFFER,GL.bufs[i]);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)};up(0,S.pos);up(1,S.g.nr);up(2,S.g.ct);GL.owner=S;S.g.ckey='';S.g.vkey=null}return S.g}
+  const N=S.n,nr=S.vn?S.vn:(S.smooth?smoothNormals(S):new Float32Array(N*9)),ct=new Float32Array(N*9);
+  for(let t=0;t<N;t++){const c=S.ctr[S.pid[t]];for(let j=0;j<3;j++){if(!S.smooth&&!S.vn){nr[t*9+j*3]=S.nrm[t*3];nr[t*9+j*3+1]=S.nrm[t*3+1];nr[t*9+j*3+2]=S.nrm[t*3+2]}ct[t*9+j*3]=c[0];ct[t*9+j*3+1]=c[1];ct[t*9+j*3+2]=c[2]}}
   const gl=GL.gl,up=(i,a)=>{gl.bindBuffer(gl.ARRAY_BUFFER,GL.bufs[i]);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)};
-  up(0,S.pos);up(1,nr);up(2,ct);S.g={col:new Float32Array(N*9),ckey:''};return S.g}
+  up(0,S.pos);up(1,nr);up(2,ct);GL.owner=S;S.g={nr,ct,col:new Float32Array(N*9),ckey:''};return S.g}
+function glVis(S){const hm=(ZM.on&&!pieces&&S===ZM.model)?ZM.hm:null,key=hm?'h'+ZM.hkey:'';if(S.g.vkey===key)return;S.g.vkey=key;const gl=GL.gl;gl.bindBuffer(gl.ARRAY_BUFFER,GL.bufs[0]);
+  if(!hm){gl.bufferData(gl.ARRAY_BUFFER,S.pos,gl.STATIC_DRAW);return}const a=new Float32Array(S.pos);for(let t=0;t<S.n;t++)if(hm[t]){const o=t*9;for(let j=3;j<9;j++)a[o+j]=a[o+j%3]}gl.bufferData(gl.ARRAY_BUFFER,a,gl.STATIC_DRAW)}
 function glColors(S,useZ){
-  const g=S.g,key=useZ?'z'+S.zkey:'p';if(g.ckey===key)return;g.ckey=key;const N=S.n,gl=GL.gl;
-  const pal=(useZ?S.bases:S.cols).map(hexRGB);
-  for(let t=0;t<N;t++){const c=pal[useZ?S.zone[t]:S.pid[t]];for(let j=0;j<3;j++){g.col[t*9+j*3]=c[0];g.col[t*9+j*3+1]=c[1];g.col[t*9+j*3+2]=c[2]}}
+  const fileC=!!(S.fcol&&S.paint&&VW.fc&&(VW.vm||'solid')!=='solid'),fc=S.fcol&&(!S.paint||fileC),g=S.g,key=fileC?'f':S.paint?'t'+S.paintKey:fc?'f':useZ?'z'+S.zkey:'p';if(g.ckey===key)return;g.ckey=key;const N=S.n,gl=GL.gl;
+  const pal=(useZ?S.bases:S.cols).map(hexRGB),pt=fileC?null:S.paint;
+  for(let t=0;t<N;t++){const c=pt?[pt[t*3]/255,pt[t*3+1]/255,pt[t*3+2]/255]:fc?[S.fcol[t*3]/255,S.fcol[t*3+1]/255,S.fcol[t*3+2]/255]:pal[useZ?S.zone[t]:S.pid[t]];for(let j=0;j<3;j++){g.col[t*9+j*3]=c[0];g.col[t*9+j*3+1]=c[1];g.col[t*9+j*3+2]=c[2]}}
   gl.bindBuffer(gl.ARRAY_BUFFER,GL.bufs[3]);gl.bufferData(gl.ARRAY_BUFFER,g.col,gl.DYNAMIC_DRAW)}
+function glWire(S){
+  const g=S.g,gl=GL.gl,key=S.n+':'+g.ckey;if(GL.wk===key&&GL.wo===S)return;GL.wk=key;GL.wo=S;
+  const N=S.n,srcs=[S.pos,g.nr,g.ct,g.col],pairs=[0,1,1,2,2,0];
+  if(!GL.wb)GL.wb=[0,1,2,3].map(()=>gl.createBuffer());
+  srcs.forEach((a,bi)=>{const o=new Float32Array(N*18);for(let t=0;t<N;t++)for(let e=0;e<6;e++){const sv=t*9+pairs[e]*3,dv=t*18+e*3;o[dv]=a[sv];o[dv+1]=a[sv+1];o[dv+2]=a[sv+2]}
+    gl.bindBuffer(gl.ARRAY_BUFFER,GL.wb[bi]);gl.bufferData(gl.ARRAY_BUFFER,o,gl.STATIC_DRAW)})}
+function nearD(R){if(!ZM.on||!(VW.cl>0))return-1e30;if(R==null){const e=(ZM.model||model).extent;R=Math.hypot(e[0],e[1],e[2])/2}return-1.2*R+VW.cl/100*2.4*R}
+function drawMesh(S,gl){
+  const vm=VW.vm||'solid';
+  if(vm==='solid'){gl.uniform1f(GL.m.u.uAl,1);gl.drawArrays(gl.TRIANGLES,0,S.n*3);return}
+  gl.enable(gl.BLEND);gl.blendFunc(gl.SRC_ALPHA,gl.ONE_MINUS_SRC_ALPHA);gl.depthMask(false);
+  if(vm==='ghost'){gl.uniform1f(GL.m.u.uAl,VW.fc&&S.fcol?0.5:0.3);gl.drawArrays(gl.TRIANGLES,0,S.n*3)}
+  else{glWire(S);gl.disable(gl.DEPTH_TEST);gl.uniform1f(GL.m.u.uAl,0.55);GL.wb.forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)});gl.drawArrays(gl.LINES,0,S.n*6);gl.enable(gl.DEPTH_TEST);GL.bufs.forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)})}
+  gl.depthMask(true);gl.disable(gl.BLEND)}
 function renderGL(){
   if(!model)return;const{gl,cv}=GL,dpr=window.devicePixelRatio||1,cw=Math.max(200,Math.round($('stage').clientWidth*dpr)),ch=Math.round(cw*3/4);
   if(cv.width!==cw||cv.height!==ch){cv.width=cw;cv.height=ch}
-  const S=pieces||model,e=S.extent,R=Math.hypot(e[0],e[1],e[2])/2*(pieces?1.25:1),sc=Math.min(cw,ch)/2/R*1.15;
-  const useZ=!pieces&&cuts.length&&size;glData(S);glColors(S,false);
+  const S=pieces||model,e=S.extent,R=Math.hypot(e[0],e[1],e[2])/2*(pieces?1.25:1),sc=Math.min(cw,ch)/2/R*0.95*VW.zoom;
+  const useZ=!pieces&&cuts.length&&size&&!ZM.on;glData(S);glColors(S,false);glVis(S);
   const T=[Math.cos(VW.yaw),Math.sin(VW.yaw),Math.cos(VW.el),Math.sin(VW.el)];
   gl.viewport(0,0,cw,ch);gl.clearColor(0,0,0,0);gl.enable(gl.DEPTH_TEST);gl.depthFunc(gl.LESS);gl.disable(gl.BLEND);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
-  const setup=(P,bufs)=>{gl.useProgram(P.p);gl.uniform4f(P.u.uT,T[0],T[1],T[2],T[3]);gl.uniform2f(P.u.uSc,sc/(cw/2),sc/(ch/2));gl.uniform1f(P.u.uInvR,1/R);
+  const setup=(P,bufs)=>{gl.useProgram(P.p);gl.uniform4f(P.u.uT,T[0],T[1],T[2],T[3]);gl.uniform2f(P.u.uSc,sc/(cw/2),sc/(ch/2));gl.uniform2f(P.u.uOf,2*VW.ox,-2*VW.oy*cw/ch);gl.uniform1f(P.u.uInvR,1/R);
     bufs.forEach((b,i)=>{gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.enableVertexAttribArray(i);gl.vertexAttribPointer(i,3,gl.FLOAT,false,0,0)})};
-  setup(GL.m,GL.bufs);gl.uniform1f(GL.m.u.uEx,pieces?(+$('explode').value/100)*0.8:0);
-  {const nc=useZ?Math.min(cuts.length,8):0,ca=new Float32Array(32);for(let i=0;i<nc;i++){const a=AXN[cuts[i].axis];ca[i*4+a]=1;ca[i*4+3]=cuts[i].pos-size[a]/2}gl.uniform1f(GL.m.u.uZn,nc);gl.uniform4fv(GL.m.u.uCut,ca)}
-  gl.drawArrays(gl.TRIANGLES,0,S.n*3);
-  if(!pieces&&size&&cuts.length){   // plans de coupe : quadrilatères translucides + contour
-    const P=[],L=[];cuts.forEach(c=>{const a=AXN[c.axis],ot=[0,1,2].filter(k=>k!==a),v=c.pos-size[a]/2,h=[e[0]/2,e[1]/2,e[2]/2].map(x=>x*1.08);
-      const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,w])=>{const p=[0,0,0];p[a]=v;p[ot[0]]=u*h[ot[0]];p[ot[1]]=w*h[ot[1]];return p});
+  setup(GL.m,GL.bufs);gl.uniform1f(GL.m.u.uNear,nearD(R));gl.uniform1f(GL.m.u.uEx,pieces?(+$('explode').value/100)*0.8:0);
+  {const nc=useZ?Math.min(cuts.length,8):0,ca=new Float32Array(32);for(let i=0;i<nc;i++){const cp=cplane(cuts[i]);ca[i*4]=cp.n[0];ca[i*4+1]=cp.n[1];ca[i*4+2]=cp.n[2];ca[i*4+3]=cp.d}gl.uniform1f(GL.m.u.uZn,nc);gl.uniform4fv(GL.m.u.uCut,ca)}
+  drawMesh(S,gl);
+  if(!pieces&&size&&cuts.length&&!ZM.on){   // plans de coupe : quadrilatères translucides + contour
+    const P=[],L=[];cuts.forEach(c=>{const a=AXN[c.axis],ot=[0,1,2].filter(k=>k!==a),v=c.axis==='L'?0:c.pos-size[a]/2,h=[e[0]/2,e[1]/2,e[2]/2].map(x=>x*1.08);
+      const q=c.axis==='L'?obliqueQuad(c,Math.hypot(e[0],e[1],e[2])/2*1.05):[[-1,-1],[1,-1],[1,1],[-1,1]].map(([u,w])=>{const p=[0,0,0];p[a]=v;p[ot[0]]=u*h[ot[0]];p[ot[1]]=w*h[ot[1]];return p});
       [0,1,2,0,2,3].forEach(i=>P.push(...q[i]));q.forEach(p=>L.push(...p))});
     const z=new Float32Array(Math.max(P.length,L.length)),col=(n,r,g,b)=>{const a=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=r;a[i*3+1]=g;a[i*3+2]=b}return a};
     const up=(i,a)=>{gl.bindBuffer(gl.ARRAY_BUFFER,GL.pb[i]);gl.bufferData(gl.ARRAY_BUFFER,a,gl.STREAM_DRAW)};
@@ -324,9 +476,57 @@ function renderGL(){
     cuts.forEach((c,i)=>{up(0,new Float32Array(L.slice(i*12,i*12+12)));up(1,z.subarray(0,12));up(2,z.subarray(0,12));up(3,col(4,0.31,0.63,0.83));
       setup(GL.pl,GL.pb);gl.uniform1f(GL.pl.u.uEx,0);gl.uniform1f(GL.pl.u.uA,0.95);gl.drawArrays(gl.LINE_LOOP,0,4)})}
 }
-(()=>{const cv=$('stage');let drag=null;cv.onpointerdown=ev=>{drag=[ev.clientX,ev.clientY];cv.setPointerCapture(ev.pointerId);cv.style.cursor='grabbing'};
-  cv.onpointermove=ev=>{if(!drag)return;VW.yaw+=(ev.clientX-drag[0])*0.012;VW.el=Math.max(-1.4,Math.min(1.4,VW.el+(ev.clientY-drag[1])*0.01));drag=[ev.clientX,ev.clientY];draw()};
-  cv.onpointerup=cv.onpointercancel=()=>{drag=null;cv.style.cursor='grab'};cv.style.cursor='grab';$('explode').oninput=draw})();
+const VMS=['solid','ghost','wire'],VMI={solid:'◼',ghost:'◫',wire:'▦'};
+function vmLabel(){const m=VW.vm||'solid',fr=((window.stellio&&window.stellio.lang)||'fr').slice(0,2)==='fr',n={solid:fr?'Affichage : plein':'View: solid',ghost:fr?'Affichage : transparent':'View: transparent',wire:fr?'Affichage : fil de fer':'View: wireframe'};const b=document.getElementById('zvm');if(b){b.textContent=VMI[m];b.title=n[m]+(fr?' (touche W)':' (W key)')}}
+function vcLabel(){const nw=document.getElementById('znw');if(nw){nw.style.display=ZM.on&&ZM.model?'flex':'none';const fr=((window.stellio&&window.stellio.lang)||'fr').slice(0,2)==='fr';nw.title=fr?'Plan de coupe de la vue : masque l\'avant de la pièce pour voir l\'intérieur (Maj + molette)':'View clipping plane: hides the front of the part to see inside (Shift + wheel)'}const b=document.getElementById('zvc');if(!b)return;const fr=((window.stellio&&window.stellio.lang)||'fr').slice(0,2)==='fr',on=!!VW.fc;b.style.display=ZM.hasColors&&ZM.on&&ZM.model&&ZM.model.fcol?'':'none';b.style.opacity=on?'1':'.55';b.style.outline=on?'2px solid #4ea1d3':'none';b.title=(fr?'Couleurs du fichier en vue transparente / fil de fer : ':'File colours in transparent / wireframe view: ')+(on?(fr?'oui':'on'):(fr?'non':'off'))}
+function vmNext(){VW.vm=VMS[(VMS.indexOf(VW.vm||'solid')+1)%3];vmLabel();draw()}
+document.getElementById('zvc').addEventListener('click',()=>{VW.fc=!VW.fc;vcLabel();draw()});
+document.getElementById('zvm').addEventListener('click',vmNext);vmLabel();
+document.addEventListener('keydown',e=>{if((e.key==='w'||e.key==='W')&&!e.ctrlKey&&!e.metaKey&&!e.altKey&&!/^(INPUT|SELECT|TEXTAREA)$/.test((e.target&&e.target.tagName)||'')){vmNext()}});
+(()=>{const st=$('stage'),P=new Map();let mode=null,last=null,pin=0;
+  const rect=()=>st.getBoundingClientRect(),anchorAt=ev=>ZM.anchorAt?ZM.anchorAt(ev):-1;
+  function zoomAt(cx,cy,f){
+    const r=rect(),nz=Math.max(0.3,Math.min(150,VW.zoom*f)),k=nz/VW.zoom,ux=(cx-r.left)/r.width-0.5,uy=(cy-r.top)/r.width-0.5*r.height/r.width;
+    VW.ox=ux-(ux-VW.ox)*k;VW.oy=uy-(uy-VW.oy)*k;VW.zoom=nz}
+  function movePoint(x,y){
+    CAM.px=[x,y];if(CAM.pf)return;
+    CAM.pf=requestAnimationFrame(()=>{CAM.pf=0;if(CAM.px&&CAM.drag>=0&&ZM.movePoint)ZM.movePoint(CAM.drag,CAM.px[0],CAM.px[1])})}
+  st.addEventListener('pointerdown',ev=>{
+    P.set(ev.pointerId,[ev.clientX,ev.clientY]);try{st.setPointerCapture(ev.pointerId)}catch(e){}
+    if(P.size===2){mode='pinch';CAM.noPick=true;CAM.drag=-1;const v=[...P.values()];pin=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);return}
+    CAM.noPick=false;CAM.drag=-1;
+    if(ev.button===2)mode='pan';
+    else if(ev.button===1){mode='zoom';ev.preventDefault()}
+    else if(ev.button===0&&lineArm&&size&&!ZM.on){mode='line';CAM.noPick=true;CAM.ln=[ev.clientX,ev.clientY,ev.clientX,ev.clientY];lineOv(CAM.ln)}
+    else if(ev.button===0){const ub=ZM.umbAt?ZM.umbAt(ev):null;if(ub){mode='umb';CAM.umb=ub;CAM.noPick=true}else{const i=anchorAt(ev);if(i>=0){mode='point';CAM.drag=i;CAM.noPick=true}else mode=ev.shiftKey?'pan':'rot'}}
+    else mode=null;
+    last=[ev.clientX,ev.clientY];st.style.cursor=mode==='pan'?'move':(mode==='point'||mode==='umb')?'move':mode==='line'?'crosshair':'grabbing'});
+  st.addEventListener('pointermove',ev=>{
+    if(!P.has(ev.pointerId)){st.style.cursor=(anchorAt(ev)>=0||(ZM.umbAt&&ZM.umbAt(ev)))?'move':'grab';return}
+    P.set(ev.pointerId,[ev.clientX,ev.clientY]);
+    if(mode==='pinch'&&P.size===2){const v=[...P.values()],d=Math.hypot(v[0][0]-v[1][0],v[0][1]-v[1][1]);if(pin&&d)zoomAt((v[0][0]+v[1][0])/2,(v[0][1]+v[1][1])/2,d/pin);pin=d;draw();return}
+    if(!mode||!last)return;const dx=ev.clientX-last[0],dy=ev.clientY-last[1];last=[ev.clientX,ev.clientY];
+    if(mode==='rot'){VW.yaw+=dx*0.012;VW.el=Math.max(-1.5,Math.min(1.5,VW.el+dy*0.01));draw()}
+    else if(mode==='pan'){const r=rect();VW.ox+=dx/r.width;VW.oy+=dy/r.width;draw()}
+    else if(mode==='zoom'){zoomAt(ev.clientX,ev.clientY,Math.exp(-dy*0.01));draw()}
+    else if(mode==='point')movePoint(ev.clientX,ev.clientY);
+    else if(mode==='line'&&CAM.ln){CAM.ln[2]=ev.clientX;CAM.ln[3]=ev.clientY;lineOv(CAM.ln)}
+    else if(mode==='umb'&&ZM.umbMove)ZM.umbMove(ev,CAM.umb)});
+  const up=ev=>{
+    P.delete(ev.pointerId);
+    if(mode==='line'&&P.size===0){const ln=CAM.ln;CAM.ln=null;if(ln)lineFinish(ln)}
+    if(mode==='umb'&&P.size===0){CAM.umb=null;draw()}
+    if(mode==='point'&&P.size===0){CAM.drag=-1;if(ZM.refresh)ZM.refresh();draw()}
+    if(P.size<2&&mode==='pinch')mode=null;
+    if(P.size===0){mode=null;st.style.cursor=lineArm?'crosshair':'grab'}};
+  st.addEventListener('pointerup',up);st.addEventListener('pointercancel',up);
+  st.addEventListener('wheel',ev=>{ev.preventDefault();const dy=ev.deltaMode===1?ev.deltaY*16:ev.deltaY;if(ev.shiftKey&&ZM.on){const sl=$('znear');VW.cl=Math.max(0,Math.min(100,(VW.cl||0)-dy*0.05));sl.value=VW.cl;draw();return}zoomAt(ev.clientX,ev.clientY,Math.exp(-dy*0.0012));draw()},{passive:false});
+  st.addEventListener('contextmenu',ev=>ev.preventDefault());
+  $('recenter').addEventListener('pointerdown',ev=>ev.stopPropagation());
+  ['zvm','zvc','znw'].forEach(i=>$(i).addEventListener('pointerdown',ev=>ev.stopPropagation()));
+  $('znw').addEventListener('wheel',ev=>ev.stopPropagation());$('znear').oninput=()=>{VW.cl=+$('znear').value;draw()};
+  $('recenter').onclick=ev=>{ev.stopPropagation();VW.yaw=-0.6;VW.el=0.62;VW.zoom=1;VW.ox=0;VW.oy=0;draw()};
+  st.style.cursor='grab';$('explode').oninput=draw})();
 
 let cur='',curSid='';   // dossier choisi : source + sous-dossier relatif
 function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}
@@ -381,14 +581,14 @@ async function openMk(){
   document.body.appendChild(ov);setTimeout(()=>inp.focus(),50);
 }
 
-function body(extra){return Object.assign({path:sel&&sel.path,cuts:cuts.map(c=>({axis:c.axis,pos:c.pos})),bed_width:+$('bw').value||220,bed_depth:+$('bd').value||220,bed_height:+$('bh').value||250,
+function body(extra){return Object.assign({path:sel&&sel.path,cuts:cuts.filter(c=>c.axis!=='L').map(c=>({axis:c.axis,pos:c.pos})),lines:cuts.filter(c=>c.axis==='L').map(c=>({n:c.n,off:+(c.d+(c.n[0]*size[0]+c.n[1]*size[1]+c.n[2]*size[2])/2).toFixed(3)})),bed_width:+$('bw').value||220,bed_depth:+$('bd').value||220,bed_height:+$('bh').value||250,
   joint:$('joint').value,shape:$('shape').value,conn_size:+$('csize').value||8,conn_length:+$('clen').value||8,conn_clearance:$('cclr').value===''?0.2:+$('cclr').value,magnet_depth:+$('md').value||3,
-  guide:$('guide').checked,lang:L,filename:$('name').value.trim(),source_id:curSid,target_subfolder:curSid?cur:''},extra||{})}
+  template_path:$('tpl').value||'',guide:$('guide').checked,split_islands:$('isl').checked,lang:L,filename:$('name').value.trim(),source_id:curSid,target_subfolder:curSid?cur:''},extra||{})}
 let JOB=null,JOBX=false;
 const CXL={fr:['Annuler','Annulé.'],en:['Cancel','Cancelled.'],de:['Abbrechen','Abgebrochen.'],es:['Cancelar','Cancelado.'],it:['Annulla','Annullato.'],pt:['Cancelar','Cancelado.'],zh:['取消','已取消。'],ja:['キャンセル','キャンセルしました。']};
 function cxl(i){return(CXL[L]||CXL.en)[i]}
 function cxlBtn(on){document.querySelectorAll('.cxl').forEach(b=>b.remove());if(!on)return;
-  const a=['run','r_run'].map(id=>document.getElementById(id)).find(e=>e&&e.offsetParent);if(!a)return;
+  const a=[ZM.anchor,'run','r_run'].map(id=>id&&document.getElementById(id)).find(e=>e&&e.offsetParent);if(!a)return;
   const b=document.createElement('button');b.type='button';b.className='cxl';b.textContent=cxl(0);
   b.onclick=()=>{if(!JOB)return;JOBX=true;b.disabled=true;window.stellio.api('/api/jobs/'+encodeURIComponent(JOB)+'/cancel','json',{method:'POST'}).catch(()=>{})};
   a.insertAdjacentElement('afterend',b)}
@@ -400,20 +600,613 @@ async function runJob(path,body){
     const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
     if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
     if(j.state==='cancelled'||JOBX)throw new Error(cxl(1));
-    if(j.state==='failed')throw new Error(j.error||j.state)}}
+    if(j.state==='failed')throw new Error(j.error||j.state);
+    if(j.progress&&j.progress.message)pgShow(document.getElementById('msg'),j.progress)}}
   finally{JOB=null;cxlBtn(false)}}
 async function call(extra){const b=body(extra);return b.dry_run?window.stellio.api('/api/x/mesh-cut/cut','json',{method:'POST',body:b}):runJob('/api/x/mesh-cut/cut',b)}
 function chips(list){$('pl').innerHTML=list.map(p=>`<span class="chip"><i style="background:${esc(p.hex)}"></i>${p.n} <small>${p.size.join(' × ')}</small></span>`).join('')}
 $('preview').onclick=async()=>{if(!sel)return msg(t('pick'),'err');if(!cuts.length)return msg(t('nocut'),'err');msg(t('busy'),'busy');$('preview').disabled=true;
-  try{const d=await call({dry_run:true});pieces=prep(d.preview);chips(d.pieces);$('exrow').style.display='block';msg('');draw()}
+  try{const d=await call({dry_run:true});pieces=prep(d.preview);pieces.smooth=true;chips(d.pieces);$('exrow').style.display='block';msg('');draw()}
   catch(e){msg(e.message,'err')}finally{$('preview').disabled=false}};
-$('run').onclick=async()=>{if(!sel)return msg(t('pick'),'err');if(!cuts.length)return msg(t('nocut'),'err');msg(t('busy'),'busy');$('run').disabled=true;
+$('run').onclick=async()=>{if(ZM.on)return ZM.exportRun();if(!sel)return msg(t('pick'),'err');if(!cuts.length)return msg(t('nocut'),'err');msg(t('busy'),'busy');$('run').disabled=true;
   try{const d=await call();pieces=prep(d.preview);chips(d.pieces);$('exrow').style.display='block';draw();finished(d)}
   catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
 let timer;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,250)};
+const PGT={"fr": {"read": "Lecture du fichier", "reduce": "Simplification de {0} à {1} faces (limite de cette machine)", "prepare": "Préparation du modèle", "segment": "Découpage en zones ({0} faces)", "cut": "Calcul de la découpe ({0} faces)", "work": "Maillage de travail ({0} faces)", "graph": "Analyse des régions ({0} faces de travail)", "proxy": "Maillage d'édition ({0} faces)", "hollow": "Évidement ({0} faces)", "preview": "Création de l'aperçu", "done": "Terminé", "step": "étape {0}/{1}", "queue": "En attente de démarrage", "budget": "Modèle simplifié de {0} à {1} faces : limite de cette machine ({2} faces). Les pièces créées auront cette résolution.", "cancelled": "Annulé"}, "en": {"read": "Reading the file", "reduce": "Simplifying from {0} to {1} faces (this machine's limit)", "prepare": "Preparing the model", "segment": "Splitting into zones ({0} faces)", "cut": "Computing the cut ({0} faces)", "work": "Working mesh ({0} faces)", "graph": "Analysing regions ({0} working faces)", "proxy": "Editing mesh ({0} faces)", "hollow": "Hollowing ({0} faces)", "preview": "Building the preview", "done": "Done", "step": "step {0}/{1}", "queue": "Waiting to start", "budget": "Model simplified from {0} to {1} faces: this machine's limit ({2} faces). Created parts will have this resolution.", "cancelled": "Cancelled"}, "de": {"read": "Datei wird gelesen", "reduce": "Vereinfachung von {0} auf {1} Flächen (Grenze dieses Rechners)", "prepare": "Modell wird vorbereitet", "segment": "Aufteilung in Zonen ({0} Flächen)", "cut": "Schnitt wird berechnet ({0} Flächen)", "work": "Arbeitsnetz ({0} Flächen)", "graph": "Regionen werden analysiert ({0} Arbeitsflächen)", "proxy": "Bearbeitungsnetz ({0} Flächen)", "hollow": "Aushöhlen ({0} Flächen)", "preview": "Vorschau wird erstellt", "done": "Fertig", "step": "Schritt {0}/{1}", "queue": "Wartet auf den Start", "budget": "Modell von {0} auf {1} Flächen vereinfacht: Grenze dieses Rechners ({2} Flächen). Erzeugte Teile haben diese Auflösung.", "cancelled": "Abgebrochen"}, "es": {"read": "Leyendo el archivo", "reduce": "Simplificando de {0} a {1} caras (límite de este equipo)", "prepare": "Preparando el modelo", "segment": "División en zonas ({0} caras)", "cut": "Calculando el corte ({0} caras)", "work": "Malla de trabajo ({0} caras)", "graph": "Analizando regiones ({0} caras de trabajo)", "proxy": "Malla de edición ({0} caras)", "hollow": "Vaciado ({0} caras)", "preview": "Creando la vista previa", "done": "Terminado", "step": "paso {0}/{1}", "queue": "Esperando para empezar", "budget": "Modelo simplificado de {0} a {1} caras: límite de este equipo ({2} caras). Las piezas creadas tendrán esta resolución.", "cancelled": "Cancelado"}, "pt": {"read": "A ler o ficheiro", "reduce": "A simplificar de {0} para {1} faces (limite deste computador)", "prepare": "A preparar o modelo", "segment": "Divisão em zonas ({0} faces)", "cut": "A calcular o corte ({0} faces)", "work": "Malha de trabalho ({0} faces)", "graph": "A analisar regiões ({0} faces de trabalho)", "proxy": "Malha de edição ({0} faces)", "hollow": "Esvaziamento ({0} faces)", "preview": "A criar a pré-visualização", "done": "Concluído", "step": "passo {0}/{1}", "queue": "À espera de começar", "budget": "Modelo simplificado de {0} para {1} faces: limite deste computador ({2} faces). As peças criadas terão esta resolução.", "cancelled": "Cancelado"}, "it": {"read": "Lettura del file", "reduce": "Semplificazione da {0} a {1} facce (limite di questo computer)", "prepare": "Preparazione del modello", "segment": "Suddivisione in zone ({0} facce)", "cut": "Calcolo del taglio ({0} facce)", "work": "Mesh di lavoro ({0} facce)", "graph": "Analisi delle regioni ({0} facce di lavoro)", "proxy": "Mesh di modifica ({0} facce)", "hollow": "Svuotamento ({0} facce)", "preview": "Creazione dell'anteprima", "done": "Completato", "step": "passo {0}/{1}", "queue": "In attesa dell'avvio", "budget": "Modello semplificato da {0} a {1} facce: limite di questo computer ({2} facce). I pezzi creati avranno questa risoluzione.", "cancelled": "Annullato"}, "zh": {"read": "正在读取文件", "reduce": "正在从 {0} 面简化到 {1} 面（本机上限）", "prepare": "正在准备模型", "segment": "正在划分区域（{0} 面）", "cut": "正在计算切割（{0} 面）", "work": "工作网格（{0} 面）", "graph": "正在分析区域（{0} 个工作面）", "proxy": "编辑网格（{0} 面）", "hollow": "正在抽壳（{0} 面）", "preview": "正在生成预览", "done": "完成", "step": "第 {0}/{1} 步", "queue": "等待开始", "budget": "模型已从 {0} 面简化到 {1} 面：本机上限（{2} 面）。生成的部件将采用此精度。", "cancelled": "已取消"}, "ja": {"read": "ファイルを読み込み中", "reduce": "{0} 面から {1} 面に簡略化中（このマシンの上限）", "prepare": "モデルを準備中", "segment": "ゾーンに分割中（{0} 面）", "cut": "カットを計算中（{0} 面）", "work": "作業用メッシュ（{0} 面）", "graph": "領域を解析中（作業用 {0} 面）", "proxy": "編集用メッシュ（{0} 面）", "hollow": "中空化中（{0} 面）", "preview": "プレビューを作成中", "done": "完了", "step": "ステップ {0}/{1}", "queue": "開始待ち", "budget": "モデルを {0} 面から {1} 面に簡略化しました：このマシンの上限（{2} 面）。作成されるパーツはこの解像度になります。", "cancelled": "キャンセルしました"}};
+function pgt(k,a){const d=PGT[(typeof L==='string'&&PGT[L])?L:'en'];let s=d[k]||PGT.en[k]||k;(a||[]).forEach((x,i)=>{s=s.replace('{'+i+'}',x)});return s}
+function pgLabel(p){if(!p||!p.message)return pgt('queue');const m=String(p.message).split('|');const k=m.shift();return pgt(k,m.map(n=>/^\d+$/.test(n)?Number(n).toLocaleString():n))}
+function pgShow(el,p){if(!el)return;const tot=p&&p.total?p.total:0,d=p&&p.done?p.done:0,pct=tot?Math.min(100,Math.round(100*(d-0.5)/tot)):0;
+  el.className='busy';el.style.display='block';el.textContent='';
+  const l=document.createElement('div');l.textContent=pgLabel(p)+(tot?' · '+pgt('step',[d,tot]):'');
+  const b=document.createElement('div');b.className='pgbar';const i=document.createElement('i');i.style.width=Math.max(4,pct)+'%';b.appendChild(i);el.append(l,b)}
+async function pgJob(path,body,el){
+  const r=await window.stellio.api(path,'json',{method:'POST',body:Object.assign({async:true},body)});
+  if(!r||!r.job_id)return r;
+  pgShow(el,null);
+  for(;;){await new Promise(z=>setTimeout(z,350));
+    const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
+    if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
+    if(j.state==='cancelled')throw new Error(pgt('cancelled'));
+    if(j.state==='failed')throw new Error(j.error||j.state);
+    pgShow(el,j.progress)}}
+function pgBudgetNote(b){return b&&b.original>b.kept?pgt('budget',[b.original.toLocaleString(),b.kept.toLocaleString(),b.max.toLocaleString()]):''}
 document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();
   try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
   $('src').innerHTML=`<option value="">${esc(t('selfold'))}</option>`;let prev=$('src').options[0];sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});$('here').textContent=hereTxt();search()
-  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;});
+  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;
+  const o=window.stellio.open;if(o&&typeof o.path==='string'&&/\.(3mf|stl)$/i.test(o.path))choose({path:o.path,name:o.name||o.path.split(/[\\/]/).pop()})});
 labels();
+</script>
+<script>
+(()=>{
+Object.assign(T.fr,{z_warn_t:'Avant de découper',z_warn_1:'Cliquez d\'abord sur « Calculer le contour » (mode Contour par points), puis vérifiez que la ligne blanche suit bien l\'endroit à couper, sous plusieurs angles.',z_warn_2:'Une fois la découpe lancée, elle ne se corrige qu\'en annulant ou avec le crayon de la liste.',z_warn_skip:'Ne plus afficher ce message',z_warn_no:'Revenir au contour',z_warn_ok:'Découper',z_working:'Calcul en cours…',z_shr:'− Rétrécir',z_grw:'+ Agrandir',z_ostep_l:'Pas (mm)',z_oreset:'Contour d\'origine',z_oval:'Décalage : {v} mm',z_cl_edit:'Modifier cette découpe',z_edited:'Découpe rouverte : ajustez le contour (Rétrécir / Agrandir) ou les réglages, puis découpez à nouveau.',z_edited_n:' {n} découpe(s) qui en dépendaient ont été retirées aussi.',z_in:'dans Pièce',z_cl_eye:'Masquer / afficher cette découpe dans la vue',z_jn:'{n} connecteur(s) posé(s).',z_clean_h:'<b>Coupe nette</b> : la pièce est détachée de part en part, le long de la limite de la sélection, comme au cutter (surface de coupe plane, sans épaisseur de coque). Décochez pour l\'ancienne découpe en coque, dont l\'épaisseur se règle avec « Épaisseur de la pièce ». <b>Profondeur du cône</b> : au-dessus de 0 mm, la zone détachée devient un bouchon conique qui s\'enfonce de cette profondeur dans le modèle (le corps garde l\'alvéole) ; 0 = coupe plane.',z_cl_h:'Découpes effectuées',z_cl_del:'Supprimer cette découpe',z_cl_busy:'Suppression de la découpe…',noconn:'Aucun connecteur posé : la section est trop mince (ou trop petite) pour la taille choisie. Réduisez la taille / le diamètre, ou choisissez « Aucun connecteur ».',ax_line:'✎ Tracer une ligne',line_arm:'Trace une ligne sur le modèle (clic-glisser) : le plan de coupe passe par la ligne, dans le sens de la vue. Oriente d\'abord la vue pour choisir l\'angle. Les connecteurs sont posés comme pour les autres coupes.',line_bad:'Ligne trop courte ou plan hors du modèle : recommence.',cut_line:'Ligne',m_plane:'Plans de coupe',m_zone:'Découpe par zones',z_h:'Découpe par zones',
+ z_intro:'Détache une zone de la surface (régions choisies ou contour tracé point par point) en pièce séparée, avec un jeu d\'assemblage réglable. Plusieurs découpes successives sont possibles.',
+ z_sens:'Sensibilité des régions',z_tgt:'Nombre de régions visé (0 = auto)',z_seg:'Redécouper les régions',z_clear:'Tout désélectionner',
+ z_mreg:'Régions (clic)',z_mloop:'Contour (points)',z_mring:'Anneau horizontal',z_mringv:'Anneau vertical',z_mcrease:'Arête / pli',z_nocrease:'Aucune arête ni aucun pli à cet endroit : visez la ligne de pli.',z_hcrease:'Passez la souris sur une arête ou un pli du modèle : la boucle qui y passe s\'allume en jaune. Cliquez pour en faire le contour, puis choisissez le côté à détacher (Inverser le côté) et découpez. Touche N : autre contour au même endroit.',z_flat:'Coupe plane',z_cf_flat:'Coupe plane : l\'épaisseur ne s\'applique pas, jeu d\'assemblage {g} mm pris sur la face plane de la pièce.',z_addh:'+ Anneau horizontal',z_addv:'+ Anneau vertical',z_arc:'Supprimer un morceau',z_link:'Relier deux points',z_link1:'Cliquez le premier point à relier.',z_link2:'Cliquez le second point : les deux points deviennent voisins dans le tracé (l\'ordre des points entre eux est inversé). Les pointillés blancs montrent l\'ordre de liaison, le pointillé orange ferme le contour.',z_linked:'Points reliés. Cliquez « Calculer le contour » pour vérifier.',z_linked0:'Ces deux points sont déjà reliés.',z_move:'Glissez un point pour le déplacer.',cam_hint:'Clic gauche : Rotation | Clic droit : Pan | Molette : Zoom',cam_center:'Recentrer la vue',z_rconv:'Modifier en points',z_arc1:'Cliquez le premier point du morceau à retirer.',z_arc2:'Cliquez le dernier point du morceau : les points entre les deux (par le chemin le plus court) sont supprimés. Complétez ensuite avec vos propres points, puis « Calculer le contour ».',z_addh1:'Cliquez sur le modèle : un anneau horizontal passant par ce point est ajouté sous forme de points.',z_addv1:'Cliquez sur le modèle : un anneau vertical passant par ce point est ajouté sous forme de points.',z_hringv:'Cliquez sur le modèle : l\'anneau vertical qui passe par ce point sépare la surface en deux. Déplacez-le avec ◀ ▶ (ou les flèches gauche / droite du clavier), puis choisissez le côté à détacher.',z_rup:'▲ Monter',z_rdn:'▼ Descendre',z_rlf:'◀ Gauche',z_rrt:'Droite ▶',z_rstep:'Pas (mm)',z_rposh:'Hauteur : {p} mm',z_rposv:'Position : {p} mm',z_hring:'Cliquez sur le modèle : l\'anneau horizontal qui passe par ce point (par exemple le tour d\'un poignet) sépare la surface en deux. Ajustez-le avec ▲ ▼ (ou les flèches haut / bas du clavier), puis choisissez le côté à détacher avec « Inverser le côté ».',z_ringinfo:'Cliquez sur le modèle pour placer un anneau horizontal.',
+ z_hreg:'Cliquez sur les régions à détacher : un clic ajoute ou retire une région. Une sensibilité plus haute donne des régions plus petites ; le nombre visé fusionne ou répartit les régions.',
+ z_hloop:'Cliquez au moins 3 points autour de la zone à détacher, puis « Calculer le contour » : le tracé suit les arêtes du maillage et se laisse attirer par les plis.',
+ z_umb_l:'Coupe nette (parapluie)',z_umb_reset:'Réinitialiser le parapluie',z_ext_l:'Extrusion booléenne',z_ext_dl:'Profondeur (mm)',z_ext_wl:'Largeur (%) — 0 = pas de booléen',z_sh_contour:'Forme : contour',z_sh_circle:'Forme : cylindre',z_sh_square:'Forme : cube (carré)',z_sh_hexagon:'Forme : hexagone',z_ext_ring:'Zone enveloppante (bande, jambe, manchette) : elle est découpée en coque le long de sa surface, la profondeur donne l\'épaisseur de paroi.',z_ext_w:'⚠ Collision d\'extrusions : les zones {n} se chevauchent. Réduisez la profondeur, le jeu, ou découpez-les séparément.',z_ext_h:'<b>Extrusion booléenne</b> : le contour de la zone est dessiné en cyan sur le modèle, avec sa copie en pointillés enfoncée à l\'intérieur. Fais glisser le rond au fond pour l\'enfoncer ou le remonter (ou saisis la profondeur). La zone est coupée comme une extrusion du contour : parois droites le long de l\'axe, fond plat à la profondeur choisie ; l\'autre pièce est creusée de la même forme, avec le jeu d\'assemblage réglé plus haut. Elle est bleue tant que le fond reste dans le modèle et devient rouge quand il le dépasse. Remplace le parapluie quand elle est cochée.',z_segmode_l:'Détection des régions',z_qual_l:'Qualité / précision de la découpe',z_q0:'Standard (maillage 90 000 faces, voxel 0,6 mm)',z_q1:'Élevée (maillage 180 000 faces, voxel 0,4 mm)',z_q2:'Maximale (maillage 400 000 faces, voxel 0,25 mm) — plus lent',z_segmode_a:'Automatique (couleurs du 3MF si présentes, sinon forme)',z_segmode_k:'Par couleurs du 3MF',z_segmode_e:'Par forme (arêtes, plis, rebords : ignore les couleurs)',z_modeused_k:'Régions détectées par les couleurs du 3MF. Choisissez « Par forme » pour les séparer selon la géométrie ; les couleurs sont conservées sur les pièces découpées.',z_modeused_s:'Régions détectées par la forme ; les couleurs du 3MF sont conservées sur les pièces.',z_segmode_c:'Par courbure (ancienne)',z_snap_l:'Aimantation aux arêtes',z_snap_al:'Arête dès (°)',z_snap_0:'Aucune',z_snap_1:'Faible',z_snap_2:'Moyenne',z_snap_3:'Forte',z_snap_h:'<b>Aimantation aux arêtes</b> : chaque point posé est attiré vers l\'arête vive la plus proche (pli, rebord, contour d\'un œil) si elle est à portée ; la portée est un pourcentage de la taille du modèle. « Arête dès » est l\'angle minimum entre deux facettes pour compter comme arête : baisse-le pour des arêtes adoucies, monte-le pour ne garder que les plus nettes. Ne s\'applique qu\'à la pose d\'un point, pas à son déplacement.',z_pin_l:'Cylindre central',z_pin_dl:'Diamètre (mm)',z_pin_hl:'Hauteur (mm)',z_pin_cl:'Jeu (mm)',z_pin_ol:'Cylindre sur',z_pin_op:'la zone détachée',z_pin_or:'le corps restant',z_pin_h2:'<b>Cylindre central</b> : ajoute un cylindre sur l\'axe du contour (le rond central), à cheval sur la surface de coupe, de la hauteur et du diamètre choisis. Il reste solidaire de la pièce choisie ; l\'autre pièce est creusée à sa forme avec le jeu indiqué (diamètre et profondeur). La hauteur est la longueur totale, moitié de chaque côté de la coupe.',z_cone_l:'Profondeur du cône (mm)',z_umb_h:'<b>Parapluie</b> : après « Calculer le contour », un axe cyan apparaît au centre du contour avec une nervure vers chaque point. Glisse le losange au milieu d\'une nervure (le coude) pour déplacer sa jonction : le long de la nervure ou en hauteur. Glisse le rond central pour monter ou descendre le centre. La coupe suit exactement ces facettes planes, sans épaisseur de coque ; décocher pour revenir à l\'ancienne découpe. <b>Profondeur du cône</b> : au-dessus de 0 mm, le centre descend à l\'intérieur du modèle ; la pièce détachée devient un bouchon conique (large en surface, il se resserre vers l\'intérieur) et le corps garde l\'alvéole correspondante ; 0 = coupe plane. Un contour de trois points ou plus qui n\'est pas fermé est fermé par un segment droit du dernier point au premier.',z_ump:'Le contour se croise vu depuis l\'axe : déplace un point ou un coude.',z_pow:'Attraction aux plis',z_str:'Rectitude du tracé',z_pow_h:'<b>Attraction aux plis</b> : 0 = le chemin le plus court sur le maillage. Plus la valeur monte, plus le tracé est attiré par les plis et arêtes vives (jonctions, rebords) et se cale dessus. À augmenter pour suivre une jonction visible.',z_str_h:'<b>Rectitude du tracé</b> : 0 = aucune contrainte. Plus la valeur monte, plus le tracé reste proche de la coupe plane entre deux points consécutifs (une ligne droite vue de côté) au lieu de zigzaguer. À baisser si le tracé s\'écarte d\'un pli à suivre, à augmenter s\'il zigzague.',z_close:'Calculer le contour',z_pop:'Retirer le dernier point',z_wipe:'Effacer le contour',z_flip:'Inverser le côté',
+ z_depth:'Épaisseur de la pièce (mm)',z_gap:'Jeu d\'assemblage (mm, 0 = sans jeu)',z_fin:'Lissage de la jonction (mm)',z_pitch:'Résolution voxel (mm)',z_stale:'Résultat périmé ignoré : l\'analyse a changé entre-temps, relancez « Redécouper les régions ».',z_lock:'Verrouillage',z_lock0:'Aucun',z_lock3:'3 ergots + détrompeur',z_lock4:'4 ergots + détrompeur',z_lock6:'6 ergots + détrompeur',
+ z_cut:'Découper la sélection',z_undo:'Annuler',z_redo:'Rétablir',z_audit:'Contrôler les pièces',z_expl:'Vue éclatée',z_back:'Revenir à la sélection',
+ z_lay:'Disposition du 3MF',z_lay_p:'Pièces à plat, rangées sur des plateaux',z_lay_a:'Pièces assemblées (positions d\'origine)',z_col:'Une couleur par pièce (attribution des filaments)',
+ z_export:'Créer le 3MF des pièces',z_open:'Analyse du modèle…',z_cutting:'Découpe en cours…',
+ z_sel:'{n} région(s) sélectionnée(s) — {p} % de la surface. Les zones teintées sont déjà découpées : les sélectionner coupe à l\'intérieur de leur pièce.',z_none:'Aucune région sélectionnée.',
+ z_loopinfo:'{n} point(s) placé(s).',z_loopok:'Contour fermé : le côté orange ({p} % de la surface) sera détaché ; « Inverser le côté » pour l\'autre.',
+ z_cutok:'Découpe réussie : {n} pièce(s) au total. Volume {v0} → {v1} cm³ (jeu retiré : {g} mm³).',
+ z_auditok:'Contrôle : {n} pièces fermées, aucun chevauchement. Écart de volume : {d} mm³ (le jeu d\'assemblage).',
+ z_auditko:'Contrôle : anomalie — {m}',z_done:'{p} pièces — {f}',
+ z_needcut:'Découpez d\'abord une zone.',z_needpick:'Sélectionnez au moins une région.',z_needloop:'Placez au moins trois points puis calculez le contour.',
+ z_nogl:'Aucune pièce à afficher.',
+ z_merge:'Fusionner les régions',z_sub:'Subdiviser la sélection',z_reg:'Région {n}',z_cut_done:'déjà découpée',z_needtwo:'Sélectionnez au moins deux régions à fusionner.',z_needone:'Sélectionnez au moins une région à subdiviser.',
+ z_cf_h:'Valider la découpe',z_cf_a:'La pièce BLEUE représente {p} % de la surface totale.',z_cf_b:'Dimensions : {x} × {y} × {z} mm.',z_cf_c:'Épaisseur {d} mm, jeu d\'assemblage {g} mm.',z_cf_d:'Chaque zone séparée de la sélection devient sa propre pièce.',z_cf_ok:'Découper',z_cf_no:'Annuler'});
+Object.assign(T.en,{z_warn_t:'Before cutting',z_warn_1:'First click "Compute contour" (Contour points mode), then check from several angles that the white line follows the place to cut.',z_warn_2:'Once the cut is launched, it can only be corrected by undoing it or with the pencil in the list.',z_warn_skip:'Do not show this message again',z_warn_no:'Back to the contour',z_warn_ok:'Cut',z_working:'Working…',z_shr:'− Shrink',z_grw:'+ Grow',z_ostep_l:'Step (mm)',z_oreset:'Original contour',z_oval:'Offset: {v} mm',z_cl_edit:'Edit this cut',z_edited:'Cut reopened: adjust the contour (Shrink / Grow) or the settings, then cut again.',z_edited_n:' {n} dependent cut(s) were removed too.',z_in:'in Piece',z_cl_eye:'Hide / show this cut in the view',z_jn:'{n} connector(s) placed.',z_clean_h:'<b>Clean cut</b>: the piece is detached right through, along the edge of the selection, like a knife cut (flat cut surface, no shell thickness). Untick for the old shell cut, whose thickness is set with “Piece thickness”. <b>Cone depth</b>: above 0 mm the detached zone becomes a cone-shaped plug that sinks that deep into the model (the body keeps the socket); 0 = flat cut.',z_cl_h:'Cuts made',z_cl_del:'Delete this cut',z_cl_busy:'Deleting the cut…',noconn:'No connector placed: the section is too thin (or too small) for the chosen size. Reduce the size / diameter, or pick “No connector”.',ax_line:'✎ Draw a line',line_arm:'Drag a line over the model: the cut plane goes through the line, along the view direction. Rotate the view first to choose the angle. Connectors are placed like for the other cuts.',line_bad:'Line too short or plane outside the model: try again.',cut_line:'Line',m_plane:'Cut planes',m_zone:'Zone cut',z_h:'Zone cut',
+ z_intro:'Detaches a zone of the surface (picked regions or a contour traced point by point) as a separate piece, with an adjustable assembly clearance. Several successive cuts are possible.',
+ z_sens:'Region sensitivity',z_tgt:'Target region count (0 = auto)',z_seg:'Re-split regions',z_clear:'Deselect all',
+ z_mreg:'Regions (click)',z_mloop:'Contour (points)',z_mring:'Horizontal ring',z_mringv:'Vertical ring',z_mcrease:'Edge / crease',z_nocrease:'No edge or crease here: aim at the fold line.',z_hcrease:'Hover an edge or a crease of the model: the loop running through it lights up in yellow. Click to make it the contour, then pick the side to detach (Flip side) and cut. Key N: another contour through the same spot.',z_flat:'Flat cut',z_cf_flat:'Flat cut: thickness does not apply, assembly clearance {g} mm taken on the flat face of the piece.',z_addh:'+ Horizontal ring',z_addv:'+ Vertical ring',z_arc:'Delete a section',z_link:'Link two points',z_link1:'Click the first point to link.',z_link2:'Click the second point: the two points become neighbours in the outline (the order of the points between them is reversed). White dashes show the linking order, the orange dash closes the outline.',z_linked:'Points linked. Click "Compute contour" to check.',z_linked0:'These two points are already linked.',z_move:'Drag a point to move it.',cam_hint:'Left click: Rotate | Right click: Pan | Wheel: Zoom',cam_center:'Recenter view',z_rconv:'Edit as points',z_arc1:'Click the first point of the section to remove.',z_arc2:'Click the last point of the section: the points between the two (by the shortest way) are deleted. Then complete with your own points and press "Compute contour".',z_addh1:'Click on the model: a horizontal ring through that point is added as points.',z_addv1:'Click on the model: a vertical ring through that point is added as points.',z_hringv:'Click on the model: the vertical ring through that point splits the surface in two. Move it with ◀ ▶ (or the left / right arrow keys), then pick the side to detach.',z_rup:'▲ Up',z_rdn:'▼ Down',z_rlf:'◀ Left',z_rrt:'Right ▶',z_rstep:'Step (mm)',z_rposh:'Height: {p} mm',z_rposv:'Position: {p} mm',z_hring:'Click on the model: the horizontal ring through that point (for example around a wrist) splits the surface in two. Fine-tune it with ▲ ▼ (or the up / down arrow keys), then pick the side to detach with "Flip side".',z_ringinfo:'Click on the model to place a horizontal ring.',
+ z_hreg:'Click the regions to detach: a click adds or removes a region. Higher sensitivity gives smaller regions; the target count merges or spreads the regions.',
+ z_hloop:'Click at least 3 points around the zone to detach, then "Compute contour": the path follows the mesh edges and is drawn to creases.',
+ z_umb_l:'Clean cut (umbrella)',z_umb_reset:'Reset umbrella',z_ext_l:'Boolean extrusion',z_ext_dl:'Depth (mm)',z_ext_wl:'Width (%) — 0 = no boolean',z_sh_contour:'Shape: outline',z_sh_circle:'Shape: cylinder',z_sh_square:'Shape: cube (square)',z_sh_hexagon:'Shape: hexagon',z_ext_ring:'Wrap-around zone (band, leg, cuff): it is cut as a shell along its surface, the depth gives the wall thickness.',z_ext_w:'⚠ Extrusion collision: zones {n} overlap. Reduce the depth, the clearance, or cut them separately.',z_ext_h:'<b>Boolean extrusion</b>: the zone contour is drawn in cyan on the model, with its dotted copy pushed inside. Drag the dot at the bottom to push it in or pull it back (or type the depth). The zone is cut like an extrusion of the contour: straight walls along the axis, flat floor at the chosen depth; the other piece is hollowed to the same shape, with the assembly clearance set above. It is blue while the floor stays inside the model and turns red when it goes through. Replaces the umbrella while ticked.',z_segmode_l:'Region detection',z_qual_l:'Cut quality / precision',z_q0:'Standard (90,000-face mesh, 0.6 mm voxel)',z_q1:'High (180,000-face mesh, 0.4 mm voxel)',z_q2:'Maximum (400,000-face mesh, 0.25 mm voxel) — slower',z_segmode_a:'Automatic (3MF colors if any, otherwise shape)',z_segmode_k:'By 3MF colors',z_segmode_e:'By shape (edges, creases, rims: ignores colors)',z_modeused_k:'Regions detected from the 3MF colors. Choose "By shape" to split them by geometry; colors are kept on the cut pieces.',z_modeused_s:'Regions detected by shape; the 3MF colors are kept on the pieces.',z_segmode_c:'By curvature (former)',z_snap_l:'Edge snapping',z_snap_al:'Edge from (°)',z_snap_0:'Off',z_snap_1:'Low',z_snap_2:'Medium',z_snap_3:'Strong',z_snap_h:'<b>Edge snapping</b>: each placed point is pulled to the nearest sharp edge (crease, rim, an eye outline) when it is within reach; the reach is a percentage of the model size. “Edge from” is the minimum angle between two facets to count as an edge: lower it for softened edges, raise it to keep only the sharpest. It applies when a point is placed, not when it is dragged.',z_pin_l:'Central cylinder',z_pin_dl:'Diameter (mm)',z_pin_hl:'Height (mm)',z_pin_cl:'Clearance (mm)',z_pin_ol:'Cylinder on',z_pin_op:'the detached zone',z_pin_or:'the remaining body',z_pin_h2:'<b>Central cylinder</b>: adds a cylinder on the contour axis (the central dot), straddling the cut surface, with the chosen height and diameter. It stays part of the chosen piece; the other piece is hollowed to its shape with the given clearance (diameter and depth). The height is the total length, half on each side of the cut.',z_cone_l:'Cone depth (mm)',z_umb_h:'<b>Umbrella</b>: after “Compute contour”, a cyan axis appears at the center of the contour with a rib to each point. Drag the diamond in the middle of a rib (the elbow) to move its junction along the rib or up and down. Drag the central dot to raise or lower the center. The cut follows exactly these flat facets, with no shell thickness; untick to go back to the former cut. <b>Cone depth</b>: above 0 mm the center goes down inside the model, so the detached piece becomes a cone-shaped plug (wide at the surface, narrowing inward) and the body keeps the matching socket; 0 = flat cut. A contour of three points or more that is not closed is closed by a straight segment from the last point to the first.',z_ump:'The contour crosses itself seen from the axis: move a point or an elbow.',z_pow:'Crease attraction',z_str:'Path straightness',z_pow_h:'<b>Crease attraction</b>: 0 = shortest path on the mesh. Higher values pull the path towards creases and sharp edges (joints, rims) so it settles on them. Raise it to follow a visible joint.',z_str_h:'<b>Path straightness</b>: 0 = no constraint. Higher values keep the path close to the flat section between two consecutive points (a straight line seen from the side) instead of zigzagging. Lower it if the path leaves a crease you want to follow, raise it if it zigzags.',z_close:'Compute contour',z_pop:'Remove last point',z_wipe:'Clear contour',z_flip:'Flip side',
+ z_depth:'Piece thickness (mm)',z_gap:'Assembly clearance (mm, 0 = none)',z_fin:'Joint smoothing (mm)',z_pitch:'Voxel resolution (mm)',z_stale:'Outdated result ignored: the analysis changed meanwhile, run "Re-split regions" again.',z_lock:'Locking',z_lock0:'None',z_lock3:'3 studs + key',z_lock4:'4 studs + key',z_lock6:'6 studs + key',
+ z_cut:'Cut the selection',z_undo:'Undo',z_redo:'Redo',z_audit:'Check the pieces',z_expl:'Exploded view',z_back:'Back to selection',
+ z_lay:'3MF layout',z_lay_p:'Pieces laid flat, packed on plates',z_lay_a:'Assembled pieces (original positions)',z_col:'One color per piece (filament assignment)',
+ z_export:'Create the 3MF of the pieces',z_open:'Analysing the model…',z_cutting:'Cutting…',
+ z_sel:'{n} region(s) selected — {p} % of the surface. Tinted areas are already cut: selecting them cuts inside their piece.',z_none:'No region selected.',
+ z_loopinfo:'{n} point(s) placed.',z_loopok:'Contour closed: the orange side ({p} % of the surface) will be detached; "Flip side" for the other one.',
+ z_cutok:'Cut done: {n} piece(s) in total. Volume {v0} → {v1} cm³ (clearance removed: {g} mm³).',
+ z_auditok:'Check: {n} closed pieces, no overlap. Volume difference: {d} mm³ (the assembly clearance).',
+ z_auditko:'Check: problem — {m}',z_done:'{p} pieces — {f}',
+ z_needcut:'Cut a zone first.',z_needpick:'Select at least one region.',z_needloop:'Place at least three points, then compute the contour.',
+ z_nogl:'No piece to show.',
+ z_merge:'Merge regions',z_sub:'Subdivide selection',z_reg:'Region {n}',z_cut_done:'already cut',z_needtwo:'Select at least two regions to merge.',z_needone:'Select at least one region to subdivide.',
+ z_cf_h:'Confirm the cut',z_cf_a:'The BLUE piece is {p} % of the total surface.',z_cf_b:'Dimensions: {x} × {y} × {z} mm.',z_cf_c:'Thickness {d} mm, assembly clearance {g} mm.',z_cf_d:'Each separate zone of the selection becomes its own piece.',z_cf_ok:'Cut',z_cf_no:'Cancel'});
+const Z=ZM;
+Z.token=null;Z.mode='regions';Z.sel=new Set();Z.anchors=[];Z.loop=null;Z.side=0;Z.hover=-1;Z.cuts=0;Z.model=null;Z.planeModel=null;Z.pcut=null;Z.busy=false;
+const rcache=new Map();
+function hsl(h,s,l){const a=s*Math.min(l,1-l),f=n=>{const k=(n+h/30)%12;return l-a*Math.max(-1,Math.min(k-3,9-k,1))};return[Math.round(f(0)*255),Math.round(f(8)*255),Math.round(f(4)*255)]}
+function hex(c){return'#'+c.map(x=>x.toString(16).padStart(2,'0')).join('')}
+function regionRGB(r){let c=rcache.get(r);if(!c){c=hsl((r*137.508)%360,0.42,0.56);rcache.set(r,c)}return c}
+function b64u8(b){const s=atob(b),u=new Uint8Array(s.length);for(let i=0;i<s.length;i++)u[i]=s.charCodeAt(i);return u}
+function b64u16(b){const u=b64u8(b);return new Uint16Array(u.buffer,u.byteOffset,u.length>>1)}
+const $z=id=>document.getElementById(id);
+function zlabels(){
+  const m={m_plane:'m_plane',m_zone:'m_zone',z_h:'z_h',z_intro:'z_intro',z_sens_l:'z_sens',z_tgt_l:'z_tgt',z_seg:'z_seg',z_clear:'z_clear',z_mreg:'z_mreg',z_mloop:'z_mloop',z_mring:'z_mring',z_mringv:'z_mringv',z_shr:'z_shr',z_grw:'z_grw',z_ostep_l:'z_ostep_l',z_oreset:'z_oreset',z_mcrease:'z_mcrease',z_flat_l:'z_flat',z_addh:'z_addh',z_addv:'z_addv',z_arc:'z_arc',z_link:'z_link',z_rconv:'z_rconv',z_rup:'z_rup',z_rdn:'z_rdn',z_rlf:'z_rlf',z_rrt:'z_rrt',z_rstep_l:'z_rstep',z_pow_l:'z_pow',z_str_l:'z_str',z_umb_l:'z_umb_l',z_cone_l:'z_cone_l',z_pin_l:'z_pin_l',z_pin_dl:'z_pin_dl',z_pin_hl:'z_pin_hl',z_pin_cl:'z_pin_cl',z_pin_ol:'z_pin_ol',z_pin_h2:'z_pin_h2',z_snap_l:'z_snap_l',z_snap_al:'z_snap_al',z_snap_h:'z_snap_h',z_ext_l:'z_ext_l',z_ext_dl:'z_ext_dl',z_ext_wl:'z_ext_wl',z_ext_h:'z_ext_h',z_segmode_l:'z_segmode_l',z_qual_l:'z_qual_l',z_umb_reset:'z_umb_reset',z_pow_h:'z_pow_h',z_str_h:'z_str_h',z_close:'z_close',z_pop:'z_pop',z_wipe:'z_wipe',z_flip:'z_flip',
+    z_depth_l:'z_depth',z_gap_l:'z_gap',z_fin_l:'z_fin',z_pitch_l:'z_pitch',z_lock_l:'z_lock',z_cut:'z_cut',z_undo:'z_undo',z_redo:'z_redo',z_audit:'z_audit',z_lay_l:'z_lay',z_col_l:'z_col',z_merge:'z_merge',z_sub:'z_sub'};
+  for(const k in m)$z(k).textContent=t(m[k]);
+  ['z_ext_h','z_snap_h','z_pin_h2'].forEach(k=>{$z(k).innerHTML=t(k)});
+  $z('z_umb_h').innerHTML=t('z_umb_h');$z('z_pow_h').innerHTML=t('z_pow_h');$z('z_str_h').innerHTML=t('z_str_h');
+  [['z_pow_l','z_pow','z_pow'],['z_str_l','z_str','z_str']].forEach(([l,i,k])=>{const up=()=>{$z(l).textContent=t(k)+' : '+$z(i).value};up();$z(i).oninput=up});
+  [...$z('z_lay').options].forEach((o,i)=>o.textContent=t(['z_lay_p','z_lay_a'][i]));
+  [...$z('z_qual').options].forEach((o,i)=>o.textContent=t(['z_q0','z_q1','z_q2'][i]));
+  [...$z('z_lock').options].forEach((o,i)=>o.textContent=t(['z_lock0','z_lock3','z_lock4','z_lock6'][i]));
+  [...$z('z_ext_shape').options].forEach((o,i)=>o.textContent=t(['z_sh_contour','z_sh_circle','z_sh_square','z_sh_hexagon'][i]));
+  $z('z_expl').textContent=t(pieces?'z_back':'z_expl');
+  modeUi();info()}
+function modeUi(){const loop=Z.mode==='loop',ring=loop?(Z.ring||false):false,crease=loop&&!!Z.crease;$z('z_regbox').style.display=loop?'none':'';$z('z_mreg').className=loop?'':'primary';$z('z_mloop').className=loop&&!ring&&!crease?'primary':'';$z('z_mcrease').className=crease?'primary':'';$z('z_mring').className=ring==='h'?'primary':'';$z('z_mringv').className=ring==='v'?'primary':'';$z('z_loopbox').style.display=loop?'':'none';
+  $z('z_close').style.display=$z('z_pop').style.display=(ring||crease)?'none':'';(()=>{const lp=Z.mode==='loop'&&!ring,rg=Z.mode==='regions';$z('z_umbrow').style.display=(lp||rg)?'flex':'none';$z('z_umb_h').style.display=(lp||rg)?'':'none';$z('z_pinrow').style.display=(lp||rg)?'flex':'none';$z('z_snaprow').style.display=lp?'flex':'none';$z('z_extrow').style.display=(lp||rg)?'flex':'none';$z('z_ext_h').style.display=(lp||rg)?'':'none';$z('z_snap_h').style.display=lp?'':'none';[...$z('z_snap').options].forEach((op,i)=>op.textContent=t('z_snap_'+i));[...$z('z_segmode').options].forEach((op,i)=>op.textContent=t(['z_segmode_a','z_segmode_e','z_segmode_c','z_segmode_k'][i]));$z('z_pin_h2').style.display=(lp||rg)?'':'none';[...$z('z_pin_o').options].forEach((op,i)=>op.textContent=t(['z_pin_op','z_pin_or'][i]));$z('z_umb_reset').style.display=lp?'':'none';$z('z_umb_h').innerHTML=t(lp?'z_umb_h':'z_clean_h')})();(g=>{if(ring)g.style.setProperty('display','none','important');else g.style.removeProperty('display')})($z('z_pow_l').parentElement.parentElement);
+  $z('z_ptsrow').style.display=loop&&!ring&&!crease?'':'none';$z('z_arc').className=Z.delMode?'primary':'';$z('z_link').className=Z.linkMode?'primary':'';$z('z_addh').className=Z.addRing==='h'?'primary':'';$z('z_addv').className=Z.addRing==='v'?'primary':'';
+  $z('z_rnav').style.display=ring&&Z.ringPos!=null?'':'none';$z('z_rup').style.display=$z('z_rdn').style.display=ring==='h'?'':'none';$z('z_rlf').style.display=$z('z_rrt').style.display=ring==='v'?'':'none';
+  $z('z_modehint').textContent=t(ring==='h'?'z_hring':ring==='v'?'z_hringv':crease?'z_hcrease':loop?'z_hloop':'z_hreg')}
+function calcRC(){
+  const n=Z.share?Z.share.length:0;Z.rc=new Uint8Array(n);
+  if(Z.labels&&Z.consumed)for(let t=0;t<Z.labels.length;t++)if(Z.consumed[t])Z.rc[Z.labels[t]]=1}
+function renderList(){
+  const box=$z('z_list');if(!box||!Z.info)return;calcRC();
+  box.innerHTML=Z.info.map((r,i)=>{const c=regionRGB(i);return`<div class="zrow${Z.rc[i]?' cutd':''}" data-r="${i}"><i style="background:rgb(${c[0]},${c[1]},${c[2]})"></i><b>${esc(t('z_reg').replace('{n}',i+1))}</b><small>${Z.rc[i]?esc(t('z_cut_done')):r.share.toFixed(1)+' % · '+r.size.map(x=>x.toFixed(1)).join(' × ')}</small></div>`}).join('');
+  box.querySelectorAll('.zrow').forEach(el=>{const r=+el.dataset.r;
+    el.onclick=()=>{if(Z.busy)return;leaveSummary();if(Z.sel.has(r))Z.sel.delete(r);else Z.sel.add(r);paint();info()};
+    el.onmouseenter=()=>{if(Z.hover!==r){Z.hover=r;paint()}};
+    el.onmouseleave=()=>{if(Z.hover===r){Z.hover=-1;paint()}}});
+  listSel()}
+function listSel(){const box=$z('z_list');if(!box)return;box.querySelectorAll('.zrow').forEach(el=>el.classList.toggle('on',Z.sel.has(+el.dataset.r)))}
+function selDims(){
+  if(Z.mode==='loop'){const S=Z.model,P=S.pos,sd=Z.loop.side,k=Z.side+1;let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];
+    for(let t=0;t<S.n;t++)if(sd[t]===k)for(let j=0;j<9;j++){const a=j%3,v=P[t*9+j];if(v<lo[a])lo[a]=v;if(v>hi[a])hi[a]=v}
+    return{p:Z.loop.share[Z.side],d:[0,1,2].map(a=>hi[a]-lo[a])}}
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9],p=0;
+  for(const r of Z.sel){const q=Z.info[r];p+=q.share;for(let a=0;a<3;a++){if(q.lo[a]<lo[a])lo[a]=q.lo[a];if(q.hi[a]>hi[a])hi[a]=q.hi[a]}}
+  return{p,d:[0,1,2].map(a=>hi[a]-lo[a])}}
+function confirmCut(){
+  return new Promise(ok=>{
+    const sd=selDims(),dg=document.createElement('div');dg.className='zdlg';
+    const flatCut=Z.mode==='loop'&&!!Z.ring&&$z('z_flat').checked,dep=+$z('z_depth').value||6,gap=$z('z_gap').value===''?0.3:+$z('z_gap').value;
+    dg.innerHTML=`<div><h3>${esc(t('z_cf_h'))}</h3><p>${esc(t('z_cf_a').replace('{p}',sd.p.toFixed(1)))}</p><p>${esc(t('z_cf_b').replace('{x}',sd.d[0].toFixed(1)).replace('{y}',sd.d[1].toFixed(1)).replace('{z}',sd.d[2].toFixed(1)))}</p><p>${esc(flatCut?t('z_cf_flat').replace('{g}',gap):t('z_cf_c').replace('{d}',dep).replace('{g}',gap))}</p><p style="opacity:.75">${esc(t('z_cf_d'))}</p><div class="btns"><button type="button" class="primary" id="z_cf_ok">${esc(t('z_cf_ok'))}</button><button type="button" id="z_cf_no">${esc(t('z_cf_no'))}</button></div></div>`;
+    document.body.appendChild(dg);Z.confirm=true;paint();
+    const end=v=>{dg.remove();Z.confirm=false;paint();document.removeEventListener('keydown',kd);ok(v)},kd=e=>{if(e.key==='Escape')end(false);if(e.key==='Enter')end(true)};
+    document.addEventListener('keydown',kd);dg.querySelector('#z_cf_ok').onclick=()=>end(true);dg.querySelector('#z_cf_no').onclick=()=>end(false);dg.onclick=e=>{if(e.target===dg)end(false)};
+    dg.querySelector('#z_cf_ok').focus()})}
+function area(){let a=0;const S=Z.model;if(!S)return 0;for(const r of Z.sel)a+=(Z.share[r]||0);return a}
+function info(){
+  listSel();if(extOn()&&Z.mode==='regions')extFetch();const orow=$z('z_offrow');if(orow){orow.style.display=Z.mode==='loop'&&Z.loop?'flex':'none';const ov=$z('z_oval');if(ov)ov.textContent=Z.loop&&Z.loop.off?t('z_oval').replace('{v}',(Z.loop.off>0?'+':'')+Z.loop.off):''}const el=$z('z_info');if(!el)return;
+  if(Z.mode==='loop'){el.textContent=Z.loop?t('z_loopok').replace('{p}',Z.loop.share[Z.side].toFixed(1)):Z.crease?t('z_hcrease'):Z.ring?t('z_ringinfo'):Z.linkMode?t(Z.linkFirst==null?'z_link1':'z_link2'):Z.delMode?t(Z.delFirst==null?'z_arc1':'z_arc2'):Z.addRing?t('z_add'+Z.addRing+'1'):t('z_loopinfo').replace('{n}',Z.anchors.length)+(Z.anchors.length?' '+t('z_move'):'');return}
+  el.textContent=Z.sel.size?t('z_sel').replace('{n}',Z.sel.size).replace('{p}',area().toFixed(1)):t('z_none')}
+function regionEdges(S,lab){
+  if(S.edgeFor===lab&&S.edgeFlag)return S.edgeFlag;
+  const N=S.n,pos=S.pos,vid=new Map(),ids=new Int32Array(N*3),sc=1/Math.max(1e-6,Math.max(S.extent[0],S.extent[1],S.extent[2])*2e-5);
+  let V=0;for(let i=0;i<N*3;i++){const k=Math.round(pos[i*3]*sc)+','+Math.round(pos[i*3+1]*sc)+','+Math.round(pos[i*3+2]*sc);let v=vid.get(k);if(v===undefined){v=V++;vid.set(k,v)}ids[i]=v}
+  const first=new Map(),flag=new Uint8Array(N),M=V+1;
+  for(let t=0;t<N;t++)for(let e=0;e<3;e++){let a=ids[t*3+e],b=ids[t*3+(e+1)%3];if(a>b){const x=a;a=b;b=x}const k=a*M+b,o=first.get(k);
+    if(o===undefined)first.set(k,t);else if(lab[o]!==lab[t]){flag[o]=1;flag[t]=1}}
+  S.edgeFor=lab;S.edgeFlag=flag;return flag}
+function paint(){
+  const S=Z.model;if(!S||!Z.labels)return;const N=S.n;
+  if(!S.paint||S.paint.length!==N*3)S.paint=new Uint8Array(N*3);
+  const P=S.paint,lab=Z.labels,con=Z.consumed,tag=Z.tags,loop=Z.mode==='loop'&&Z.loop,sd=Z.loop?Z.loop.side:null;
+  const orange=[255,159,28],blue=[78,161,211],grey=blue,neut=blue,dim=[96,100,108],side1=orange;
+  const hov=Z.mode==='regions'&&Z.hover>=0&&!Z.sel.has(Z.hover)?Z.hover:-1,eg=hov>=0?regionEdges(S,lab):null;
+  for(let t=0;t<N;t++){let c;
+    if(con[t]&&!(Z.mode==='regions'&&Z.sel.has(lab[t]))){c=hsl(((tag[t]-1)*47+10)%360,0.35,0.4)}
+    else if(Z.confirm){const on=Z.mode==='loop'?(sd&&sd[t]===Z.side+1):Z.sel.has(lab[t]);c=on?[255,159,28]:[78,161,211]}
+    else if(Z.mode==='loop'){if(loop){c=(sd[t]===Z.side+1)?side1:(sd[t]?grey:neut)}else c=neut}
+    else{const r=lab[t];c=Z.sel.has(r)?orange:regionRGB(r);if(r===hov){c=eg[t]?[255,255,255]:[Math.min(255,c[0]*0.55+115),Math.min(255,c[1]*0.55+115),Math.min(255,c[2]*0.55+115)]}}
+    P[t*3]=c[0];P[t*3+1]=c[1];P[t*3+2]=c[2]}
+  S.paintKey=(S.paintKey||0)+1;
+  if(GL===false){const m=new Map();S.tbase=new Array(N);for(let t=0;t<N;t++){const k=P[t*3]<<16|P[t*3+1]<<8|P[t*3+2];let h=m.get(k);if(!h){h=hex([P[t*3],P[t*3+1],P[t*3+2]]);m.set(k,h)}S.tbase[t]=h}}
+  draw()}
+function metrics(){
+  const S=Z.model||model,e=S.extent,R=Math.hypot(e[0],e[1],e[2])/2*(pieces?1.25:1);
+  if(GL){const cv=GL.cv,W=cv.width,H=cv.height;return{el:cv,W,H,sc:Math.min(W,H)/2/R*0.95*VW.zoom,ox:W/2+VW.ox*W,oy:H/2+VW.oy*W,per:0.48/R}}
+  const cv=$('cv'),W=cv.width,H=cv.height;return{el:cv,W,H,sc:Math.min(W,H)/2/R*0.9*VW.zoom,ox:W/2+VW.ox*W,oy:H*0.52+VW.oy*W}}
+Z.metrics=metrics;
+function trig(){return{cy:Math.cos(VW.yaw),sy:Math.sin(VW.yaw),ce:Math.cos(VW.el),se:Math.sin(VW.el)}}
+Z.trig=trig;
+function proj(M,T,x,y,z){const x1=x*T.cy-y*T.sy,y1=x*T.sy+y*T.cy,d=y1*T.ce-z*T.se,w=1+d*(M.per||0);return[M.ox+x1*M.sc/w,M.oy-(z*T.ce+y1*T.se)*M.sc/w,d]}
+function pick(cx,cy,ref){
+  const S=Z.model;if(!S||pieces)return null;const M=metrics(),T=trig(),r=M.el.getBoundingClientRect();if(!r.width)return null;
+  const px=(cx-r.left)*(M.W/r.width),py=(cy-r.top)*(M.H/r.height),P=S.pos,N=S.n,NR=nearD();let best=-1,bz=1e30,bw=null,bs=1e30;
+  for(let t=0;t<N;t++){const o=t*9;if(Z.hm&&Z.hm[t])continue;
+    const a=proj(M,T,P[o],P[o+1],P[o+2]),b=proj(M,T,P[o+3],P[o+4],P[o+5]),c=proj(M,T,P[o+6],P[o+7],P[o+8]);
+    if((px<a[0]&&px<b[0]&&px<c[0])||(px>a[0]&&px>b[0]&&px>c[0])||(py<a[1]&&py<b[1]&&py<c[1])||(py>a[1]&&py>b[1]&&py>c[1]))continue;
+    const d=(b[1]-c[1])*(a[0]-c[0])+(c[0]-b[0])*(a[1]-c[1]);if(Math.abs(d)<1e-9)continue;
+    const w0=((b[1]-c[1])*(px-c[0])+(c[0]-b[0])*(py-c[1]))/d,w1=((c[1]-a[1])*(px-c[0])+(a[0]-c[0])*(py-c[1]))/d,w2=1-w0-w1;
+    if(w0<-1e-6||w1<-1e-6||w2<-1e-6)continue;const z=w0*a[2]+w1*b[2]+w2*c[2];if(z<NR)continue;const sc=ref==null?z:Math.abs(z-ref);
+    if(sc<bs){bs=sc;bz=z;best=t;bw=[w0,w1,w2]}}
+  if(best<0)return null;const o=best*9,h=[0,1,2].map(k=>bw[0]*P[o+k]+bw[1]*P[o+3+k]+bw[2]*P[o+6+k]);
+  return{t:best,hit:h,n:[S.nrm[best*3],S.nrm[best*3+1],S.nrm[best*3+2]]}}
+Z.overlay=function(){
+  let cv=$z('zov');
+  if(!Z.on||!Z.model){if(cv)cv.style.display='none';return}
+  if(!cv){cv=document.createElement('canvas');cv.id='zov';cv.style.cssText='position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none';$('stage').appendChild(cv)}
+  const st=$('stage'),dpr=window.devicePixelRatio||1,w=Math.round(st.clientWidth*dpr),h=Math.round(st.clientHeight*dpr);
+  if(cv.width!==w||cv.height!==h){cv.width=w;cv.height=h}cv.style.display='';
+  const ctx=cv.getContext('2d');ctx.clearRect(0,0,w,h);
+  if(pieces)return;
+  const M=metrics(),T=trig(),k=w/M.W,pt=(p)=>{const q=proj(M,T,p[0],p[1],p[2]);return[q[0]*k,q[1]*(h/M.H),q[2]]};
+  const vis=(n)=>{const ny1=n[0]*T.sy+n[1]*T.cy;return(ny1*T.ce-n[2]*T.se)<0.2};
+  if(Z.loop&&Z.loop.path){const P=Z.loop.path,Nn=Z.loop.normals;ctx.lineJoin='round';ctx.lineCap='round';
+    [[4.5,'rgba(0,0,0,.55)','rgba(0,0,0,.12)'],[2,'rgba(255,255,255,.98)','rgba(255,255,255,.25)']].forEach(([lw,c1,c2])=>{ctx.lineWidth=lw*dpr;for(let i=0;i<P.length-1;i++){const a=pt(P[i]),b=pt(P[i+1]);const v=vis(Nn[i])&&vis(Nn[i+1]);ctx.strokeStyle=v?c1:c2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}})}
+  if(Z.crease&&Z.hoverLoop){const P=Z.hoverLoop.path,Nn=Z.hoverLoop.normals;ctx.lineJoin='round';ctx.lineCap='round';
+    [[3.6,'rgba(0,0,0,.5)','rgba(0,0,0,.28)'],[1.6,'rgba(255,214,10,1)','rgba(255,214,10,.75)']].forEach(([lw,c1,c2])=>{ctx.lineWidth=lw*dpr;for(let i=0;i<P.length-1;i++){const a=pt(P[i]),b=pt(P[i+1]);const v=vis(Nn[i])&&vis(Nn[i+1]);ctx.setLineDash(v?[]:[5*dpr,4*dpr]);ctx.strokeStyle=v?c1:c2;ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}ctx.setLineDash([])})}
+  const BAD=Z.bad&&Z.bad.n===Z.anchors.length?Z.bad.a:null;
+  if(Z.mode==='loop'&&!Z.ring&&!Z.loop&&Z.anchors.length>1){const A=Z.anchors,n=A.length;ctx.save();ctx.setLineDash([6*dpr,5*dpr]);ctx.lineWidth=1.5*dpr;ctx.lineCap='round';
+    const bd=(x,y)=>BAD&&BAD.includes(x)&&BAD.includes(y);
+    for(let i=0;i<n-1;i++){const a=pt(A[i].p),b=pt(A[i+1].p);ctx.strokeStyle=bd(A[i],A[i+1])?'#ff3b30':(vis(A[i].n)&&vis(A[i+1].n))?'rgba(255,255,255,.7)':'rgba(255,255,255,.22)';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+    if(n>=3){const a=pt(A[n-1].p),b=pt(A[0].p);ctx.strokeStyle=bd(A[n-1],A[0])?'#ff3b30':'rgba(255,159,28,.9)';ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}ctx.restore()}
+  if(Z.mode==='loop'){const isHl=i=>i===Z.delFirst||i===Z.linkFirst,many=Z.anchors.length>20;Z.anchors.forEach((a,i)=>{const q=pt(a.p),v=vis(a.n);ctx.globalAlpha=v?1:0.35;ctx.beginPath();const bad=!!BAD&&BAD.includes(a);ctx.arc(q[0],q[1],(many&&!isHl(i)&&!bad?3.5:bad?9:7)*dpr,0,6.2832);ctx.fillStyle=bad?'#ff3b30':isHl(i)?'#ffd43b':'#fff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=bad?'#fff':'#e8590c';ctx.stroke();
+    if(!many||isHl(i)||bad){ctx.fillStyle=bad?'#fff':'#e8590c';ctx.font='bold '+(9*dpr)+'px system-ui';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(String(i+1),q[0],q[1]+0.5*dpr)}ctx.globalAlpha=1})}umbDraw(ctx,pt,dpr);extDraw(ctx,pt,dpr)};
+function busyOv(on,txt){let o=document.getElementById('zbusyov');if(!o){o=document.createElement('div');o.id='zbusyov';o.innerHTML='<span class="zsp"></span><b></b>';document.body.appendChild(o)}o.querySelector('b').textContent=txt||t('z_working');o.style.display=on?'flex':'none'}
+function setBusy(on,txt){busyOv(on,txt);Z.busy=on;['z_cut','z_seg','z_close','z_undo','z_redo','z_audit','z_expl'].forEach(i=>{const b=$z(i);if(b)b.disabled=on});if(txt)msg(txt,'busy');else if(!on)msg('')}
+function syncOut(){$('outcard').style.display=(Z.on&&!Z.cuts)?'none':'block';$z('z_expopt').style.display=$z('z_colrow').style.display=Z.on&&Z.cuts?'':'none';
+  const g=$('guide');if(g&&g.closest('label'))g.closest('label').style.display=Z.on?'none':'';const il=$('isl');if(il&&il.closest('label'))il.closest('label').style.display=Z.on?'none':'';$('run').textContent=t(Z.on?'z_export':'run');
+  $z('z_undo').disabled=!Z.canUndo;$z('z_redo').disabled=!Z.canRedo;$z('z_audit').disabled=!Z.cuts;$z('z_expl').disabled=!Z.cuts}
+Z.reset=function(){Z.token=null;Z.model=null;Z.planeModel=null;Z.labels=null;Z.sel=new Set();Z.anchors=[];Z.loop=null;Z.cuts=0;Z.pcut=null;Z.canUndo=Z.canRedo=false;Z.hid=null;Z.hm=null;renderCutList([]);$z('z_report')&&($z('z_report').textContent='');if(Z.on)syncOut()};
+Z.open=async function(){
+  if(!sel||Z.busy)return;const f=sel;Z.anchors=[];Z.loop=null;Z.sel=new Set();Z.token=null;
+  setBusy(true,t('z_open'));Z.anchor='z_cut';
+  try{const d=await runJob('/api/x/mesh-cut/zones',{path:f.path,detail:+$z('z_sens').value,target:+$z('z_tgt').value||0,mode:$z('z_segmode').value,quality:$z('z_qual').value});
+    if(sel!==f||!Z.on)return;Z.token=d.token;Z.share=d.share;Z.info=d.info;modeUsed(d);Z.labels=b64u16(d.labels);Z.consumed=new Uint8Array(d.faces);Z.tags=new Uint8Array(d.faces);Z.cuts=0;Z.canUndo=Z.canRedo=false;
+    if(!Z.planeModel)Z.planeModel=model;Z.model=prep(d.preview);Z.model.smooth=true;model=Z.model;pieces=null;$('pl').innerHTML='';$('exrow').style.display='none';size=d.size;showDims();
+    setBusy(false);paint();renderList();info();syncOut();zlabels();{const bn=pgBudgetNote(d.budget);if(d.note||bn)msg([d.note,bn].filter(Boolean).join(' · '),'ok')}}
+  catch(e){setBusy(false);msg(e.message,'err')}};
+function showPieces(d){
+  $('pl').innerHTML=d.pieces.map(p=>`<span class="chip"><i style="background:${esc(p.hex)}"></i>${esc(p.name)} <small>${p.size.join(' × ')} · ${(p.volume/1000).toFixed(2)} cm³</small></span>`).join('')}
+function applySummary(d){
+  Z.consumed=b64u8(d.consumed);Z.tags=b64u8(d.tags);hideMask();Z.cuts=d.cuts;Z.canUndo=d.can_undo;Z.canRedo=d.can_redo;Z.pcut=prep(d.preview);Z.pcut.smooth=true;Z.sel=new Set();Z.anchors=[];Z.loop=null;
+  showPieces(d);if(pieces){pieces=Z.pcut;draw()}paint();renderList();info();syncOut();renderCutList(d.cutlist||[])}
+function hideMask(){const c=Z.consumed,tg=Z.tags;if(!c||!Z.hid||!Z.hid.size){Z.hm=null;Z.hkey=(Z.hkey||0)+1;return}const h=new Uint8Array(c.length);for(let t=0;t<c.length;t++)if(c[t]&&Z.hid.has(tg[t]))h[t]=1;Z.hm=h;Z.hkey=(Z.hkey||0)+1}
+function toggleHide(n){Z.hid=Z.hid||new Set();const k=n%250+1;if(Z.hid.has(k))Z.hid.delete(k);else Z.hid.add(k);hideMask();renderCutList(Z.cutL||[]);draw()}
+function renderCutList(L){Z.cutL=L;const box=$z('z_cutlist');if(!box)return;box.innerHTML='';if(!L.length)return;
+  const h=document.createElement('div');h.className='hint';h.style.fontWeight='600';h.textContent=t('z_cl_h');box.appendChild(h);
+  L.forEach(c=>{const r=document.createElement('div');r.style.cssText='display:flex;align-items:center;gap:8px;margin:4px 0;padding:4px 8px;border:1px solid var(--st-border,#333);border-radius:8px';
+    r.innerHTML=`<i style="width:14px;height:14px;border-radius:4px;flex:none;background:${esc(c.hex)}"></i><span style="flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${c.src?'↳ ':''}${esc(c.name)}${c.src?' ('+esc(t('z_in'))+' '+c.src+')':''} · ${(c.volume/1000).toFixed(2)} cm³</span><button type="button" class="eye" title="${esc(t('z_cl_eye'))}">${Z.hid&&Z.hid.has(c.n%250+1)?'🙈':'👁'}</button><button type="button" class="edt" title="${esc(t('z_cl_edit'))}">✎</button><button type="button" class="del" title="${esc(t('z_cl_del'))}">✕</button>`;
+    r.querySelector('.del').onclick=()=>deleteCut(c.i);r.querySelector('.edt').onclick=()=>editCut(c.i);r.querySelector('.eye').onclick=()=>toggleHide(c.n);box.appendChild(r)})}
+function applyLoopData(d,off){
+  Z.loop={path:d.path,normals:d.normals,side:b64u8(d.side),share:d.share,off:off||0};Z.anchors=creasePts(d.path,d.normals,24);Z.cyc=true;umbInit(d.side_centers);extFromLoop();msg('');setBusy(false);modeUi();paint();info();draw()}
+async function loopOffset(delta,reset){
+  if(Z.busy||!Z.loop||Z.mode!=='loop')return;setBusy(true);
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/offset','json',{method:'POST',body:{token:Z.token,side:Z.side,delta,reset:!!reset}});applyLoopData(d,d.off)}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+const ostep=()=>Math.max(0.1,+$z('z_ostep').value||1);
+$z('z_shr').onclick=()=>loopOffset(-ostep());$z('z_grw').onclick=()=>loopOffset(ostep());$z('z_oreset').onclick=()=>loopOffset(0,true);
+function fillParams(p){
+  const sv=(id,v)=>{const e=$z(id);if(e&&v!==null&&v!==undefined)e.value=v};
+  sv('z_depth',p.depth);sv('z_gap',p.clearance);sv('z_fin',p.finish);sv('z_pitch',p.pitch);sv('z_lock',p.lock||0);sv('z_cone',p.cone||0);
+  if(p.extrude){$z('z_ext').checked=true;sv('z_ext_d',p.extrude.depth);sv('z_ext_wd',p.extrude.width);sv('z_ext_shape',p.extrude.shape)}else $z('z_ext').checked=false;
+  if(p.pin){$z('z_pin').checked=true;sv('z_pin_d',p.pin.diameter);sv('z_pin_h',p.pin.height);sv('z_pin_c',p.pin.clearance);sv('z_pin_o',p.pin.owner)}else $z('z_pin').checked=false;
+  $('joint').value='none';
+  $('joint').dispatchEvent(new Event('change'))}
+async function editCut(i){
+  if(!Z.token||Z.busy)return;setBusy(true,t('z_cl_busy'));
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/edit','json',{method:'POST',body:{token:Z.token,index:i}});
+    applySummary(d);Z.crease=false;Z.ring=false;Z.linkMode=false;Z.delMode=false;Z.addRing=null;Z.mode='loop';Z.sel=new Set();Z.side=0;fillParams(d.params||{});applyLoopData(d.loop,0);
+    msg(t('z_edited')+(d.removed>1?t('z_edited_n').replace('{n}',d.removed-1):''),'ok')}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+async function deleteCut(i){
+  if(!Z.token||Z.busy)return;setBusy(true,t('z_cl_busy'));
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/delete','json',{method:'POST',body:{token:Z.token,index:i}});setBusy(false);applySummary(d);msg('')}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+function freshLabels(d,tok){if(tok===Z.token&&Z.model&&b64u16(d.labels).length===Z.model.n)return true;setBusy(false);msg(t('z_stale'),'err');return false}
+Z.segment=async function(){
+  if(!Z.token||Z.busy)return;setBusy(true,t('z_open'));Z.anchor='z_seg';
+  const tok=Z.token;
+  try{const d=await runJob('/api/x/mesh-cut/zones/segment',{token:Z.token,detail:+$z('z_sens').value,target:+$z('z_tgt').value||0,mode:$z('z_segmode').value});
+    if(!freshLabels(d,tok))return;
+    Z.labels=b64u16(d.labels);modeUsed(d);Z.share=d.share;Z.info=d.info;Z.sel=new Set();Z.hover=-1;setBusy(false);paint();renderList();info()}
+  catch(e){setBusy(false);msg(e.message,'err')}};
+function leaveSummary(){if(pieces){pieces=null;$('exrow').style.display='none';$z('z_expl').textContent=t('z_expl');draw()}}
+function onPick(ev){
+  if(!Z.on||!Z.token||Z.busy)return;leaveSummary();const h=pick(ev.clientX,ev.clientY);if(!h)return;
+  if(Z.mode==='regions'){const r=Z.labels[h.t];if(Z.sel.has(r))Z.sel.delete(r);else Z.sel.add(r);paint();info()}
+  else if(Z.crease){if(Z.consumed[h.t])return;creaseClick(h)}
+  else if(Z.ring){if(Z.consumed[h.t])return;ringStart(h.hit)}
+  else{if(Z.consumed[h.t])return;
+    if(Z.linkMode){linkPick(h);return}
+    if(Z.delMode){delArcPick(h);return}
+    if(Z.addRing){addRingAt(h);return}
+    Z.loop=null;const a={p:h.hit,n:h.n};
+    const put=()=>{
+      if(Z.cyc&&Z.anchors.length>=3){const A=Z.anchors,d=(u,v)=>Math.hypot(u[0]-v[0],u[1]-v[1],u[2]-v[2]);let bi=0,bc=1e30;for(let i=0;i<A.length;i++){const u=A[i].p,v=A[(i+1)%A.length].p,c=d(u,a.p)+d(a.p,v)-d(u,v);if(c<bc){bc=c;bi=i}}A.splice(bi+1,0,a)}
+      else Z.anchors.push(a);
+      paint();info();draw()};
+    if(+$z('z_snap').value>0)Z.snapQ=(Z.snapQ||Promise.resolve()).then(()=>snapTo(a.p)).then(q=>{if(q)a.p=q;put()});
+    else put()}}
+async function snapTo(p){
+  if(!Z.token)return null;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/snap','json',{method:'POST',body:{token:Z.token,point:p,radius:+$z('z_snap').value,angle:+$z('z_snap_a').value||30}});return d&&d.found?d.point:null}catch(e){return null}}
+ZM.anchorAt=function(ev){
+  if(!Z.on||Z.mode!=='loop'||Z.ring||Z.delMode||Z.linkMode||Z.addRing||pieces||!Z.model||!Z.anchors.length)return-1;
+  const M=metrics(),T=trig(),r=M.el.getBoundingClientRect();if(!r.width)return-1;
+  const k=M.W/r.width,px=(ev.clientX-r.left)*k,py=(ev.clientY-r.top)*(M.H/r.height);let bi=-1,bd=12*k;
+  const see=(VW.vm||'solid')!=='solid';let bz=1e30;Z.anchors.forEach((a,i)=>{if(!see&&((a.n[0]*T.sy+a.n[1]*T.cy)*T.ce-a.n[2]*T.se)>=0.2)return;const q=proj(M,T,a.p[0],a.p[1],a.p[2]),d=Math.hypot(q[0]-px,q[1]-py);if(d<bd-0.5*k||(Math.abs(d-bd)<=0.5*k&&q[2]<bz&&d<=12*k)){bd=Math.min(d,bd);bz=q[2];bi=i}});return bi};
+ZM.movePoint=function(i,x,y){const a=Z.anchors[i];if(!a)return;Z.bad=null;let ref=null;if((VW.vm||'solid')!=='solid'){const M=metrics(),T=trig();ref=proj(M,T,a.p[0],a.p[1],a.p[2])[2]}const h=pick(x,y,ref);if(!h||Z.consumed[h.t])return;a.p=h.hit;a.n=h.n;Z.loop=null;draw()};
+
+Z.umb=null;
+function modeUsed(d){if(d&&typeof d.has_colors==='boolean'){Z.hasColors=d.has_colors;setTimeout(()=>{if(window.vcLabel)vcLabel()},0);const c=$z('z_col');if(c)c.checked=!d.has_colors}const el=$z('z_modeused');if(el)el.textContent=d&&d.mode_used==='color'?t('z_modeused_k'):(d&&d.has_colors?t('z_modeused_s'):'')}
+function extOn(){return !!(Z.on&&$z('z_ext')&&$z('z_ext').checked&&extWidth()>0&&!Z.ring&&(Z.mode==='loop'||Z.mode==='regions'))}
+const umbOK=()=>!!(Z.on&&Z.mode==='loop'&&!Z.ring&&Z.loop&&Z.umb&&Z.umb.n===Z.anchors.length&&$z('z_umb')&&$z('z_umb').checked&&!extOn());
+function extItems(){return Z.mode==='regions'?(Z.exts||[]):(Z.ext?[Z.ext]:[])}
+function extOK(){return !!(extOn()&&extItems().length>0&&extItems().every(e=>e.pts&&e.pts.length>=3&&e.mode===Z.mode)&&(Z.mode!=='loop'||Z.loop))}
+Z.ext=null;Z.exts=[];
+function extFromLoop(){
+  if(!extOn()||Z.mode!=='loop'||!Z.loop||!Z.umb)return;const dn=umbDense(),pts=dn?dn.points:Z.anchors.map(a=>a.p),C=[0,0,0];
+  pts.forEach(p=>{C[0]+=p[0]/pts.length;C[1]+=p[1]/pts.length;C[2]+=p[2]/pts.length});Z.ext={mode:'loop',pts,base:pts,N:Z.umb.N.slice(),C0:C};const wd=extWidth(),e0=Z.ext;
+  if((wd<100||extShape()!=='contour')&&Z.token){window.stellio.api('/api/x/mesh-cut/zones/contour','json',{method:'POST',body:{token:Z.token,points:pts,normal:e0.N,width:wd,shape:extShape()}}).then(r=>{if(Z.ext===e0&&r&&r.points){e0.pts=r.points;draw();extCheck()}}).catch(()=>{})}
+  draw();extCheck()}
+async function extFetch(){
+  if(!extOn()||Z.mode!=='regions'||!Z.token)return;
+  const ids=[...Z.sel].sort((a,b)=>a-b),wd=extWidth(),key=Z.token+':'+ids.join(',')+':'+wd+':'+extShape();
+  if(!ids.length){Z.exts=[];Z.extKey='';extWarn([]);draw();return}
+  if(Z.extKey===key&&Z.exts.length)return;Z.extKey=key;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/contour','json',{method:'POST',body:{token:Z.token,regions:ids,width:wd,shape:extShape()}});
+    if(Z.extKey!==key)return;const L=(d.items&&d.items.length)?d.items:[d];Z.exts=L.map(x=>({mode:'regions',extent:x.extent||0,pts:x.points,base:x.base||x.points,second:x.second||null,ring:!!x.ring,N:x.normal,C0:x.center,bad:false,coll:false}));draw();extCheck()}
+  catch(e){Z.exts=[];Z.extKey='';extWarn([]);draw();const el=$z('z_ext_w');if(el){el.style.display='';el.style.color='#ff3b30';el.style.opacity='1';el.textContent='⚠ '+((e&&e.message)||'contour impossible')}}}
+function extWarn(hits){const el=$z('z_ext_w');if(!el)return;const n=hits.length,rg=extItems().some(e=>e.ring);el.style.display=(n||rg)?'':'none';el.style.color=n?'#ff3b30':'inherit';el.style.opacity=n?'1':'.8';el.textContent=n?t('z_ext_w').replace('{n}',hits.map(h=>(h[0]+1)+'/'+(h[1]+1)).join(', ')):(rg?t('z_ext_ring'):'')}
+let extBusy=false,extQ=false;
+async function extCheck(){
+  if(!extOK()){const was=extItems().some(e=>e.bad||e.coll);extItems().forEach(e=>{e.bad=false;e.coll=false});Z.extBad=false;extWarn([]);if(was)draw();return}
+  if(extBusy){extQ=true;return}extBusy=true;const L=extItems(),d=extDepth(L[0]),gap=$z('z_gap').value===''?0.3:+$z('z_gap').value;
+  try{const r=await window.stellio.api('/api/x/mesh-cut/zones/extcheck','json',{method:'POST',body:{token:Z.token,items:L.map(e=>({points:e.base||e.pts,normal:e.N,ring:!!e.ring,depth:extDepth(e)})),depth:d,width:extWidth(),shape:extShape(),clearance:gap}});
+    if(r&&!r.error&&Array.isArray(r.inside)&&r.inside.length===L.length){const hits=r.collisions||[];L.forEach((e,i)=>{e.bad=!r.inside[i];e.coll=hits.some(h=>h[0]===i||h[1]===i)});Z.extBad=L.some(e=>e.bad);extWarn(hits);draw()}}catch(x){}
+  extBusy=false;if(extQ){extQ=false;extCheck()}}
+function extSync(){Z.extKey='';if(Z.mode==='loop')extFromLoop();else extFetch();draw()}
+function extDepth(e){return Math.max(0,+$z('z_ext_d').value||0)}
+function extShape(){const e=$z('z_ext_shape');return e&&e.value?e.value:'contour'}
+function extWidth(){const v=+$z('z_ext_wd').value;return Math.max(0,Math.min(100,isNaN(v)?100:v))}
+function extDraw(ctx,pt,dpr){
+  if(!extOK())return;
+  extItems().forEach(e=>{const d=extDepth(e);if(e.ring){ctx.save();ctx.lineJoin='round';ctx.lineWidth=2.4*dpr;ctx.strokeStyle='#2f7bff';[e.pts,e.second].forEach(L=>{if(!L)return;ctx.beginPath();L.forEach((p,i)=>{const q=pt(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke()});ctx.restore();return}const N=e.N,dp=p=>[p[0]-N[0]*d,p[1]-N[1]*d,p[2]-N[2]*d],n=e.pts.length,bad=e.bad||e.coll;
+  ctx.save();ctx.lineJoin='round';ctx.lineCap='round';
+  ctx.lineWidth=1*dpr;ctx.strokeStyle=bad?'rgba(255,59,48,.5)':'rgba(47,123,255,.5)';const st=Math.max(1,Math.round(n/14));
+  for(let k=0;k<n;k+=st){const a=pt(e.pts[k]),b=pt(dp(e.pts[k]));ctx.beginPath();ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.stroke()}
+  ctx.setLineDash([7*dpr,5*dpr]);ctx.lineWidth=2*dpr;ctx.strokeStyle=bad?'rgba(255,59,48,.95)':'rgba(47,123,255,.95)';ctx.beginPath();e.pts.forEach((p,i)=>{const q=pt(dp(p));i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();ctx.setLineDash([]);
+  ctx.lineWidth=2.4*dpr;ctx.strokeStyle=bad?'#ff3b30':'#2f7bff';ctx.beginPath();e.pts.forEach((p,i)=>{const q=pt(p);i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1])});ctx.closePath();ctx.stroke();
+  const c=pt(dp(e.C0));ctx.beginPath();ctx.arc(c[0],c[1],9*dpr,0,6.2832);ctx.fillStyle=bad?'#ff3b30':'#2f7bff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle=bad?'#5c0d08':'#0d2a66';ctx.stroke();ctx.restore()})}
+function extMove(ev,gi){
+  const q=umbCanvasPt(ev);if(!q||!extOK())return;const e=extItems()[gi||0];if(!e)return;const N=e.N,S=p=>proj(q.M,q.T,p[0],p[1],p[2]);
+  let rad=0;e.pts.forEach(p=>{rad+=Math.hypot(p[0]-e.C0[0],p[1]-e.C0[1],p[2]-e.C0[2])});rad=(rad/e.pts.length)||1;const un=rad*0.2;
+  for(let it=0;it<3;it++){const d=extDepth(e),C=[e.C0[0]-N[0]*d,e.C0[1]-N[1]*d,e.C0[2]-N[2]*d],s0=S(C),s1=S([C[0]-N[0]*un,C[1]-N[1]*un,C[2]-N[2]*un]),bx=s1[0]-s0[0],by=s1[1]-s0[1],l2=bx*bx+by*by;
+    if(l2<(0.25*q.k*8)**2)break;const nd=Math.max(0,Math.min(Math.max(400,4*rad),d+un*(((q.x-s0[0])*bx+(q.y-s0[1])*by)/l2)));$z('z_ext_d').value=Math.round(nd*10)/10}
+  draw();extCheck()}
+function umbInit(cen){const A=Z.anchors.map(a=>a.p),n=A.length;if(n<3){Z.umb=null;return}const C=[0,0,0];A.forEach(p=>{C[0]+=p[0]/n;C[1]+=p[1]/n;C[2]+=p[2]/n});
+  let N=[0,0,0];for(let i=0;i<n;i++){const a=A[i],b=A[(i+1)%n],u=[a[0]-C[0],a[1]-C[1],a[2]-C[2]],v=[b[0]-C[0],b[1]-C[1],b[2]-C[2]];N[0]+=u[1]*v[2]-u[2]*v[1];N[1]+=u[2]*v[0]-u[0]*v[2];N[2]+=u[0]*v[1]-u[1]*v[0]}
+  const l=Math.hypot(N[0],N[1],N[2])||1;N=N.map(x=>x/l);const sc=cen&&cen[Z.side];if(sc&&(sc[0]-C[0])*N[0]+(sc[1]-C[1])*N[1]+(sc[2]-C[2])*N[2]<0)N=N.map(x=>-x);
+  Z.umb={n,C0:C,N,hc:-(Math.max(0,+$z('z_cone').value||0)),rib:A.map(()=>({t:0.5,e:0})),cen}}
+function umbDense(){
+  const P0=Z.loop&&Z.loop.path,u=Z.umb;if(!P0||!u||P0.length<9)return null;
+  const P=P0.slice(0,-1),m=P.length,A=Z.anchors,n=A.length,d2=(p,q)=>(p[0]-q[0])**2+(p[1]-q[1])**2+(p[2]-q[2])**2;
+  const ai=A.map(a=>{let bi=0,bd=1e30;for(let k=0;k<m;k++){const d=d2(P[k],a.p);if(d<bd){bd=d;bi=k}}return bi});
+  for(let i=1;i<n;i++)if(ai[i]===ai[i-1])return null;
+  const rib=new Array(m);
+  for(let k=0;k<m;k++){let i=-1;for(let j=0;j<n;j++)if(ai[j]<=k&&(i<0||ai[j]>ai[i]))i=j;if(i<0){i=0;for(let j=1;j<n;j++)if(ai[j]>ai[i])i=j}
+    const nx=(i+1)%n,span=((ai[nx]-ai[i]+m)%m)||m,fr=((k-ai[i]+m)%m)/span,r0=u.rib[i],r1=u.rib[nx];rib[k]={t:r0.t+(r1.t-r0.t)*fr,e:r0.e+(r1.e-r0.e)*fr}}
+  const isA=new Set(ai);let pts=P.map(p=>p.slice());
+  for(let pass=0;pass<2;pass++){const q=pts.map(p=>p.slice());for(let k=0;k<m;k++){if(isA.has(k))continue;const a=pts[(k+m-1)%m],b=pts[(k+1)%m];for(let c=0;c<3;c++)q[k][c]=(a[c]+2*pts[k][c]+b[c])/4}pts=q}
+  const step=Math.max(1,Math.ceil(m/200)),keep=[];for(let k=0;k<m;k++)if(k%step===0||isA.has(k))keep.push(k);
+  return{points:keep.map(k=>pts[k]),ribs:keep.map(k=>rib[k])}}
+const umbC=()=>{const u=Z.umb;return[u.C0[0]+u.N[0]*u.hc,u.C0[1]+u.N[1]*u.hc,u.C0[2]+u.N[2]*u.hc]};
+function umbR(){const u=Z.umb,C=umbC();let s=0;Z.anchors.forEach(a=>{s+=Math.hypot(a.p[0]-C[0],a.p[1]-C[1],a.p[2]-C[2])});return s/Z.anchors.length||1}
+function umbH(i){const u=Z.umb,C=umbC(),P=Z.anchors[i].p,r=u.rib[i];return[C[0]+r.t*(P[0]-C[0])+r.e*u.N[0],C[1]+r.t*(P[1]-C[1])+r.e*u.N[1],C[2]+r.t*(P[2]-C[2])+r.e*u.N[2]]}
+function umbDraw(ctx,pt,dpr){if(!umbOK())return;const u=Z.umb,C=umbC(),L=umbR()*0.9,c=pt(C),a0=pt([u.C0[0]-u.N[0]*L,u.C0[1]-u.N[1]*L,u.C0[2]-u.N[2]*L]),a1=pt([u.C0[0]+u.N[0]*L,u.C0[1]+u.N[1]*L,u.C0[2]+u.N[2]*L]);
+  ctx.save();ctx.lineCap='round';ctx.setLineDash([7*dpr,5*dpr]);ctx.lineWidth=2*dpr;ctx.strokeStyle='rgba(0,229,255,.9)';ctx.beginPath();ctx.moveTo(a0[0],a0[1]);ctx.lineTo(a1[0],a1[1]);ctx.stroke();ctx.setLineDash([]);
+  Z.anchors.forEach((a,i)=>{const h=pt(umbH(i)),p=pt(a.p);ctx.lineWidth=1.6*dpr;ctx.strokeStyle='rgba(0,229,255,.85)';ctx.beginPath();ctx.moveTo(c[0],c[1]);ctx.lineTo(h[0],h[1]);ctx.lineTo(p[0],p[1]);ctx.stroke()});
+  Z.anchors.forEach((a,i)=>{const h=pt(umbH(i)),r=7*dpr;ctx.beginPath();ctx.moveTo(h[0],h[1]-r);ctx.lineTo(h[0]+r,h[1]);ctx.lineTo(h[0],h[1]+r);ctx.lineTo(h[0]-r,h[1]);ctx.closePath();ctx.fillStyle='#fff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle='#00b8d4';ctx.stroke()});
+  ctx.beginPath();ctx.arc(c[0],c[1],9*dpr,0,6.2832);ctx.fillStyle='#00e5ff';ctx.fill();ctx.lineWidth=2*dpr;ctx.strokeStyle='#004d5a';ctx.stroke();ctx.restore()}
+function umbCanvasPt(ev){const M=metrics(),r=M.el.getBoundingClientRect();if(!r.width)return null;const k=M.W/r.width;return{M,T:trig(),k,x:(ev.clientX-r.left)*k,y:(ev.clientY-r.top)*(M.H/r.height)}}
+ZM.umbAt=function(ev){if(extOK()){const q=umbCanvasPt(ev);if(!q)return null;let bi=-1,bd=11*q.k;extItems().forEach((e,i)=>{if(e.ring)return;const d=extDepth(e),c=proj(q.M,q.T,e.C0[0]-e.N[0]*d,e.C0[1]-e.N[1]*d,e.C0[2]-e.N[2]*d),h=Math.hypot(c[0]-q.x,c[1]-q.y);if(h<=bd){bd=h;bi=i}});return bi>=0?{k:'x',i:bi}:null}if(!umbOK())return null;const q=umbCanvasPt(ev);if(!q)return null;const S=p=>proj(q.M,q.T,p[0],p[1],p[2]),lim=11*q.k;
+  const c=S(umbC());if(Math.hypot(c[0]-q.x,c[1]-q.y)<=lim)return{k:'c'};
+  let bi=-1,bd=lim;Z.anchors.forEach((a,i)=>{const h=S(umbH(i)),d=Math.hypot(h[0]-q.x,h[1]-q.y);if(d<=bd){bd=d;bi=i}});return bi>=0?{k:'e',i:bi}:null};
+ZM.umbMove=function(ev,h){if(h&&h.k==='x'){extMove(ev,h.i);return}const q=umbCanvasPt(ev);if(!q||!h)return;const S=p=>proj(q.M,q.T,p[0],p[1],p[2]),u=Z.umb,R=umbR(),un=R*0.2;
+  for(let it=0;it<3;it++){
+    if(h.k==='c'){const C=umbC(),s0=S(C),s1=S([C[0]+u.N[0]*un,C[1]+u.N[1]*un,C[2]+u.N[2]*un]),bx=s1[0]-s0[0],by=s1[1]-s0[1],l2=bx*bx+by*by;if(l2<(0.25*q.k*8)**2)break;
+      u.hc+=un*(((q.x-s0[0])*bx+(q.y-s0[1])*by)/l2);u.hc=Math.max(-3*R,Math.min(3*R,u.hc))}
+    else{const i=h.i,H=umbH(i),C=umbC(),P=Z.anchors[i].p,s0=S(H),st_=S([H[0]+0.1*(P[0]-C[0]),H[1]+0.1*(P[1]-C[1]),H[2]+0.1*(P[2]-C[2])]),se=S([H[0]+u.N[0]*un,H[1]+u.N[1]*un,H[2]+u.N[2]*un]);
+      const a=st_[0]-s0[0],b=se[0]-s0[0],c2=st_[1]-s0[1],d=se[1]-s0[1],det=a*d-b*c2;if(Math.abs(det)<(0.3*q.k*8)**2*0.05)break;const dx=q.x-s0[0],dy=q.y-s0[1],al=(dx*d-b*dy)/det,be=(a*dy-c2*dx)/det;
+      const r=u.rib[i];r.t=Math.max(0.08,Math.min(0.92,r.t+0.1*al));r.e=Math.max(-3*R,Math.min(3*R,r.e+un*be))}}
+  draw()};
+ZM.refresh=function(){paint();info()};
+function viewAxis(){const cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw);return Math.abs(cy)>=Math.abs(sy)?[0,cy>=0?1:-1]:[1,sy>=0?-1:1]}
+async function ringAnchors(point,axis,pos){
+  return window.stellio.api('/api/x/mesh-cut/zones/ring','json',{method:'POST',body:{token:Z.token,point,axis,pos,anchors_only:true}})}
+async function addRingAt(h){
+  if(Z.busy)return;const k=Z.addRing,axis=k==='h'?2:viewAxis()[0];setBusy(true);
+  try{const d=await ringAnchors(h.hit,axis,h.hit[axis]),first=!Z.anchors.length;
+    d.anchors.forEach((p,i)=>Z.anchors.push({p,n:d.anchor_normals[i]}));Z.cyc=first;Z.addRing=null;Z.loop=null;msg('');setBusy(false);modeUi();paint();info();draw()}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+function linkPick(h){
+  const A=Z.anchors;if(A.length<4){msg(t('z_needloop'),'err');return}
+  let bi=0,bd=1e30;A.forEach((a,i)=>{const d=Math.hypot(a.p[0]-h.hit[0],a.p[1]-h.hit[1],a.p[2]-h.hit[2]);if(d<bd){bd=d;bi=i}});
+  if(Z.linkFirst==null){Z.linkFirst=bi;msg('');info();draw();return}
+  const n=A.length,a=Math.min(Z.linkFirst,bi),b=Math.max(Z.linkFirst,bi);Z.linkFirst=null;
+  if(a===b){info();draw();return}
+  if(b-a===1||(a===0&&b===n-1)){msg(t('z_linked0'),'err');info();draw();return}
+  A.splice(a+1,b-a,...A.slice(a+1,b+1).reverse());Z.loop=null;msg(t('z_linked'),'ok');paint();info();draw()}
+function delArcPick(h){
+  const A=Z.anchors;if(A.length<4)return;let bi=0,bd=1e30;A.forEach((a,i)=>{const d=Math.hypot(a.p[0]-h.hit[0],a.p[1]-h.hit[1],a.p[2]-h.hit[2]);if(d<bd){bd=d;bi=i}});
+  if(Z.delFirst==null){Z.delFirst=bi;info();draw();return}
+  const i=Z.delFirst,j=bi,n=A.length;Z.delFirst=null;if(i===j){info();draw();return}
+  const f=(j-i+n)%n,bk=n-f;let kept;
+  if(f<=bk){kept=[];for(let k=0;k<=bk;k++)kept.push(A[(j+k)%n])}
+  else{kept=[];for(let k=0;k<=f;k++)kept.push(A[(i+k)%n])}
+  if(kept.length<3){msg(t('z_needloop'),'err');return}
+  Z.anchors=kept;Z.cyc=false;Z.delMode=false;Z.loop=null;modeUi();paint();info();draw()}
+function ringStart(p){
+  Z.ringPt=p.slice(0,3);Z.ringSign=1;
+  if(Z.ring==='h')Z.ringAxis=2;
+  else{const cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw);if(Math.abs(cy)>=Math.abs(sy)){Z.ringAxis=0;Z.ringSign=cy>=0?1:-1}else{Z.ringAxis=1;Z.ringSign=sy>=0?-1:1}}
+  Z.ringPos=Z.ringPt[Z.ringAxis];ringRun()}
+async function ringRun(){
+  if(Z.busy){Z.ringDirty=true;return}
+  setBusy(true);Z.ringDirty=false;const pos=Z.ringPos;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/ring','json',{method:'POST',body:{token:Z.token,point:Z.ringPt,axis:Z.ringAxis,pos}});
+    Z.loop={path:d.path,normals:d.normals,side:b64u8(d.side),share:d.share};Z.anchors=[];Z.side=d.share[0]<=d.share[1]?0:1;Z.ringLo=d.lo;Z.ringHi=d.hi;if(!Z.ringDirty)Z.ringPos=d.pos;msg('');setBusy(false);ringPosTxt();modeUi();paint();info();draw()}
+  catch(e){setBusy(false);Z.loop=null;ringPosTxt();modeUi();paint();info();draw();msg(e.message,'err')}
+  if(Z.ringDirty&&Z.ring)ringRun()}
+function ringPosTxt(){const el=$z('z_rpos');if(!el)return;el.textContent=Z.ring&&Z.ringPos!=null?t(Z.ring==='h'?'z_rposh':'z_rposv').replace('{p}',(+Z.ringPos).toFixed(1)):''}
+function ringStep(dir){
+  if(!Z.on||!Z.ring||Z.ringPos==null||!Z.token)return;
+  const st=Math.max(0.1,+$z('z_rstep').value||1),np=Z.ringPos+dir*st;
+  if(Z.ringLo!=null&&(np<=Z.ringLo||np>=Z.ringHi))return;
+  Z.ringPos=np;ringPosTxt();ringRun()}
+(()=>{const st=$('stage');let dn=null,hv=0;
+  st.addEventListener('pointerdown',ev=>{dn=ev.button===0&&!CAM.noPick&&ev.target.id!=='recenter'&&ev.target.id!=='zvm'&&ev.target.id!=='zvc'?[ev.clientX,ev.clientY]:null});
+  st.addEventListener('pointerup',ev=>{if(dn&&Math.hypot(ev.clientX-dn[0],ev.clientY-dn[1])<5)onPick(ev);dn=null});
+  st.addEventListener('pointermove',ev=>{if(!Z.on||Z.mode!=='regions'||dn||hv||!Z.token||pieces)return;hv=requestAnimationFrame(()=>{hv=0;const h=pick(ev.clientX,ev.clientY),r=h?Z.labels[h.t]:-1;if(r!==Z.hover){Z.hover=r;paint()}})});
+  st.addEventListener('pointerleave',()=>{if(Z.hover!==-1){Z.hover=-1;if(Z.on&&Z.token)paint()}})})();
+function setMode(m){
+  setLineArm(false);
+  {const was=Z.on,nowZ=m==='zone';if(was!==nowZ||!Z.jinit){Z.jv=Z.jv||{};Z.jv[was?'zone':'plane']=$('joint').value;Z.jinit=1;const slot=nowZ?$z('z_connslot'):$z('connslot_plane');slot.appendChild($z('connbox'));$('joint').value=nowZ?'none':(Z.jv.plane||'none');$('joint').dispatchEvent(new Event('change'))}}
+  Z.on=m==='zone';$z('planebox').style.display=Z.on?'none':'';$z('zonebox').style.display=Z.on?'':'none';
+  $z('m_plane').className=Z.on?'':'primary';$z('m_zone').className=Z.on?'primary':'';
+  if(Z.on){if(sel&&!Z.token)Z.open();else if(Z.model){model=Z.model;paint()}if(!sel)msg('');}
+  else{if(Z.planeModel)model=Z.planeModel;pieces=null;$('pl').innerHTML='';$('exrow').style.display='none';if(Z.model&&Z.model.paint){Z.model.paint=null}draw()}
+  syncOut();zlabels();draw()}
+$z('m_plane').onclick=()=>{if(Z.on)setMode('plane')};$z('m_zone').onclick=()=>{if(!Z.on)setMode('zone')};
+$z('z_mreg').onclick=()=>{Z.mode='regions';Z.ring=false;Z.crease=false;Z.hoverLoop=null;ringPosTxt();modeUi();info();paint()};
+$z('z_mloop').onclick=()=>{Z.linkMode=false;Z.linkFirst=null;Z.mode='loop';Z.ring=false;Z.crease=false;Z.hoverLoop=null;Z.delMode=false;Z.addRing=null;Z.sel=new Set();Z.loop=null;modeUi();info();paint();draw()};
+function creasePts(path,norms,n){const L=path.length-1,k=Math.max(3,Math.min(n,L)),out=[];for(let i=0;i<k;i++){const j=Math.floor(i*L/k);out.push({p:path[j],n:norms[j]})}return out}
+async function creaseClick(h){
+  if(Z.busy)return;setBusy(true);
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/crease','json',{method:'POST',body:{token:Z.token,point:h.hit,commit:true,alt:Z.creaseAlt||0}});
+    if(!d.path){setBusy(false);msg(t('z_nocrease'),'err');return}
+    Z.crease=false;Z.hoverLoop=null;Z.creaseAlt=0;Z.loop={path:d.path,normals:d.normals,side:b64u8(d.side),share:d.share};Z.anchors=creasePts(d.path,d.normals,24);Z.cyc=true;Z.side=d.share[0]<=d.share[1]?0:1;umbInit(d.side_centers);extFromLoop();msg('');setBusy(false);modeUi();paint();info();draw()}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+function nearPath(P,q,tol){const t2=tol*tol;for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],ux=b[0]-a[0],uy=b[1]-a[1],uz=b[2]-a[2],l2=ux*ux+uy*uy+uz*uz;let u=l2>0?((q[0]-a[0])*ux+(q[1]-a[1])*uy+(q[2]-a[2])*uz)/l2:0;u=Math.max(0,Math.min(1,u));const dx=a[0]+u*ux-q[0],dy=a[1]+u*uy-q[1],dz=a[2]+u*uz-q[2];if(dx*dx+dy*dy+dz*dz<=t2)return true}return false}
+let creaseBusy=false,creasePend=null;
+async function creaseHover(h){
+  Z.creaseHit=h;if(creaseBusy){creasePend=h;return}creaseBusy=true;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/crease','json',{method:'POST',body:{token:Z.token,point:h.hit,commit:false,alt:Z.creaseAlt||0}});
+    if(Z.crease)Z.hoverLoop=d.path?{path:d.path,normals:d.normals}:null}
+  catch(e){if(Z.crease)Z.hoverLoop=null}
+  creaseBusy=false;if(Z.on)draw();
+  if(creasePend){const p=creasePend;creasePend=null;if(Z.crease&&!Z.busy)creaseHover(p)}}
+(()=>{const st=$('stage');let tm=0;
+  st.addEventListener('pointermove',ev=>{if(!Z.on||!Z.crease||Z.busy||!Z.token||pieces||ev.buttons)return;if(tm)return;tm=setTimeout(()=>{tm=0;if(!Z.crease)return;const h=pick(ev.clientX,ev.clientY);if(h&&!Z.consumed[h.t]){if(Z.hoverLoop&&!Z.creaseAlt&&nearPath(Z.hoverLoop.path,h.hit,0.7)){Z.creaseHit=h;return}if(Z.creaseAt&&Math.hypot(ev.clientX-Z.creaseAt[0],ev.clientY-Z.creaseAt[1])>14){Z.creaseAlt=0;Z.creaseAt=null}Z.creasePos=[ev.clientX,ev.clientY];creaseHover(h)}else if(Z.hoverLoop){Z.hoverLoop=null;draw()}},20)});
+  st.addEventListener('pointerleave',()=>{if(Z.hoverLoop){Z.hoverLoop=null;if(Z.on)draw()}})})();
+const ringMode=k=>{Z.crease=false;Z.hoverLoop=null;Z.linkMode=false;Z.linkFirst=null;Z.mode='loop';Z.ring=k;Z.cyc=false;Z.delMode=false;Z.addRing=null;Z.delFirst=null;Z.sel=new Set();Z.anchors=[];Z.loop=null;Z.ringPos=null;ringPosTxt();modeUi();info();paint();draw()};
+$z('z_mcrease').onclick=()=>{ringMode(false);Z.crease=true;modeUi();info();draw()};
+$z('z_mring').onclick=()=>ringMode('h');$z('z_mringv').onclick=()=>ringMode('v');
+$z('z_addh').onclick=()=>{Z.addRing=Z.addRing==='h'?null:'h';Z.delMode=false;Z.delFirst=null;Z.linkMode=false;Z.linkFirst=null;modeUi();info()};
+$z('z_addv').onclick=()=>{Z.addRing=Z.addRing==='v'?null:'v';Z.delMode=false;Z.delFirst=null;Z.linkMode=false;Z.linkFirst=null;modeUi();info()};
+$z('z_arc').onclick=()=>{Z.delMode=!Z.delMode;Z.delFirst=null;Z.addRing=null;Z.linkMode=false;Z.linkFirst=null;modeUi();info();draw()};
+$z('z_link').onclick=()=>{Z.linkMode=!Z.linkMode;Z.linkFirst=null;Z.delMode=false;Z.delFirst=null;Z.addRing=null;msg('');modeUi();info();draw()};
+$z('z_rconv').onclick=async()=>{
+  if(Z.busy||Z.ringPos==null)return;setBusy(true);
+  try{const d=await ringAnchors(Z.ringPt,Z.ringAxis,Z.ringPos);
+    Z.anchors=d.anchors.map((p,i)=>({p,n:d.anchor_normals[i]}));Z.ring=false;Z.ringPos=null;ringPosTxt();Z.cyc=true;Z.loop=null;Z.delMode=false;Z.addRing=null;Z.delFirst=null;msg('');setBusy(false);modeUi();paint();info();draw()}
+  catch(e){setBusy(false);msg(e.message,'err')}};
+$z('z_rup').onclick=()=>ringStep(1);$z('z_rdn').onclick=()=>ringStep(-1);
+$z('z_rrt').onclick=()=>ringStep(Z.ringSign);$z('z_rlf').onclick=()=>ringStep(-Z.ringSign);
+document.addEventListener('keydown',e=>{
+  if(Z.on&&Z.crease&&Z.creaseHit&&(e.key==='n'||e.key==='N')&&!(e.target.closest&&e.target.closest('input,select,textarea'))){e.preventDefault();Z.creaseAlt=(Z.creaseAlt||0)+1;Z.creaseAt=Z.creasePos||null;creaseHover(Z.creaseHit);return}
+  if(!Z.on||!Z.ring||Z.ringPos==null||e.target.closest&&e.target.closest('input,select,textarea'))return;
+  const k=e.key;if(Z.ring==='h'&&(k==='ArrowUp'||k==='ArrowDown')){e.preventDefault();ringStep(k==='ArrowUp'?1:-1)}
+  else if(Z.ring==='v'&&(k==='ArrowLeft'||k==='ArrowRight')){e.preventDefault();ringStep((k==='ArrowRight'?1:-1)*Z.ringSign)}});
+$z('z_clear').onclick=()=>{Z.sel=new Set();Z.anchors=[];Z.loop=null;paint();info()};
+$z('z_seg').onclick=()=>Z.segment();
+async function relabel(path,ids){
+  if(!Z.token||Z.busy)return;setBusy(true);const tok=Z.token;
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/'+path,'json',{method:'POST',body:{token:Z.token,regions:ids}});
+    if(!freshLabels(d,tok))return;
+    Z.labels=b64u16(d.labels);Z.share=d.share;Z.info=d.info;Z.sel=new Set(d.selected||[]);Z.hover=-1;setBusy(false);paint();renderList();info()}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+$z('z_merge').onclick=()=>{if(Z.sel.size<2)return msg(t('z_needtwo'),'err');msg('');relabel('merge',[...Z.sel])};
+$z('z_sub').onclick=()=>{if(!Z.sel.size)return msg(t('z_needone'),'err');msg('');relabel('subdivide',[...Z.sel])};
+document.addEventListener('keydown',e=>{
+  if(!Z.on||Z.busy||!(e.ctrlKey||e.metaKey)||(e.target.closest&&e.target.closest('input,select,textarea')))return;
+  const k=e.key.toLowerCase();
+  if(k==='z'&&!e.shiftKey){e.preventDefault();if(Z.anchors&&Z.anchors.length&&!Z.ring)$z('z_pop').click();else if(Z.canUndo)undo(false)}
+  else if(k==='y'||(k==='z'&&e.shiftKey)){e.preventDefault();if(Z.canRedo)undo(true)}});
+$z('z_umb').onchange=()=>{draw()};$z('z_ext').onchange=()=>{extSync()};$z('z_ext_d').oninput=()=>{draw();extCheck()};$z('z_ext_wd').oninput=()=>{clearTimeout(Z.extWt);Z.extWt=setTimeout(extSync,250)};$z('z_qual').onchange=()=>{$z('z_pitch').value={standard:0.6,high:0.4,max:0.25}[$z('z_qual').value]||0.6};
+$z('z_ext_shape').onchange=()=>{clearTimeout(Z.extWt);Z.extWt=setTimeout(extSync,50)};$z('z_cone').onchange=()=>{if(Z.umb){Z.umb.hc=-(Math.max(0,+$z('z_cone').value||0));draw()}};$z('z_umb_reset').onclick=()=>{$z('z_cone').value=0;if(Z.umb){Z.umb.hc=0;Z.umb.rib.forEach(r=>{r.t=0.5;r.e=0});draw()}};
+$z('z_pop').onclick=()=>{Z.linkFirst=null;Z.anchors.pop();Z.loop=null;Z.delFirst=null;paint();info();draw()};
+$z('z_wipe').onclick=()=>{Z.crease=false;Z.hoverLoop=null;Z.linkMode=false;Z.linkFirst=null;Z.anchors=[];Z.loop=null;Z.ringPos=null;Z.cyc=false;Z.delMode=false;Z.addRing=null;Z.delFirst=null;ringPosTxt();modeUi();paint();info();draw()};
+$z('z_flip').onclick=()=>{if(!Z.loop)return;Z.side=1-Z.side;if(Z.ext&&Z.ext.mode==='loop')Z.ext.N=Z.ext.N.map(x=>-x);paint();info();draw()};
+$z('z_close').onclick=async()=>{
+  if(Z.anchors.length<3)return msg(t('z_needloop'),'err');if(Z.busy)return;setBusy(true);
+  Z.bad=null;try{const d=await window.stellio.api('/api/x/mesh-cut/zones/loop','json',{method:'POST',body:{token:Z.token,points:Z.anchors.map(a=>a.p),power:+$z('z_pow').value,straight:+$z('z_str').value}});
+    Z.loop={path:d.path,normals:d.normals,side:b64u8(d.side),share:d.share};Z.anchors=d.anchors.map((p,i)=>({p,n:d.anchor_normals[i]}));Z.side=d.share[0]<=d.share[1]?0:1;umbInit(d.side_centers);extFromLoop();msg('');setBusy(false);paint();info();draw()}
+  catch(e){setBusy(false);const mk=/⟦(\d+),(\d+)⟧/.exec(e.message||'');if(mk){const a=Z.anchors[+mk[1]-1],b=Z.anchors[+mk[2]-1];if(a&&b)Z.bad={a:[a,b],n:Z.anchors.length}}msg(String(e.message).replace(/\s*⟦[^⟧]*⟧/,''),'err');draw()}};
+function cutWarn(){
+  try{if(localStorage.getItem('zcutwarn')==='0')return Promise.resolve(true)}catch(e){}
+  return new Promise(res=>{const dg=document.createElement('div');dg.className='zdlg';const bx=document.createElement('div');
+    bx.innerHTML='<h3></h3><p class="zw1"></p><p class="zw2"></p><label class="chk" style="margin-top:10px"><input type="checkbox" class="zwskip"><span class="zw3"></span></label><div class="btns"><button type="button" class="zwno"></button><button type="button" class="primary zwok"></button></div>';
+    bx.querySelector('h3').textContent=t('z_warn_t');bx.querySelector('.zw1').textContent=t('z_warn_1');bx.querySelector('.zw2').textContent=t('z_warn_2');bx.querySelector('.zw3').textContent=t('z_warn_skip');
+    bx.querySelector('.zwno').textContent=t('z_warn_no');bx.querySelector('.zwok').textContent=t('z_warn_ok');dg.appendChild(bx);
+    const done=v=>{try{if(v&&bx.querySelector('.zwskip').checked)localStorage.setItem('zcutwarn','0')}catch(e){}dg.remove();document.removeEventListener('keydown',esc,true);res(v)},esc=e=>{if(e.key==='Escape'){e.stopPropagation();done(false)}};
+    bx.querySelector('.zwno').onclick=()=>done(false);bx.querySelector('.zwok').onclick=()=>done(true);document.addEventListener('keydown',esc,true);document.body.appendChild(dg);bx.querySelector('.zwno').focus()})}
+$z('z_cut').onclick=async()=>{
+  if(!Z.token||Z.busy)return;if(Z.mode==='loop'&&!(await cutWarn()))return;const body={token:Z.token,depth:+$z('z_depth').value||6,clearance:$z('z_gap').value===''?0.3:+$z('z_gap').value,finish:+$z('z_fin').value||0,pitch:+$z('z_pitch').value||0.6,lock:+$z('z_lock').value||0,flat:!!$z('z_flat').checked};
+  if(Z.mode==='loop'){if(!Z.loop&&Z.anchors.length>=3)await $z('z_close').onclick();if(!Z.loop){if(Z.anchors.length<3)msg(t('z_needloop'),'err');return}body.source='loop';body.side=Z.side;if(umbOK()){const um=Z.umb;body.umbrella={points:Z.anchors.map(a=>a.p),center:umbC(),normal:um.N,ribs:um.rib.map(r=>({t:r.t,e:r.e}))};const dn=umbDense();if(dn){const fb={points:body.umbrella.points,ribs:body.umbrella.ribs};body.umbrella.points=dn.points;body.umbrella.ribs=dn.ribs;body.umbrella.fallback=fb}}}
+  else{if(!Z.sel.size)return msg(t('z_needpick'),'err');body.source='regions';body.regions=[...Z.sel];body.clean=!!$z('z_umb').checked;body.cone=+$z('z_cone').value||0}
+  if(extOn()){body.extrude={depth:extDepth(),width:extWidth(),shape:extShape()};if(Z.mode==='loop'&&Z.ext&&Z.ext.mode==='loop'){body.extrude.points=Z.ext.base||Z.ext.pts;body.extrude.normal=Z.ext.N}delete body.umbrella;body.clean=false}
+  if($z('z_pin').checked)body.pin={diameter:+$z('z_pin_d').value||10,height:+$z('z_pin_h').value||16,clearance:$z('z_pin_c').value===''?0.2:+$z('z_pin_c').value,owner:$z('z_pin_o').value};
+  if($('joint').value!=='none')body.joint={mode:$('joint').value,shape:$('shape').value,size:+$('csize').value||8,length:+$('clen').value||8,clearance:$('cclr').value===''?0.2:+$('cclr').value,magnet_depth:+$('md').value||3};
+  if(!await confirmCut())return;
+  setBusy(true,t('z_cutting'));Z.anchor='z_cut';
+  try{const d=await runJob('/api/x/mesh-cut/zones/cut',body);setBusy(false);applySummary(d);
+    msg(t('z_cutok').replace('{n}',d.pieces.length).replace('{v0}',(d.original_volume/1000).toFixed(2)).replace('{v1}',(d.total_volume/1000).toFixed(2)).replace('{g}',(d.cut.removed_gap_mm3).toFixed(0))+(body.joint?' '+(d.cut.joints?t('z_jn').replace('{n}',d.cut.joints):t('noconn')):''),'ok');$z('z_report').textContent=''}
+  catch(e){setBusy(false);msg(e.message,'err')}};
+async function undo(redo){
+  if(!Z.token||Z.busy)return;setBusy(true);
+  try{const d=await window.stellio.api('/api/x/mesh-cut/zones/undo','json',{method:'POST',body:{token:Z.token,redo}});setBusy(false);applySummary(d);msg('')}
+  catch(e){setBusy(false);msg(e.message,'err')}}
+$z('z_undo').onclick=()=>undo(false);$z('z_redo').onclick=()=>undo(true);
+$z('z_audit').onclick=async()=>{
+  if(!Z.cuts)return msg(t('z_needcut'),'err');if(Z.busy)return;setBusy(true,t('z_open'));Z.anchor='z_audit';
+  try{const d=await runJob('/api/x/mesh-cut/zones/audit',{token:Z.token,deep:true});setBusy(false);
+    const bad=d.parts.filter(p=>!p.closed).map(p=>p.name).concat(d.overlaps.map(o=>o.a+' / '+o.b));
+    $z('z_report').textContent=d.ok?t('z_auditok').replace('{n}',d.parts.length).replace('{d}',Math.abs(d.delta_volume).toFixed(1)):t('z_auditko').replace('{m}',bad.join(', '));
+    $z('z_report').style.color=d.ok?'':'var(--st-danger,#e5484d)'}
+  catch(e){setBusy(false);msg(e.message,'err')}};
+$z('z_expl').onclick=()=>{
+  if(!Z.pcut)return msg(t('z_needcut'),'err');
+  if(pieces){pieces=null;$('exrow').style.display='none'}else{pieces=Z.pcut;$('exrow').style.display='block'}
+  $z('z_expl').textContent=t(pieces?'z_back':'z_expl');draw()};
+Z.exportRun=async function(){
+  if(!Z.token||!Z.cuts)return msg(t('z_needcut'),'err');if(Z.busy)return;
+  msg(t('busy'),'busy');$('run').disabled=true;Z.anchor='run';
+  try{const d=await runJob('/api/x/mesh-cut/zones/export',Object.assign(body(),{token:Z.token,layout:$z('z_lay').value,colors:$z('z_col').checked,force_piece_colors:!!(Z.hasColors&&$z('z_col').checked)}));
+    const m=$('msg');m.className='finished';m.innerHTML='';const k=document.createElement('div');k.className='tick';k.textContent='✓';const w=document.createElement('div');
+    const b=document.createElement('b');b.textContent=t('fin')+' — '+t('z_done').replace('{p}',d.piece_count).replace('{f}',d.output_filename);w.appendChild(b);
+    if(d.too_big){const sm=document.createElement('small');sm.style.display='block';sm.textContent=t('big');w.appendChild(sm)}
+    m.appendChild(k);m.appendChild(w);m.style.display='flex';try{m.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
+  catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
+document.addEventListener('stellio-ready',()=>{zlabels();syncOut()});
+(()=>{const IDS={t_intro:'t_title',z_intro:'z_h',z_modeused:'z_segmode_l',z_modehint:'z_mreg',z_snap_h:'z_snaprow',z_ext_h:'z_extrow',z_pow_h:'z_pow_l',z_str_h:'z_str_l'},btns=[];
+  const fr=()=>((window.stellio&&window.stellio.lang)||'fr').slice(0,2)==='fr';
+  function open(el){const dg=document.createElement('div');dg.className='zdlg zhelp';const bx=document.createElement('div'),hd=document.createElement('h3'),bd=document.createElement('div'),bt=document.createElement('div'),ok=document.createElement('button');
+    hd.textContent=fr()?'Aide':'Help';bd.className='zbody';bd.innerHTML=el.innerHTML;bt.className='btns';ok.type='button';ok.className='primary';ok.textContent=fr()?'Fermer':'Close';bt.appendChild(ok);bx.append(hd,bd,bt);dg.appendChild(bx);
+    const close=()=>{dg.remove();document.removeEventListener('keydown',esc,true)},esc=e=>{if(e.key==='Escape'){e.stopPropagation();close()}};
+    ok.onclick=close;dg.onclick=e=>{if(e.target===dg)close()};document.addEventListener('keydown',esc,true);document.body.appendChild(dg);ok.focus()}
+  const host=id=>{const x=$z(IDS[id]);return x&&(id==='z_modehint'?x.parentNode:x)};
+  Object.keys(IDS).forEach(id=>{const el=$z(id),tg=host(id);if(!el||!tg)return;const b=document.createElement('button');b.type='button';b.className='zq';b.textContent='?';b.onclick=()=>open(el);el.classList.add('zsrc');if(id==='z_modehint'){b.style.margin='0 6px 0 0';tg.insertBefore(b,tg.firstChild)}else tg.appendChild(b);btns.push([b,el,id])});
+  let raf=0;const sync=()=>{raf=0;btns.forEach(([b,el,id])=>{const tg=host(id);if(tg&&b.parentNode!==tg){if(id==='z_modehint')tg.insertBefore(b,tg.firstChild);else tg.appendChild(b)}const hide=el.style.display==='none'||!el.textContent.trim();const want=hide?'none':'';if(b.style.display!==want)b.style.display=want;const ti=fr()?'Aide':'Help';if(b.title!==ti){b.title=ti;b.setAttribute('aria-label',ti)}})};
+  const mo=new MutationObserver(()=>{if(!raf)raf=requestAnimationFrame(sync)});
+  mo.observe(document.body,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['style']});sync()})();
+
+zlabels();
+})();
+function navCube(o){
+  const S=96,dpr=window.devicePixelRatio||1,host=o.host;
+  const lg=()=>((window.stellio&&window.stellio.lang)||'fr').slice(0,2),NM=()=>lg()==='fr'?{z:'Dessus',nz:'Dessous',ny:'Face',y:'Arrière',x:'Droite',nx:'Gauche',home:'Vue initiale'}:{z:'Top',nz:'Bottom',ny:'Front',y:'Back',x:'Right',nx:'Left',home:'Home view'};
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  const box=document.createElement('div'),cv=document.createElement('canvas'),hb=document.createElement('button');
+  const pos=o.pos||'tr';
+  box.style.cssText='position:absolute;z-index:6;width:'+S+'px;display:flex;flex-direction:column;align-items:center;gap:2px;'+(pos[0]==='t'?'top:'+(8+(o.dy||0))+'px;':'bottom:'+(8+(o.dy||0))+'px;')+(pos[1]==='r'?'right:8px;':'left:8px;');
+  cv.width=S*dpr;cv.height=S*dpr;cv.style.cssText='width:'+S+'px;height:'+S+'px;touch-action:none;cursor:pointer';
+  hb.type='button';hb.textContent='\u2302';
+  hb.style.cssText='width:26px;height:22px;padding:0;font-size:14px;line-height:1;border-radius:6px;border:1px solid var(--st-border,#555);background:var(--st-card,rgba(30,30,30,.7));color:var(--st-text,#ddd);cursor:pointer';
+  box.appendChild(cv);box.appendChild(hb);host.appendChild(box);
+  ['pointerdown','pointermove','pointerup','wheel','click','dblclick','contextmenu'].forEach(e=>box.addEventListener(e,ev=>ev.stopPropagation()));
+  const ctx=cv.getContext('2d'),AX=[[1,0,0],[0,1,0],[0,0,1]],K=S*0.27,C=S/2;
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+  const FACES=[];
+  for(let i=0;i<3;i++)for(const s of[1,-1]){const e=AX[i].map(v=>v*s),a=AX[(i+1)%3],b=AX[(i+2)%3];
+    const key=(s<0?'n':'')+'xyz'[i];FACES.push({e,a,b,key})}
+  let hover=null,last=null,anim=null,down=null;
+  function basis(){const n=nrm(o.getN());let r=[-n[1],n[0],0];if(Math.hypot(r[0],r[1])<1e-6)r=[1,0,0];r=nrm(r);const u=cross(n,r);return{n,r,u}}
+  const proj=(B,p)=>[C+dot(p,B.r)*K,C-dot(p,B.u)*K];
+  function cells(B){const out=[];FACES.forEach(f=>{const d=dot(f.e,B.n);if(d<=0.02)return;out.push({f,d})});out.sort((a,b)=>a.d-b.d);return out}
+  function locate(B,x,y){const vis=cells(B).reverse();for(const {f} of vis){const p0=proj(B,f.e),A=proj(B,f.e.map((v,i)=>v+f.a[i])),Bp=proj(B,f.e.map((v,i)=>v+f.b[i]));
+    const ax=A[0]-p0[0],ay=A[1]-p0[1],bx=Bp[0]-p0[0],by=Bp[1]-p0[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-6)continue;
+    const dx=x-p0[0],dy=y-p0[1],u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;
+    if(Math.abs(u)<=1&&Math.abs(v)<=1){const cu=u<-1/3?-1:u>1/3?1:0,cv=v<-1/3?-1:v>1/3?1:0;return{f,cu,cv}}}return null}
+  function colors(){const cs=getComputedStyle(host),g=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;return{acc:g('--st-accent','#4ea1d3'),txt:g('--st-text','#e8e9eb'),line:g('--st-border','#666')}}
+  function render(){const B=basis(),col=colors(),N=NM();hb.title=N.home;hb.setAttribute('aria-label',N.home);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);ctx.lineJoin='round';
+    cells(B).forEach(({f,d})=>{const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>proj(B,f.e.map((v,i)=>v+s*f.a[i]+t*f.b[i])));
+      ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+      ctx.fillStyle='rgba(120,128,140,'+(0.28+0.3*d).toFixed(2)+')';ctx.fill();
+      if(hover&&hover.f===f){
+        const lo=s=>s<0?-1:s>0?1/3:-1/3,hi=s=>s<0?-1/3:s>0?1:1/3;
+        const u0=lo(hover.cu),u1=hi(hover.cu),v0=lo(hover.cv),v1=hi(hover.cv);
+        const hq=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([s,t])=>proj(B,f.e.map((v,i)=>v+s*f.a[i]+t*f.b[i])));
+        ctx.beginPath();hq.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=col.acc;ctx.globalAlpha=0.85;ctx.fill();ctx.globalAlpha=1}
+      ctx.strokeStyle=col.line;ctx.lineWidth=1;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+      ctx.globalAlpha=0.35;ctx.beginPath();[-1/3,1/3].forEach(s=>{const a=proj(B,f.e.map((v,i)=>v+s*f.a[i]-f.b[i])),b=proj(B,f.e.map((v,i)=>v+s*f.a[i]+f.b[i])),c=proj(B,f.e.map((v,i)=>v-f.a[i]+s*f.b[i])),e=proj(B,f.e.map((v,i)=>v+f.a[i]+s*f.b[i]));ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(e[0],e[1])});ctx.stroke();ctx.globalAlpha=1;
+      if(d>0.5){const m=proj(B,f.e);ctx.fillStyle=col.txt;ctx.font='600 '+Math.round(9+3*d)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(N[f.key],m[0],m[1])}})}
+  function tick(){const n=o.getN(),k=n.map(v=>v.toFixed(3)).join()+'|'+(hover?hover.f.key+hover.cu+hover.cv:'')+'|'+lg();if(k!==last){last=k;render()}requestAnimationFrame(tick)}
+  function go(target){const from=nrm(o.getN()),to=nrm(target),t0=performance.now(),dur=240;anim=t0;
+    const step=now=>{if(anim!==t0)return;let t=Math.min(1,(now-t0)/dur);t=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      let v=[0,1,2].map(i=>from[i]*(1-t)+to[i]*t);if(Math.hypot(v[0],v[1],v[2])<0.2)v=to;o.setN(nrm(v));if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  const pt=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+  cv.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,moved:false};cv.setPointerCapture(ev.pointerId);anim=null});
+  cv.addEventListener('pointermove',ev=>{const p=pt(ev);if(down){const dx=ev.clientX-down.lx,dy=ev.clientY-down.ly;if(Math.abs(ev.clientX-down.x)+Math.abs(ev.clientY-down.y)>4)down.moved=true;if(down.moved){o.drag(dx,dy);down.lx=ev.clientX;down.ly=ev.clientY;hover=null}return}hover=locate(basis(),p[0],p[1])});
+  cv.addEventListener('pointerleave',()=>{hover=null});
+  cv.addEventListener('pointerup',ev=>{const d=down;down=null;if(d&&!d.moved){const p=pt(ev),h=locate(basis(),p[0],p[1]);if(h)go(h.f.e.map((v,i)=>v+h.cu*h.f.a[i]+h.cv*h.f.b[i]))}});
+  hb.addEventListener('click',()=>{anim=null;o.home()});
+  requestAnimationFrame(tick);
+  return{box,destroy(){box.remove()}}}
+;(()=>{navCube({host:$('stage'),pos:'tl',getN:()=>{const cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),ce=Math.cos(VW.el),se=Math.sin(VW.el);return[-sy*ce,-cy*ce,se]},
+ setN:n=>{VW.el=Math.max(-1.5,Math.min(1.5,Math.asin(Math.max(-1,Math.min(1,n[2])))));if(Math.hypot(n[0],n[1])>1e-3)VW.yaw=Math.atan2(-n[0],-n[1]);draw()},
+ drag:(dx,dy)=>{VW.yaw+=dx*0.012;VW.el=Math.max(-1.5,Math.min(1.5,VW.el+dy*0.01));draw()},home:()=>{$('recenter').click()}});
+})();
 </script>

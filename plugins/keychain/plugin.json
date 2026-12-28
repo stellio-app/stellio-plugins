@@ -1,7 +1,7 @@
 {
   "id": "keychain",
   "name": "Keychain",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "api": 1,
   "author": "Stellio",
   "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/keychain",

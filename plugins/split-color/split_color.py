@@ -6,12 +6,14 @@ Plugin du catalogue qui déclare `host` : il s'exécute DANS Stellio, donc n'est
 Routes dans l'espace réservé aux plugins : /api/x/split-color/… ; page : split.html (cadre isolé, écriture via le pont `stellio.api(..., 'json', {method:'POST'})`).
 """
 import base64
+import heapq
 import io
 import math
 import os
 import re
 import threading
 import zipfile
+import time
 from collections import OrderedDict
 from xml.sax.saxutils import quoteattr
 
@@ -111,6 +113,36 @@ def _safe_name(path):
     return re.sub(r'[\x00-\x1f<>]', '', base).strip() or 'piece'
 
 
+def _directed_edges(f):
+    """Arêtes orientées (a→b, b→c, c→a) de chaque face, dans l'ordre des faces : deux tableaux (début, fin)."""
+    return np.column_stack([f[:, 0], f[:, 1], f[:, 2]]).ravel(), np.column_stack([f[:, 1], f[:, 2], f[:, 0]]).ravel()
+
+
+def _edge_counts(f):
+    """(arêtes ouvertes, arêtes partagées par plus de 2 faces) d'un maillage, sans boucle Python."""
+    f = np.asarray(f, dtype=np.int64).reshape(-1, 3)
+    if len(f) == 0:
+        return 0, 0
+    a, b = _directed_edges(f)
+    nv = int(f.max()) + 1
+    _u, cnt = np.unique(np.minimum(a, b) * nv + np.maximum(a, b), return_counts=True)
+    return int((cnt == 1).sum()), int((cnt > 2).sum())
+
+
+def _open_edges_in_order(f):
+    """Arêtes orientées sans arête inverse (bords ouverts), dans l'ordre de leur première apparition : tableaux (a, b)."""
+    a, b = _directed_edges(f)
+    nv = int(f.max()) + 1
+    key = a * nv + b
+    uk, first = np.unique(key, return_index=True)
+    ua, ub = uk // nv, uk % nv
+    rev = ub * nv + ua
+    pos = np.minimum(np.searchsorted(uk, rev), len(uk) - 1)
+    open_ = uk[pos] != rev
+    order = np.argsort(first[open_], kind='stable')
+    return ua[open_][order], ub[open_][order]
+
+
 def _repair_core(vertices, faces, max_loops=4000):
     """Répare un maillage avant livraison : soude les sommets, retire les faces dégénérées ou en double, referme les trous
     (chaque bord ouvert est comblé par un éventail depuis son centre, dans le bon sens), oriente le volume vers l'extérieur.
@@ -128,13 +160,10 @@ def _repair_core(vertices, faces, max_loops=4000):
         f = f[np.sort(first)]
         area = np.linalg.norm(np.cross(v[f[:, 1]] - v[f[:, 0]], v[f[:, 2]] - v[f[:, 0]]), axis=1)
         f = f[area > 1e-12]
-    de = {}
-    for a, b, c in f.tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            de[e] = de.get(e, 0) + 1
     nxt = {}
-    for (a, b), n in de.items():
-        if (b, a) not in de:
+    if len(f):
+        oa, ob = _open_edges_in_order(f)
+        for a, b in zip(oa.tolist(), ob.tolist()):
             nxt.setdefault(b, []).append(a)       # bord ouvert a→b : le comblement le parcourt dans le sens b→a
     new_v, new_f, filled = [], [], 0
     base = len(v)
@@ -177,21 +206,13 @@ def _repair_core(vertices, faces, max_loops=4000):
         vol = float(np.einsum('ij,ij->', tri[:, 0], np.cross(tri[:, 1], tri[:, 2])) / 6.0)
         if vol < 0:
             f = f[:, ::-1].copy()
-    cnt = {}
-    for a, b, c in f.tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            k = e if e[0] < e[1] else (e[1], e[0])
-            cnt[k] = cnt.get(k, 0) + 1
-    return v, f, {'filled': filled, 'open': sum(1 for n in cnt.values() if n == 1), 'nonmanifold': sum(1 for n in cnt.values() if n > 2)}
+    n_open, n_nonmanifold = _edge_counts(f)
+    return v, f, {'filled': filled, 'open': n_open, 'nonmanifold': n_nonmanifold}
 
 
 def _edge_stats(v, f):
-    cnt = {}
-    for a, b, c in np.asarray(f).tolist():
-        for e in ((a, b), (b, c), (c, a)):
-            k = e if e[0] < e[1] else (e[1], e[0])
-            cnt[k] = cnt.get(k, 0) + 1
-    return {'open': sum(1 for n in cnt.values() if n == 1), 'nonmanifold': sum(1 for n in cnt.values() if n > 2)}
+    n_open, n_nonmanifold = _edge_counts(f)
+    return {'open': n_open, 'nonmanifold': n_nonmanifold}
 
 
 def _repair_mesh(vertices, faces, max_loops=4000):
@@ -1124,6 +1145,135 @@ def _smooth(lab, pairs, n_parts, rounds=2):
     return lab
 
 
+_EDGE_ANGLE = {'low': 24.0, 'medium': 16.0, 'high': 9.0}
+
+
+def _uf_find(par, i):
+    while par[i] != i:
+        par[i] = par[par[i]]
+        i = par[i]
+    return i
+
+
+def _edge_regions(v, f, crease, target):
+    """Régions limitées par les plis et rebords : fragments presque plans (jusqu'à 6° entre faces voisines), fusionnés par frontière la moins marquée,
+    les plus petits absorbés dans leur voisin le plus proche, jusqu'au nombre de parties voulu."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    nt = len(f)
+    cen, nrm, area = _geometry(v, f)
+    pa, pb = _face_pairs(f)
+    if not len(pa):
+        raise ValueError("Maillage sans adjacence exploitable")
+    ang = np.arccos(np.clip(np.einsum('ij,ij->i', nrm[pa], nrm[pb]), -1.0, 1.0))
+    conv = np.einsum('ij,ij->i', cen[pb] - cen[pa], nrm[pb] - nrm[pa]) < 0
+    score = ang * np.where(conv, 1.0, 0.6)
+    keep = ang < math.radians(6.0)
+    g = coo_matrix((np.ones(int(keep.sum()), dtype=np.uint8), (pa[keep], pb[keep])), shape=(nt, nt)).tocsr()
+    n, lab = connected_components(g, directed=False)
+    la, lb = lab[pa], lab[pb]
+    linked = np.zeros(n, dtype=bool)
+    cr0 = la != lb
+    linked[la[cr0]] = True
+    linked[lb[cr0]] = True
+    tiny = ~linked[lab] & (np.bincount(lab, weights=area, minlength=n)[lab] < 0.02 * float(area.sum()))
+    if tiny.any() and not tiny.all():
+        from scipy.spatial import cKDTree
+        lab = lab.copy()
+        lab[tiny] = lab[~tiny][cKDTree(cen[~tiny]).query(cen[tiny])[1]]
+        _u0, lab = np.unique(lab, return_inverse=True)
+        lab = np.asarray(lab).reshape(-1)
+        n = int(lab.max()) + 1
+    mass = np.bincount(lab, weights=area, minlength=n).tolist()
+    la, lb = lab[pa], lab[pb]
+    cr = la != lb
+    x, y = np.minimum(la[cr], lb[cr]), np.maximum(la[cr], lb[cr])
+    uk, inv = np.unique(x * n + y, return_inverse=True)
+    inv = np.asarray(inv).reshape(-1)
+    ssum = np.bincount(inv, weights=score[cr], minlength=len(uk))
+    cnt = np.bincount(inv, minlength=len(uk))
+    nb = [dict() for _ in range(n)]
+    for k, sv, c in zip(uk.tolist(), ssum.tolist(), cnt.tolist()):
+        a, b = divmod(k, n)
+        cell = [sv, c]
+        nb[a][b] = cell
+        nb[b][a] = cell
+    limit = math.radians(_EDGE_ANGLE.get(crease, 16.0))
+    floor = 0.0008 * float(sum(mass))
+    alive = [True] * n
+    ver = [0] * n
+    par = list(range(n))
+    left = [n]
+
+    def merge(a, b):
+        big, small = (a, b) if mass[a] >= mass[b] else (b, a)
+        alive[small] = False
+        par[small] = big
+        mass[big] += mass[small]
+        ver[big] += 1
+        left[0] -= 1
+        for z, cell in nb[small].items():
+            if z == big:
+                continue
+            nb[z].pop(small, None)
+            old = nb[big].get(z)
+            if old is not None:
+                old[0] += cell[0]
+                old[1] += cell[1]
+                nb[z][big] = old
+            else:
+                nb[big][z] = cell
+                nb[z][big] = cell
+        nb[big].pop(small, None)
+        nb[small] = {}
+        return big
+
+    heap = [(c[0] / c[1], a, b, 0, 0) for a in range(n) for b, c in nb[a].items() if a < b]
+    heapq.heapify(heap)
+    while heap:
+        _jc()
+        cost, a, b, va, vb = heapq.heappop(heap)
+        if not (alive[a] and alive[b]) or ver[a] != va or ver[b] != vb or b not in nb[a]:
+            continue
+        if cost >= limit and min(mass[a], mass[b]) >= floor:
+            continue
+        big = merge(a, b)
+        for z, cell in nb[big].items():
+            lo, hi = (big, z) if big < z else (z, big)
+            heapq.heappush(heap, (cell[0] / cell[1], lo, hi, ver[lo], ver[hi]))
+    total = float(sum(mass[j] for j in range(n) if alive[j]))
+    islands = [i for i in range(n) if alive[i] and not nb[i] and mass[i] < 0.02 * total]
+    if islands:
+        from scipy.spatial import cKDTree
+        rootf = np.fromiter((_uf_find(par, i) for i in range(n)), dtype=np.int64, count=n)[lab]
+        isl = np.isin(rootf, np.asarray(islands, dtype=np.int64))
+        if isl.any() and not isl.all():
+            donors = lab[~isl][cKDTree(cen[~isl]).query(cen[isl])[1]]
+            lab = lab.copy()
+            lab[isl] = donors
+            gain = np.bincount(np.fromiter((_uf_find(par, int(i)) for i in donors), dtype=np.int64, count=len(donors)), weights=area[isl], minlength=n)
+            for i in islands:
+                alive[i] = False
+                mass[i] = 0.0
+            for i in np.flatnonzero(gain).tolist():
+                mass[i] += float(gain[i])
+            left[0] -= len(islands)
+    if left[0] > target:
+        order = [(mass[i], i) for i in range(n) if alive[i]]
+        heapq.heapify(order)
+        while left[0] > target and order:
+            _jc()
+            m0, i = heapq.heappop(order)
+            if not alive[i] or m0 != mass[i] or not nb[i]:
+                continue
+            z = min(nb[i], key=lambda q: nb[i][q][0] / nb[i][q][1])
+            big = merge(i, z)
+            heapq.heappush(order, (mass[big], big))
+    roots = np.fromiter((_uf_find(par, i) for i in range(n)), dtype=np.int64, count=n)
+    _u, out = np.unique(roots[lab], return_inverse=True)
+    return np.asarray(out).reshape(-1).astype(np.int64)
+
+
 def _shell_labels(f, area):
     from scipy.sparse import coo_matrix
     from scipy.sparse.csgraph import connected_components
@@ -1190,6 +1340,10 @@ def segment(m, mode, parts, crease, seeds=None, rounds=2):
                 raise ValueError(f"Trop de parties (maximum {MAX_PARTS})")
         if mode == 'seeds':
             lab = _labels_from_seeds(G, used)
+        elif mode == 'edges':
+            lab = _edge_regions(m['wv'], m['wf'], crease, parts)
+            if int(lab.max()) + 1 < parts:
+                lab = _split_chart(_graph_for(m, None), lab, parts)
         else:
             lab = np.unique(_merge_charts(G, _charts(G, crease), parts), return_inverse=True)[1].astype(np.int64)
             if int(lab.max()) + 1 < parts:
@@ -1216,7 +1370,179 @@ def _to_full(m, wlab):
 
 
 
-def _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, merge_gap=5.0, greedy=False):
+def _mask_loop(v, f, mask):
+    """Plus long contour extérieur (indices de sommets) des faces `mask` : arêtes orientées sans voisine choisie, bouclées même aux sommets de jonction."""
+    fm = f[mask]
+    d = np.concatenate([fm[:, [0, 1]], fm[:, [1, 2]], fm[:, [2, 0]]])
+    nv = int(f.max()) + 1
+    key = np.minimum(d[:, 0], d[:, 1]).astype(np.int64) * nv + np.maximum(d[:, 0], d[:, 1])
+    _u, inv, cnt = np.unique(key, return_inverse=True, return_counts=True)
+    bd = d[cnt[np.asarray(inv).reshape(-1)] == 1]
+    out = {}
+    for p, q in bd.tolist():
+        out.setdefault(p, []).append(q)
+    best, bl = [], -1.0
+    for s0 in list(out):
+        while out.get(s0):
+            loop = [s0]
+            cur = out[s0].pop()
+            closed = False
+            while True:
+                if cur == s0:
+                    closed = True
+                    break
+                loop.append(cur)
+                nxt = out.get(cur)
+                if not nxt:
+                    break
+                cur = nxt.pop()
+            if closed and len(loop) >= 3:
+                pts = v[np.asarray(loop)]
+                ln = float(np.linalg.norm(np.roll(pts, -1, axis=0) - pts, axis=1).sum())
+                if ln > bl:
+                    best, bl = loop, ln
+    if len(best) < 3:
+        raise ValueError("Une région n'a pas de contour fermé : choisissez une région qui ne couvre pas tout le corps")
+    return np.asarray(best)
+
+
+def _loop_poly(v, loop, maxpts=600):
+    P = v[loop]
+    seg = np.linalg.norm(np.roll(P, -1, axis=0) - P, axis=1)
+    cum = np.concatenate([[0.0], np.cumsum(seg)])
+    total = float(cum[-1])
+    m = int(min(maxpts, max(24, len(P))))
+    t = np.linspace(0, total, m, endpoint=False)
+    R = np.column_stack([np.interp(t, cum, np.append(P[:, c], P[0, c])) for c in range(3)])
+    w = max(1, min(m // 20, int(round(0.4 / max(total / m, 1e-6)))))
+    for _ in range(2):
+        R = (np.roll(R, w, axis=0) + R + np.roll(R, -w, axis=0)) / 3.0
+    C = R.mean(axis=0)
+    N = np.zeros(3)
+    for i in range(m):
+        N += np.cross(R[i] - C, R[(i + 1) % m] - C)
+    nl = float(np.linalg.norm(N))
+    if nl < 1e-9:
+        raise ValueError("Contour de région dégénéré")
+    return R, C, N / nl
+
+
+def _extrude_tools(R, N, top, depth, clearance):
+    from manifold3d import CrossSection, JoinType, Manifold
+    F = _frame(np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), N)
+    local = R @ F
+    poly = local[:, :2]
+    if float(np.sum(poly[:, 0] * np.roll(poly[:, 1], -1) - np.roll(poly[:, 0], -1) * poly[:, 1])) < 0:
+        poly = poly[::-1]
+    floor = float(local[:, 2].mean()) - float(depth)
+    cs = CrossSection([np.ascontiguousarray(poly, dtype=float)])
+    if cs.is_empty():
+        raise ValueError("Contour de région invalide (il se croise vu de dessus)")
+
+    def build(section, z0):
+        mm = Manifold.extrude(section, top - z0)
+        return mm.transform(np.ascontiguousarray(np.hstack([F, (F[:, 2] * z0).reshape(3, 1)]), dtype=float))
+
+    plug = build(cs, floor)
+    hole = build(cs.offset(float(clearance), JoinType.Round, 2.0, 24), floor - float(clearance)) if clearance > 0 else plug
+    return plug, hole
+
+
+def _pin_cut(body, C, N, piece, rest, ext):
+    from manifold3d import Manifold
+    F = _frame(np.array([1.0, 0.0, 0.0]), np.array([0.0, 1.0, 0.0]), N)
+    M = np.ascontiguousarray(np.hstack([F, C.reshape(3, 1)]), dtype=float)
+
+    def cyl(radius, height):
+        return Manifold.cylinder(float(height), float(radius), float(radius), 48, True).transform(M)
+
+    r, h, cl = ext['pin_d'] / 2.0, ext['pin_h'], ext['clearance']
+    inner = cyl(r, h) ^ body
+    if inner.is_empty() or inner.volume() < 0.05:
+        return piece, rest
+    hole = cyl(r + cl, h + 2.0 * cl)
+    if ext['pin_owner'] == 'rest':
+        return piece - hole, rest + inner
+    return piece + inner, rest - hole
+
+
+def _extrude_split_body(coords, f_ids, labels, comp, ext):
+    """Découpe un corps par extrusion booléenne du contour de chaque région (la plus grande reste le corps) : coupes lisses, jeu et cylindre central."""
+    from scipy.sparse import coo_matrix
+    from scipy.sparse.csgraph import connected_components
+    comp = np.asarray(comp)
+    used, inv = np.unique(f_ids[comp], return_inverse=True)
+    v = np.asarray(coords, dtype=float)[used]
+    f = inv.reshape(-1, 3)
+    lab = labels[comp]
+    body = _solid(v, f)
+    if body is None:
+        return None
+    tri = v[f]
+    area = np.linalg.norm(np.cross(tri[:, 1] - tri[:, 0], tri[:, 2] - tri[:, 0]), axis=1) / 2.0
+    ks = [int(k) for k in np.unique(lab)]
+    dom = max(ks, key=lambda k: float(area[lab == k].sum()))
+    pa, pb = _face_pairs(f)
+    keep = lab[pa] == lab[pb]
+    nf = len(f)
+    g = coo_matrix((np.ones(int(keep.sum()), dtype=np.uint8), (pa[keep], pb[keep])), shape=(nf, nf)).tocsr()
+    nc, cl = connected_components(g, directed=False)
+    regs = []
+    for c in range(nc):
+        idx = np.flatnonzero(cl == c)
+        k = int(lab[idx[0]])
+        if k != dom and float(area[idx].sum()) >= 1.0:
+            regs.append((float(area[idx].sum()), k, idx))
+    regs.sort(key=lambda x: x[0])
+    rest = body
+    out, down = {}, {}
+    from scipy.spatial import cKDTree
+    for _a, k, idx in regs:
+        _jc()
+        mask = np.zeros(nf, dtype=bool)
+        mask[idx] = True
+        R, C, N = _loop_poly(v, _mask_loop(v, f, mask))
+        cen = tri[idx].mean(axis=1)
+        if float(np.dot(cen.mean(axis=0) - C, N)) < 0:
+            N = -N
+        top = float((v @ N).max()) + 2.0
+        plug, hole = _extrude_tools(R, N, top, ext['depth'], ext['clearance'])
+        comps = [c for c in (rest ^ plug).decompose() if c.volume() >= 0.05]
+        if not comps:
+            continue
+        sample = cen if len(cen) <= 3000 else cen[np.linspace(0, len(cen) - 1, 3000).astype(int)]
+        best, score = None, -1
+        for c in comps:
+            cv, _cf = _unsolid(c)
+            near = int((cKDTree(cv).query(sample)[0] <= 1.0).sum())
+            if near > score:
+                best, score = c, near
+        if best is None or score == 0:
+            continue
+        newrest = rest - hole
+        for c in comps:
+            if c is not best:
+                newrest = newrest + c
+        piece = best
+        if ext['pin_d'] > 0 and ext['pin_h'] > 0:
+            try:
+                piece, newrest = _pin_cut(rest, C, N, piece, newrest, ext)
+            except Exception as e:
+                app_logger.warning(f"[Séparation couleur] cylindre central impossible : {e}")
+        if piece.is_empty() or newrest.is_empty():
+            continue
+        rest = newrest
+        out[k] = out[k] + piece if k in out else piece
+        if k not in down:
+            down[k] = (-N).tolist()
+    out[dom] = out[dom] + rest if dom in out else rest
+    down.pop(dom, None)
+    if len(out) < 2:
+        return None
+    return {k: _unsolid(m) for k, m in out.items()}, {k: np.asarray(d) for k, d in down.items()}
+
+
+def _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, merge_gap=5.0, greedy=False, ext=None):
     """Découpe en régions, répare chacune, ajoute les connecteurs demandés, regroupe les morceaux voisins d'une même couleur,
     puis range chaque couleur sur son plateau. Renvoie (objets par couleur {k: [objets]}, bilan de réparation, tient, connecteurs)."""
     _jc()
@@ -1234,17 +1560,25 @@ def _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, merge_gap=5.0, gr
     shells = {}
     orient = {}
     skip = set()
+    exset = set()
     for comp in mixed:
         _jc()
         try:
-            res = _split_body_by_planes(verts, faces, f_ids, coords, labels, comp, greedy, spec if greedy else None, pegstat)
+            res = None
+            if ext:
+                res = _extrude_split_body(coords, f_ids, labels, comp, ext)
+                viaext = res is not None
+            else:
+                viaext = False
+            if res is None:
+                res = _split_body_by_planes(verts, faces, f_ids, coords, labels, comp, greedy, spec if greedy else None, pegstat)
             pieces, pdown = res if res else (None, {})
             regs = {}
             for r in np.unique(region[comp]):
                 _jc()
                 if r >= 0:
                     regs.setdefault(region_color[r], []).append(int(r))
-            if greedy:                                      # une zone peut compter plusieurs régions : la pièce est portée par la première
+            if greedy or viaext:                            # une zone peut compter plusieurs régions : la pièce est portée par la première
                 if pieces is None or not set(pieces) <= set(regs):
                     continue
             elif pieces is None or any(len(regs.get(k, [])) != 1 for k in pieces) or set(regs) != set(pieces):
@@ -1252,6 +1586,8 @@ def _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, merge_gap=5.0, gr
             for k, (v, f) in pieces.items():
                 _jc()
                 shells[regs[k][0]] = (v, f)
+                if viaext:
+                    exset.add(regs[k][0])
                 skip.update(regs[k][1:])
                 if k in pdown:
                     orient[regs[k][0]] = pdown[k]
@@ -1286,7 +1622,7 @@ def _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, merge_gap=5.0, gr
             solids = {}
             for r, (v, f) in shells.items():
                 _jc()
-                m = _solid(v, f)
+                m = _solid(v, f) if r not in exset else None
                 if m is not None:
                     solids[r] = m
             carved, sdown, pegs = carve_seats(solids, region_color, spec=spec)   # coupes au cutter : base plane de la petite pièce, logement à fond plan, tenons
@@ -1371,8 +1707,8 @@ def build_3mf(plates, bed_w, bed_d, out_path, plate_names=None):
             obj_id += 1
             v = piece['vertices']
             f = piece['faces']
-            verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in v)
-            tris = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in f)
+            verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in np.asarray(v, dtype=float).tolist())      # .tolist() : formater des float/int Python est bien plus rapide que des scalaires numpy
+            tris = ''.join(f'<triangle v1="{a}" v2="{b}" v3="{c}"/>' for a, b, c in np.asarray(f, dtype=np.int64).tolist())
             name = quoteattr(piece['name'])
             pid = ''
             if piece.get('rgb') is not None:     # couleur de la pièce (séparation par couleur) : matière de base 3MF, lue aussi par Stellio
@@ -1676,7 +2012,108 @@ class _Mesh:
         self.vertices, self.faces = v, f
 
 
+_BUDGET_CACHE = {}
+_REDUCED = {}
+_INFO = {}
+
+
+def _jp(done, total, key, *args):
+    """Progression de la tâche en cours : étape `done` sur `total`, message `clé|valeur|…` traduit par la page. Sans effet hors tâche ; relaie l'annulation."""
+    try:
+        from modules import job_manager as _jm
+        ctx = getattr(getattr(_jm, '_TL', None), 'ctx', None)
+        if ctx is not None:
+            ctx.progress(done, total, '|'.join([key] + [str(a) for a in args]))
+    except Exception as e:
+        if e.__class__.__name__ == 'Cancelled':
+            raise
+
+
+def _available_ram():
+    try:
+        import psutil
+        return int(psutil.virtual_memory().available)
+    except Exception:
+        pass
+    try:
+        with open('/proc/meminfo', encoding='ascii') as fh:
+            for line in fh:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _face_budget():
+    """Nombre maximal de faces traité en pleine résolution sur CETTE machine : environ 400 000 faces par Go de mémoire libre, plafonné à
+    1 000 000 (4 cœurs physiques ou moins, comme un Raspberry Pi) ou 2 000 000 ; imposable avec STELLIO_PLUGIN_MAX_FACES."""
+    raw = str(os.environ.get('STELLIO_PLUGIN_MAX_FACES') or '').strip()
+    if raw.isdigit() and int(raw) >= 50000:
+        return int(raw)
+    hit = _BUDGET_CACHE.get('v')
+    if hit and time.time() - hit[0] < 30:
+        return hit[1]
+    cores = None
+    try:
+        import psutil
+        cores = psutil.cpu_count(logical=False)
+    except Exception:
+        pass
+    cores = cores or os.cpu_count() or 2
+    cap = 1000000 if cores <= 4 else 2000000
+    ram = _available_ram()
+    n = cap // 2 if ram is None else int(ram / 1e9 * 400000)
+    n = int(max(150000, min(cap, n)) // 10000 * 10000)
+    _BUDGET_CACHE['v'] = (time.time(), n)
+    return n
+
+
+def _reduce_to_budget(path, v, f):
+    """(sommets, faces) ramenés au budget de la machine ; l'information (maximum, faces d'origine, faces gardées) reste dans `_INFO[chemin]`."""
+    limit = _face_budget()
+    orig = int(len(f))
+    if len(_INFO) > 40:
+        _INFO.clear()
+    _INFO[path] = {'max': limit, 'original': orig, 'kept': orig}
+    if orig <= limit:
+        return v, f
+    try:
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size, limit)
+    except OSError:
+        key = (path, 0, 0, limit)
+    hit = _REDUCED.get('k')
+    if hit and hit[0] == key:
+        _INFO[path] = dict(hit[3])
+        return hit[1], hit[2]
+    _jp(2, 4, 'reduce', orig, limit)
+    try:
+        import fast_simplification
+        nv, nf = fast_simplification.simplify(np.ascontiguousarray(v, dtype=np.float32), np.ascontiguousarray(f, dtype=np.int32), target_count=limit)
+        nv, nf = np.asarray(nv, dtype=float), np.asarray(nf, dtype=np.int64)
+        if len(nf) < 200:
+            raise ValueError('vide')
+    except Exception:
+        raise ValueError(f"Modèle trop détaillé pour cette machine ({orig} faces, maximum {limit}) et la simplification est indisponible : réduisez-le d'abord")
+    info = {'max': limit, 'original': orig, 'kept': int(len(nf))}
+    _INFO[path] = dict(info)
+    _REDUCED['k'] = (key, nv, nf, info)
+    return nv, nf
+
+
+def _budget_info(path):
+    return dict(_INFO.get(path) or {})
+
+
 def _load_geometry(path):
+    _jp(1, 4, 'read')
+    v, f = _load_geometry_raw(path)
+    v, f = _reduce_to_budget(path, v, f)
+    return v, f
+
+
+def _load_geometry_raw(path):
     """Sommets et faces d'un 3MF (tous les plateaux, couleurs ignorées) ou d'un STL, soudés ; faces dégénérées retirées."""
     ext = os.path.splitext(path)[1].lower()
     if ext not in ('.3mf', '.stl'):
@@ -1719,6 +2156,7 @@ def _region_model(path):
             _MODELS.move_to_end(key)
             return _MODELS[key]
     v, f = _load_geometry(path)
+    _jp(3, 4, 'work', len(f))
     wv, wf = _simplify_work(v, f)
     m = {'key': key, 'v': v, 'f': f, 'wv': wv, 'wf': wf, 'graphs': {}}
     with _LOCK:
@@ -1728,7 +2166,7 @@ def _region_model(path):
     return m
 
 
-_MODES = ('auto', 'shells', 'seeds')
+_MODES = ('auto', 'shells', 'seeds', 'edges', 'paint')
 _HEX = re.compile(r'^#[0-9a-fA-F]{6}$')
 
 
@@ -1762,15 +2200,46 @@ def _params(data):
     return mode, parts, crease, seeds
 
 
+def _paint_segment(m):
+    """Mode « couleurs peintes » : une région par couleur du 3MF (les couleurs trop proches sont regroupées pour rester sous MAX_PARTS)."""
+    from scipy.spatial import cKDTree
+    if os.path.splitext(m['key'][0])[1].lower() != '.3mf':
+        raise ValueError("Le mode « couleurs peintes » demande un 3MF multicolore")
+    mesh, rgb = _load_colored_mesh(m['key'][0])
+    rgb = np.asarray(rgb, dtype=np.int32)
+    tree = cKDTree(_geometry(np.asarray(mesh.vertices, dtype=float), np.asarray(mesh.faces))[0])
+    _jc()
+    full_rgb = rgb[tree.query(_geometry(m['v'], m['f'])[0])[1]]
+    tol = 0.0
+    while True:
+        lab, cols, _sizes = _group_colors(full_rgb, tol)
+        if len(cols) <= MAX_PARTS or tol >= 442:
+            break
+        tol = 20.0 if tol == 0 else tol * 1.5
+    if len(cols) > MAX_PARTS:
+        raise ValueError(f"Trop de couleurs distinctes ({len(cols)}, maximum {MAX_PARTS})")
+    if len(cols) < 2:
+        raise ValueError("Ce modèle ne contient qu'une seule couleur peinte : utilisez un autre mode")
+    lab = np.asarray(lab, dtype=np.int64)
+    ftree = cKDTree(_geometry(m['v'], m['f'])[0])
+    cen, _n, area = _geometry(m['wv'], m['wf'])
+    wlab = lab[ftree.query(cen)[1]]
+    share = [round(100.0 * float(area[wlab == i].sum()) / (float(area.sum()) or 1.0), 1) for i in range(len(cols))]
+    return {'labels': wlab.astype(np.uint8), 'n': len(cols), 'seeds': [], 'share': share, 'full': lab, 'colors': [_hex(c) for c in cols]}
+
+
 def _segment_cached(m, mode, parts, crease, seeds):
-    key = (m['key'], mode, parts if mode == 'auto' else 0, crease if mode != 'shells' else '', tuple(seeds))
+    key = (m['key'], mode, parts if mode in ('auto', 'edges') else 0, crease if mode not in ('shells', 'paint') else '', tuple(seeds))
     with _LOCK:
         hit = _RESULTS.get(key)
         if hit is not None:
             _RESULTS.move_to_end(key)
             return hit
-    r = segment(m, mode, parts, crease, seeds, 5)
-    r['full'] = _to_full(m, r['labels'].astype(np.int64))
+    if mode == 'paint':
+        r = _paint_segment(m)
+    else:
+        r = segment(m, mode, parts, crease, seeds, 5)
+        r['full'] = _to_full(m, r['labels'].astype(np.int64))
     with _LOCK:
         _RESULTS[key] = r
         while len(_RESULTS) > 4:
@@ -1785,7 +2254,8 @@ def _region_faces(path, mode='auto', parts=3, crease='medium', seeds=(), palette
     r = _segment_cached(m, mode, parts, crease, list(seeds))
     full, n = r['full'], int(r['n'])
     cols = list(palette or [])[:n]
-    cols += list(_REGION_COLORS[len(cols):max(n, 1)]) if len(cols) < n else []
+    base = list(r.get('colors') or _REGION_COLORS)
+    cols += base[len(cols):max(n, 1)] if len(cols) < n else []
     pal = np.array([[int(h[i:i + 2], 16) for i in (1, 3, 5)] for h in cols[:max(n, 1)]], dtype=np.int32)
     return _Mesh(m['v'], m['f']), pal[full]
 
@@ -1810,6 +2280,11 @@ def api_split_color_3mf():
         clen = min(max(float(data.get('conn_length') or 0), 0.0), 30.0)
         mgap = min(max(float(data.get('merge_gap') if data.get('merge_gap') not in (None, '') else 5), 0.0), 500.0)
         cclear = min(max(float(data.get('conn_clearance') if data.get('conn_clearance') not in (None, '') else 0.2), 0.0), 1.0)
+        ext = None
+        if data.get('cut_mode') == 'extrude':
+            ext = {'depth': min(max(float(data.get('ext_depth') if data.get('ext_depth') not in (None, '') else 3), 0.5), 60.0), 'clearance': cclear,
+                   'pin_d': min(max(float(data.get('pin_d') or 0), 0.0), 40.0), 'pin_h': min(max(float(data.get('pin_h') or 0), 0.0), 60.0),
+                   'pin_owner': 'rest' if data.get('pin_owner') == 'rest' else 'piece'}
     except (TypeError, ValueError):
         return jsonify({"error": "Paramètres invalides"}), 400
     if bed_w < 20 or bed_d < 20:
@@ -1861,7 +2336,7 @@ def api_split_color_3mf():
     plates, names = [], []
     try:
         spec = {'size': csize, 'length': clen, 'clearance': cclear} if use_conn else None
-        per_color, repaired, fits, conn = _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, mgap, greedy=regions)
+        per_color, repaired, fits, conn = _regions_pipeline(mesh, face_rgb, tol, spec, bed_w, bed_d, mgap, greedy=regions, ext=ext)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
     except Exception as e:
@@ -1999,11 +2474,11 @@ def _painted_3mf(v, f, fs, palette, name, bed_w, bed_d):
     import json
     lo, hi = v.min(axis=0), v.max(axis=0)
     v = v - np.array([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, lo[2]])
-    verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in v)
+    verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in np.asarray(v, dtype=float).tolist())
     codes = {s: _paint_code(s) for s in range(2, len(palette) + 1)}
-    tris = []
-    for (a, b, c), s in zip(f.tolist(), fs.tolist()):
-        tris.append(f'<triangle v1="{a}" v2="{b}" v3="{c}" paint_color="{codes[s]}"/>' if s >= 2 else f'<triangle v1="{a}" v2="{b}" v3="{c}"/>')
+    plain = '<triangle v1="%d" v2="%d" v3="%d"/>'
+    fmt = {s: ('<triangle v1="%d" v2="%d" v3="%d" paint_color="' + codes[s] + '"/>') for s in codes}      # un gabarit par état : plus de test ni de f-string par triangle
+    tris = [(fmt[s] if s >= 2 else plain) % (a, b, c) for (a, b, c), s in zip(np.asarray(f, dtype=np.int64).tolist(), np.asarray(fs).tolist())]
     nm = quoteattr(name)
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
              '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
@@ -2050,8 +2525,9 @@ def api_split_color_region_model():
     wv, wf = m['wv'], m['wf']
     lo, hi = wv.min(axis=0), wv.max(axis=0)
     ctr = (lo + hi) / 2.0
+    _jp(4, 4, 'graph', len(wf))
     G = _graph_for(m, 'medium')
-    return jsonify({"size": [float(x) for x in hi - lo], "faces": int(len(m['f'])), "work_faces": int(len(wf)), "shells": int(G['ncomp']),
+    return jsonify({"budget": _budget_info(path), "size": [float(x) for x in hi - lo], "faces": int(len(m['f'])), "work_faces": int(len(wf)), "shells": int(G['ncomp']),
                     "pos": _b64((wv - ctr).astype('<f4')), "idx": _b64(wf.astype('<u4')), "extent": [float(x) for x in hi - lo]})
 
 
@@ -2070,6 +2546,8 @@ def api_split_color_region_run():
         mode, parts, crease, seeds = _params(data)
         r = _segment_cached(m, mode, parts, crease, seeds)
         out = {"labels": _b64(r['labels']), "parts": r['n'], "share": r['share'], "seeds": r['seeds'], "mode": mode}
+        if r.get('colors'):
+            out["colors"] = r['colors']
         if data.get('dry_run'):
             return jsonify(out)
         palette = []
@@ -2110,7 +2588,7 @@ _ROUTES = (
     ('/api/x/split-color/browse', ['POST'], 'api_split_color_browse', ('login_required', '_owner_post')),
     ('/api/x/split-color/mkdir', ['POST'], 'api_split_color_mkdir', ('login_required', '_owner_post')),
     ('/api/x/split-color/split', ['POST'], 'api_split_color_3mf', ('login_required', '_owner_post', '_asyncable')),
-    ('/api/x/split-color/region-model', ['POST'], 'api_split_color_region_model', ('login_required', '_owner_post')),
+    ('/api/x/split-color/region-model', ['POST'], 'api_split_color_region_model', ('login_required', '_owner_post', '_asyncable')),
     ('/api/x/split-color/region-run', ['POST'], 'api_split_color_region_run', ('login_required', '_owner_post', '_asyncable')),
 )
 

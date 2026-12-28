@@ -1,0 +1,26 @@
+{
+  "id": "3mf-explorer",
+  "name": "3MF explorer",
+  "version": "1.1.1",
+  "api": 1,
+  "description": {
+    "fr": "Affiche tous les paramètres d'un fichier 3MF dans un tableau (réglages du slicer, objets, fichiers de l'archive).",
+    "en": "Shows every setting of a 3MF file in a table (slicer settings, objects, archive files).",
+    "de": "Zeigt alle Einstellungen einer 3MF-Datei in einer Tabelle (Slicer-Einstellungen, Objekte, Archivdateien).",
+    "es": "Muestra todos los ajustes de un archivo 3MF en una tabla (ajustes del slicer, objetos, archivos del paquete).",
+    "pt": "Mostra todas as definições de um ficheiro 3MF numa tabela (definições do slicer, objetos, ficheiros do arquivo).",
+    "it": "Mostra tutte le impostazioni di un file 3MF in una tabella (impostazioni dello slicer, oggetti, file dell'archivio).",
+    "zh": "以表格显示 3MF 文件的全部参数（切片参数、对象、压缩包内文件）。",
+    "ja": "3MF ファイルのすべての設定を表で表示します（スライサー設定、オブジェクト、アーカイブ内のファイル）。"
+  },
+  "author": "Stellio",
+  "permissions": [
+    "ui",
+    "api:read"
+  ],
+  "ui": {
+    "title": "3MF explorer",
+    "icon": "fa-table-list",
+    "entry": "explorer.html"
+  }
+}

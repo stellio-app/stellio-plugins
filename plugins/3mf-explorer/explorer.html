@@ -1,0 +1,637 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="license" content="GNU AGPL v3 or later - https://github.com/stellio-app/stellio-plugins">
+<title>3MF explorer</title>
+<style>
+  :root { --bg: var(--st-bg, #1a1d23); --panel: var(--st-panel, #22262e); --card: var(--st-card, #2d3240); --hover: var(--st-hover, #363c4a); --text: var(--st-text, #e8e9eb); --muted: var(--st-muted, #9ca0ab); --border: var(--st-border, #363c4a); --accent: var(--st-accent, #4ea1d3); --warn: var(--st-warning, #e0a43a); }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; overflow: hidden; }
+  body { background: var(--bg); color: var(--text); font: 13px/1.4 system-ui, sans-serif; display: flex; border: 1px solid var(--border); border-radius: 8px; }
+  button, input, select { font: inherit; color: var(--text); }
+  #files { width: 250px; flex: none; background: var(--panel); border-right: 1px solid var(--border); display: flex; flex-direction: column; min-height: 0; }
+  #files.off { display: none; }
+  #pick { margin: 10px 10px 0; }
+  #q { margin: 10px; padding: 6px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; }
+  #list { flex: 1; overflow: auto; padding: 0 6px 8px; }
+  .fi { padding: 7px 8px; border-radius: 6px; cursor: pointer; overflow: hidden; }
+  .fi:hover { background: var(--hover); }
+  .fi.sel { background: var(--card); outline: 1px solid var(--accent); }
+  .fi b { display: block; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fi small { color: var(--muted); display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  button { background: var(--card); border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; cursor: pointer; }
+  button:hover { background: var(--hover); }
+  #main { flex: 1; min-width: 0; display: flex; flex-direction: column; position: relative; }
+  #stage.drag::after { content: attr(data-drop); position: absolute; inset: 8px; border: 2px dashed var(--accent); border-radius: 14px; display: grid; place-items: center; font-size: 16px; background: color-mix(in srgb, var(--bg) 80%, transparent); pointer-events: none; z-index: 9; }
+  #stage { flex: 1; min-height: 0; display: flex; flex-direction: column; position: relative; }
+  #bar { display: flex; gap: 8px; align-items: center; padding: 8px 10px; border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap; }
+  #title { font-weight: 600; flex: 1; min-width: 120px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .tabs { display: flex; gap: 4px; padding: 6px 10px 0; background: var(--panel); border-bottom: 1px solid var(--border); }
+  .tab { border-radius: 6px 6px 0 0; border-bottom: none; background: transparent; }
+  .tab.on { background: var(--bg); color: var(--accent); border-color: var(--border); }
+  #msg { padding: 24px; color: var(--muted); text-align: center; }
+  .page { flex: 1; min-height: 0; overflow: auto; padding: 12px; display: none; }
+  .page.on { display: block; }
+  .tools { display: flex; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; align-items: center; }
+  .tools input[type=text], .tools select { padding: 5px 8px; background: var(--card); border: 1px solid var(--border); border-radius: 6px; min-width: 150px; }
+  .tools label { display: flex; gap: 5px; align-items: center; color: var(--muted); }
+  table { border-collapse: collapse; width: 100%; }
+  th { position: sticky; top: -12px; background: var(--panel); text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--border); z-index: 1; cursor: default; }
+  td { padding: 4px 8px; border-bottom: 1px solid color-mix(in srgb, var(--border) 60%, transparent); vertical-align: top; }
+  td.k { font-family: ui-monospace, Consolas, monospace; font-size: 12px; white-space: nowrap; }
+  td.v { font-family: ui-monospace, Consolas, monospace; font-size: 12px; word-break: break-word; max-width: 520px; }
+  td.c { color: var(--muted); white-space: nowrap; }
+  tr.mod td.k { color: var(--warn); }
+  .tag { display: inline-block; font-size: 10px; padding: 1px 6px; border-radius: 9px; background: var(--warn); color: #1a1d23; margin-left: 6px; }
+  .more { color: var(--accent); cursor: pointer; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+  .box { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 10px; min-width: 0; }
+  .box h4 { margin: 0 0 4px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .box div { overflow-wrap: anywhere; }
+  .sw { display: inline-block; width: 12px; height: 12px; border-radius: 3px; border: 1px solid var(--border); margin-right: 4px; vertical-align: -1px; }
+  pre { background: var(--panel); border: 1px solid var(--border); border-radius: 6px; padding: 10px; overflow: auto; max-height: 320px; white-space: pre-wrap; word-break: break-word; }
+  tr.fe { cursor: pointer; }
+  tr.fe:hover td { background: var(--hover); }
+  h3 { margin: 16px 0 8px; font-size: 13px; }
+  #count { color: var(--muted); }
+  .seg { display: inline-flex; }
+  .seg button { border-radius: 0; }
+  .seg button:first-child { border-radius: 6px 0 0 6px; }
+  .seg button:last-child { border-radius: 0 6px 6px 0; border-left: none; }
+  .seg button.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .sec { margin: 0 0 14px; }
+  .sec h3 { margin: 0 0 4px; }
+  td.l { width: 38%; }
+  td.l small { color: var(--muted); font-family: ui-monospace, Consolas, monospace; font-size: 10px; margin-left: 6px; }
+  td.v small { color: var(--muted); font-family: system-ui, sans-serif; margin-left: 6px; }
+  tr.mod td.l { color: var(--warn); }
+  .ft th { position: static; }
+  .hintbar { color: var(--muted); margin-top: 10px; }
+  .hintbar button { margin-left: 6px; }
+</style>
+</head>
+<body>
+<aside id="files">
+  <button id="pick"></button>
+  <input id="fin" type="file" accept=".3mf" hidden>
+  <input id="q" type="text">
+  <div id="list"></div>
+</aside>
+<section id="main">
+  <div id="stage">
+    <div id="bar"><button id="toggle">&#9776;</button><div id="title"></div><button id="copy"></button></div>
+    <div class="tabs" id="tabs"></div>
+    <div id="msg"></div>
+    <div class="page" id="p-sum"></div>
+    <div class="page" id="p-set"></div>
+    <div class="page" id="p-obj"></div>
+    <div class="page" id="p-files"></div>
+  </div>
+</section>
+<script>
+const Z3 = (function () {
+  const td = new TextDecoder();
+  async function inflate(bytes, limit) {
+    const rd = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+    const parts = [];
+    let n = 0;
+    for (;;) {
+      const r = await rd.read();
+      if (r.done) break;
+      parts.push(r.value);
+      n += r.value.length;
+      if (limit && n >= limit) { try { await rd.cancel(); } catch (e) { void e; } break; }
+    }
+    const out = new Uint8Array(n);
+    let o = 0;
+    parts.forEach(function (p) { out.set(p, o); o += p.length; });
+    return out;
+  }
+  function open(buf) {
+    const dv = new DataView(buf);
+    const min = Math.max(0, buf.byteLength - 70000);
+    let e = buf.byteLength - 22;
+    while (e >= min && dv.getUint32(e, true) !== 0x06054b50) e--;
+    if (e < min) throw new Error('zip');
+    const count = dv.getUint16(e + 10, true);
+    let p = dv.getUint32(e + 16, true);
+    const entries = {};
+    for (let i = 0; i < count; i++) {
+      if (dv.getUint32(p, true) !== 0x02014b50) break;
+      const nl = dv.getUint16(p + 28, true), el = dv.getUint16(p + 30, true), cl = dv.getUint16(p + 32, true);
+      const name = td.decode(new Uint8Array(buf, p + 46, nl));
+      entries[name] = { name: name, method: dv.getUint16(p + 10, true), csize: dv.getUint32(p + 20, true), size: dv.getUint32(p + 24, true), off: dv.getUint32(p + 42, true) };
+      p += 46 + nl + el + cl;
+    }
+    return { buf: buf, entries: entries };
+  }
+  async function read(z, name, limit) {
+    const en = z.entries[name];
+    if (!en) return null;
+    const dv = new DataView(z.buf);
+    const start = en.off + 30 + dv.getUint16(en.off + 26, true) + dv.getUint16(en.off + 28, true);
+    const raw = new Uint8Array(z.buf, start, en.csize);
+    if (en.method === 0) return limit ? raw.subarray(0, limit) : raw;
+    if (en.method !== 8) throw new Error('zip method ' + en.method);
+    return inflate(raw, limit);
+  }
+  async function text(z, name, limit) {
+    const b = await read(z, name, limit);
+    return b ? td.decode(b) : null;
+  }
+  return { open: open, read: read, text: text };
+})();
+
+function unesc(s) {
+  return String(s).replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&apos;/g, "'").replace(/&amp;/g, '&');
+}
+
+function parseModelMeta(head) {
+  const out = [];
+  const end = head.indexOf('<resources');
+  const part = end > 0 ? head.slice(0, end) : head;
+  const re = /<metadata\s+name="([^"]*)"[^>]*>([\s\S]*?)<\/metadata>/g;
+  let m;
+  while ((m = re.exec(part))) out.push([unesc(m[1]), unesc(m[2]).trim()]);
+  return out;
+}
+
+async function loadFileList(q) {
+  const text = (q || '').trim();
+  const d = await window.stellio.api('/api/files?limit=' + (text ? 5000 : 800) + '&q=' + encodeURIComponent(text || '.3mf'));
+  return (d.files || []).filter(function (f) { return /\.3mf$/i.test(f.path || f.name || ''); });
+}
+
+async function fetchFile(f) {
+  if (f.local) return f.local.arrayBuffer();
+  return window.stellio.api('/api/file/data?path=' + encodeURIComponent(f.path), 'arraybuffer');
+}
+
+function fmtSize(n) {
+  if (!(n >= 0)) return '';
+  if (n < 1024) return n + ' o';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' Ko';
+  return (n / 1048576).toFixed(1) + ' Mo';
+}
+
+const T = {
+  fr: { simple: 'Simple', adv: 'Avancé', prof: 'Profils', multi: 'Multicolore', fils: 'Filaments', yes: 'Oui', no: 'Non', allset: 'réglages au total', toadv: 'Tout afficher (mode avancé)', fcol: 'Couleur', ftype: 'Matière', fprof: 'Profil', fnoz: 'Buse', fnoz1: '1ʳᵉ couche', fbed: 'Plateau', fflow: 'Débit', fvol: 'Débit max', nosimple: 'Aucun réglage courant trouvé : passez en mode avancé.', bedof: 'type de plateau', search: 'Rechercher un 3MF…', openpc: 'Ouvrir un 3MF de cet ordinateur', drop: 'Déposez un fichier 3MF', none: 'Aucun fichier 3MF trouvé.', pick: 'Choisissez un fichier 3MF à gauche.', load: 'Lecture du fichier…', err: 'Erreur : ', tabs: ['Résumé', 'Réglages', 'Objets', 'Fichiers'], cat: 'Catégorie', key: 'Paramètre', val: 'Valeur', mod: 'modifié', onlymod: 'Seulement les réglages modifiés', allcats: 'Toutes les catégories', filter: 'Filtrer les paramètres…', copy: 'Copier le tableau', copied: 'Copié', count: ' paramètres', nocfg: 'Ce fichier ne contient aucun réglage de slicer.', name: 'Nom', extr: 'Extrudeur', parts: 'Pièces', plates: 'Plateaux', file: 'Fichier', size: 'Taille', app: 'Application', printer: 'Imprimante', process: 'Réglages de procédé', filament: 'Filament', nozzle: 'Buse', layer: 'Hauteur de couche', bed: 'Plateau', time: 'Durée estimée', weight: 'Poids estimé', used: 'Consommation', meta: 'Métadonnées du modèle', noobj: 'Aucun objet décrit.', objs: 'Objets', arch: 'Contenu de l’archive', show: 'Cliquez un fichier texte pour le lire.', more: ' … tout afficher', less: ' réduire', modcount: 'Réglages modifiés par rapport aux profils système', cats: { gcode: 'G-code', machine: 'Imprimante', retract: 'Rétraction', filament: 'Filament', cooling: 'Refroidissement', support: 'Supports et bords', speed: 'Vitesses', strength: 'Parois et remplissage', quality: 'Qualité', other: 'Autres' } },
+  en: { simple: 'Simple', adv: 'Advanced', prof: 'Profiles', multi: 'Multicolor', fils: 'Filaments', yes: 'Yes', no: 'No', allset: 'settings in total', toadv: 'Show everything (advanced mode)', fcol: 'Color', ftype: 'Material', fprof: 'Profile', fnoz: 'Nozzle', fnoz1: '1st layer', fbed: 'Bed', fflow: 'Flow', fvol: 'Max flow', nosimple: 'No common setting found: switch to advanced mode.', bedof: 'bed type', search: 'Search a 3MF…', openpc: 'Open a 3MF from this computer', drop: 'Drop a 3MF file', none: 'No 3MF file found.', pick: 'Pick a 3MF file on the left.', load: 'Reading the file…', err: 'Error: ', tabs: ['Summary', 'Settings', 'Objects', 'Files'], cat: 'Category', key: 'Setting', val: 'Value', mod: 'modified', onlymod: 'Modified settings only', allcats: 'All categories', filter: 'Filter settings…', copy: 'Copy the table', copied: 'Copied', count: ' settings', nocfg: 'This file holds no slicer settings.', name: 'Name', extr: 'Extruder', parts: 'Parts', plates: 'Plates', file: 'File', size: 'Size', app: 'Application', printer: 'Printer', process: 'Process settings', filament: 'Filament', nozzle: 'Nozzle', layer: 'Layer height', bed: 'Bed', time: 'Estimated time', weight: 'Estimated weight', used: 'Usage', meta: 'Model metadata', noobj: 'No object described.', objs: 'Objects', arch: 'Archive contents', show: 'Click a text file to read it.', more: ' … show all', less: ' collapse', modcount: 'Settings changed from the system profiles', cats: { gcode: 'G-code', machine: 'Printer', retract: 'Retraction', filament: 'Filament', cooling: 'Cooling', support: 'Supports and brims', speed: 'Speeds', strength: 'Walls and infill', quality: 'Quality', other: 'Other' } },
+  de: { simple: 'Einfach', adv: 'Erweitert', prof: 'Profile', multi: 'Mehrfarbig', fils: 'Filamente', yes: 'Ja', no: 'Nein', allset: 'Einstellungen insgesamt', toadv: 'Alles anzeigen (erweiterter Modus)', fcol: 'Farbe', ftype: 'Material', fprof: 'Profil', fnoz: 'Düse', fnoz1: '1. Schicht', fbed: 'Bett', fflow: 'Fluss', fvol: 'Max. Fluss', nosimple: 'Keine gängige Einstellung gefunden: wechseln Sie in den erweiterten Modus.', bedof: 'Betttyp', search: '3MF suchen…', openpc: '3MF von diesem Computer öffnen', drop: '3MF-Datei ablegen', none: 'Keine 3MF-Datei gefunden.', pick: 'Wählen Sie links eine 3MF-Datei.', load: 'Datei wird gelesen…', err: 'Fehler: ', tabs: ['Übersicht', 'Einstellungen', 'Objekte', 'Dateien'], cat: 'Kategorie', key: 'Einstellung', val: 'Wert', mod: 'geändert', onlymod: 'Nur geänderte Einstellungen', allcats: 'Alle Kategorien', filter: 'Einstellungen filtern…', copy: 'Tabelle kopieren', copied: 'Kopiert', count: ' Einstellungen', nocfg: 'Diese Datei enthält keine Slicer-Einstellungen.', name: 'Name', extr: 'Extruder', parts: 'Teile', plates: 'Platten', file: 'Datei', size: 'Größe', app: 'Anwendung', printer: 'Drucker', process: 'Prozesseinstellungen', filament: 'Filament', nozzle: 'Düse', layer: 'Schichthöhe', bed: 'Druckbett', time: 'Geschätzte Dauer', weight: 'Geschätztes Gewicht', used: 'Verbrauch', meta: 'Modell-Metadaten', noobj: 'Kein Objekt beschrieben.', objs: 'Objekte', arch: 'Inhalt des Archivs', show: 'Textdatei anklicken, um sie zu lesen.', more: ' … alles anzeigen', less: ' einklappen', modcount: 'Gegenüber den Systemprofilen geänderte Einstellungen', cats: { gcode: 'G-Code', machine: 'Drucker', retract: 'Retraction', filament: 'Filament', cooling: 'Kühlung', support: 'Stützen und Ränder', speed: 'Geschwindigkeiten', strength: 'Wände und Füllung', quality: 'Qualität', other: 'Sonstige' } },
+  es: { simple: 'Simple', adv: 'Avanzado', prof: 'Perfiles', multi: 'Multicolor', fils: 'Filamentos', yes: 'Sí', no: 'No', allset: 'ajustes en total', toadv: 'Mostrar todo (modo avanzado)', fcol: 'Color', ftype: 'Material', fprof: 'Perfil', fnoz: 'Boquilla', fnoz1: '1.ª capa', fbed: 'Cama', fflow: 'Flujo', fvol: 'Flujo máx.', nosimple: 'No se encontró ningún ajuste habitual: pasa al modo avanzado.', bedof: 'tipo de cama', search: 'Buscar un 3MF…', openpc: 'Abrir un 3MF de este ordenador', drop: 'Suelte un archivo 3MF', none: 'No se encontró ningún 3MF.', pick: 'Elija un archivo 3MF a la izquierda.', load: 'Leyendo el archivo…', err: 'Error: ', tabs: ['Resumen', 'Ajustes', 'Objetos', 'Archivos'], cat: 'Categoría', key: 'Ajuste', val: 'Valor', mod: 'modificado', onlymod: 'Solo ajustes modificados', allcats: 'Todas las categorías', filter: 'Filtrar ajustes…', copy: 'Copiar la tabla', copied: 'Copiado', count: ' ajustes', nocfg: 'Este archivo no contiene ajustes del slicer.', name: 'Nombre', extr: 'Extrusor', parts: 'Piezas', plates: 'Bandejas', file: 'Archivo', size: 'Tamaño', app: 'Aplicación', printer: 'Impresora', process: 'Ajustes de proceso', filament: 'Filamento', nozzle: 'Boquilla', layer: 'Altura de capa', bed: 'Cama', time: 'Duración estimada', weight: 'Peso estimado', used: 'Consumo', meta: 'Metadatos del modelo', noobj: 'Ningún objeto descrito.', objs: 'Objetos', arch: 'Contenido del archivo', show: 'Haga clic en un archivo de texto para leerlo.', more: ' … mostrar todo', less: ' contraer', modcount: 'Ajustes cambiados respecto a los perfiles del sistema', cats: { gcode: 'G-code', machine: 'Impresora', retract: 'Retracción', filament: 'Filamento', cooling: 'Refrigeración', support: 'Soportes y bordes', speed: 'Velocidades', strength: 'Paredes y relleno', quality: 'Calidad', other: 'Otros' } },
+  pt: { simple: 'Simples', adv: 'Avançado', prof: 'Perfis', multi: 'Multicor', fils: 'Filamentos', yes: 'Sim', no: 'Não', allset: 'definições no total', toadv: 'Mostrar tudo (modo avançado)', fcol: 'Cor', ftype: 'Material', fprof: 'Perfil', fnoz: 'Bico', fnoz1: '1.ª camada', fbed: 'Mesa', fflow: 'Fluxo', fvol: 'Fluxo máx.', nosimple: 'Nenhuma definição comum encontrada: passe ao modo avançado.', bedof: 'tipo de mesa', search: 'Procurar um 3MF…', openpc: 'Abrir um 3MF deste computador', drop: 'Largue um ficheiro 3MF', none: 'Nenhum ficheiro 3MF encontrado.', pick: 'Escolha um ficheiro 3MF à esquerda.', load: 'A ler o ficheiro…', err: 'Erro: ', tabs: ['Resumo', 'Definições', 'Objetos', 'Ficheiros'], cat: 'Categoria', key: 'Definição', val: 'Valor', mod: 'alterada', onlymod: 'Só definições alteradas', allcats: 'Todas as categorias', filter: 'Filtrar definições…', copy: 'Copiar a tabela', copied: 'Copiado', count: ' definições', nocfg: 'Este ficheiro não contém definições do slicer.', name: 'Nome', extr: 'Extrusor', parts: 'Peças', plates: 'Mesas', file: 'Ficheiro', size: 'Tamanho', app: 'Aplicação', printer: 'Impressora', process: 'Definições de processo', filament: 'Filamento', nozzle: 'Bico', layer: 'Altura da camada', bed: 'Mesa', time: 'Duração estimada', weight: 'Peso estimado', used: 'Consumo', meta: 'Metadados do modelo', noobj: 'Nenhum objeto descrito.', objs: 'Objetos', arch: 'Conteúdo do arquivo', show: 'Clique num ficheiro de texto para o ler.', more: ' … mostrar tudo', less: ' recolher', modcount: 'Definições alteradas face aos perfis do sistema', cats: { gcode: 'G-code', machine: 'Impressora', retract: 'Retração', filament: 'Filamento', cooling: 'Arrefecimento', support: 'Suportes e abas', speed: 'Velocidades', strength: 'Paredes e preenchimento', quality: 'Qualidade', other: 'Outras' } },
+  it: { simple: 'Semplice', adv: 'Avanzato', prof: 'Profili', multi: 'Multicolore', fils: 'Filamenti', yes: 'Sì', no: 'No', allset: 'impostazioni in totale', toadv: 'Mostra tutto (modalità avanzata)', fcol: 'Colore', ftype: 'Materiale', fprof: 'Profilo', fnoz: 'Ugello', fnoz1: '1º layer', fbed: 'Piatto', fflow: 'Flusso', fvol: 'Flusso max', nosimple: 'Nessuna impostazione comune trovata: passa alla modalità avanzata.', bedof: 'tipo di piatto', search: 'Cerca un 3MF…', openpc: 'Apri un 3MF da questo computer', drop: 'Trascina un file 3MF', none: 'Nessun file 3MF trovato.', pick: 'Scegli un file 3MF a sinistra.', load: 'Lettura del file…', err: 'Errore: ', tabs: ['Riepilogo', 'Impostazioni', 'Oggetti', 'File'], cat: 'Categoria', key: 'Impostazione', val: 'Valore', mod: 'modificata', onlymod: 'Solo impostazioni modificate', allcats: 'Tutte le categorie', filter: 'Filtra impostazioni…', copy: 'Copia la tabella', copied: 'Copiato', count: ' impostazioni', nocfg: 'Questo file non contiene impostazioni dello slicer.', name: 'Nome', extr: 'Estrusore', parts: 'Parti', plates: 'Piatti', file: 'File', size: 'Dimensione', app: 'Applicazione', printer: 'Stampante', process: 'Impostazioni di processo', filament: 'Filamento', nozzle: 'Ugello', layer: 'Altezza layer', bed: 'Piatto', time: 'Durata stimata', weight: 'Peso stimato', used: 'Consumo', meta: 'Metadati del modello', noobj: 'Nessun oggetto descritto.', objs: 'Oggetti', arch: "Contenuto dell'archivio", show: 'Fai clic su un file di testo per leggerlo.', more: ' … mostra tutto', less: ' comprimi', modcount: 'Impostazioni modificate rispetto ai profili di sistema', cats: { gcode: 'G-code', machine: 'Stampante', retract: 'Retrazione', filament: 'Filamento', cooling: 'Raffreddamento', support: 'Supporti e brim', speed: 'Velocità', strength: 'Pareti e riempimento', quality: 'Qualità', other: 'Altre' } },
+  zh: { simple: '简洁', adv: '高级', prof: '配置', multi: '多色', fils: '耗材', yes: '是', no: '否', allset: '项设置', toadv: '显示全部（高级模式）', fcol: '颜色', ftype: '材料', fprof: '配置', fnoz: '喷嘴', fnoz1: '首层', fbed: '热床', fflow: '流量', fvol: '最大流量', nosimple: '未找到常用设置：请切换到高级模式。', bedof: '热床类型', search: '搜索 3MF…', openpc: '打开本机的 3MF', drop: '拖入 3MF 文件', none: '未找到 3MF 文件。', pick: '请在左侧选择 3MF 文件。', load: '正在读取文件…', err: '错误：', tabs: ['概览', '参数', '对象', '文件'], cat: '分类', key: '参数', val: '值', mod: '已修改', onlymod: '仅显示已修改的参数', allcats: '全部分类', filter: '筛选参数…', copy: '复制表格', copied: '已复制', count: ' 项参数', nocfg: '此文件不含切片参数。', name: '名称', extr: '挤出机', parts: '部件', plates: '打印盘', file: '文件', size: '大小', app: '应用程序', printer: '打印机', process: '工艺参数', filament: '耗材', nozzle: '喷嘴', layer: '层高', bed: '热床', time: '预计时间', weight: '预计重量', used: '用量', meta: '模型元数据', noobj: '没有对象描述。', objs: '对象', arch: '压缩包内容', show: '点击文本文件即可查看。', more: ' … 显示全部', less: ' 收起', modcount: '相对系统配置已修改的参数', cats: { gcode: 'G-code', machine: '打印机', retract: '回抽', filament: '耗材', cooling: '冷却', support: '支撑与边缘', speed: '速度', strength: '墙与填充', quality: '质量', other: '其他' } },
+  ja: { simple: 'シンプル', adv: '詳細', prof: 'プロファイル', multi: 'マルチカラー', fils: 'フィラメント', yes: 'はい', no: 'いいえ', allset: '件の設定', toadv: 'すべて表示（詳細モード）', fcol: '色', ftype: '素材', fprof: 'プロファイル', fnoz: 'ノズル', fnoz1: '1層目', fbed: 'ベッド', fflow: '流量', fvol: '最大流量', nosimple: '一般的な設定が見つかりません。詳細モードに切り替えてください。', bedof: 'ベッドの種類', search: '3MF を検索…', openpc: 'このコンピューターの 3MF を開く', drop: '3MF ファイルをドロップ', none: '3MF ファイルが見つかりません。', pick: '左側で 3MF ファイルを選んでください。', load: 'ファイルを読み込み中…', err: 'エラー：', tabs: ['概要', '設定', 'オブジェクト', 'ファイル'], cat: 'カテゴリ', key: '設定', val: '値', mod: '変更あり', onlymod: '変更された設定のみ', allcats: 'すべてのカテゴリ', filter: '設定を絞り込み…', copy: '表をコピー', copied: 'コピーしました', count: ' 件の設定', nocfg: 'このファイルにスライサー設定はありません。', name: '名前', extr: 'エクストルーダー', parts: 'パーツ', plates: 'プレート', file: 'ファイル', size: 'サイズ', app: 'アプリケーション', printer: 'プリンター', process: 'プロセス設定', filament: 'フィラメント', nozzle: 'ノズル', layer: '積層ピッチ', bed: 'ベッド', time: '推定時間', weight: '推定重量', used: '使用量', meta: 'モデルのメタデータ', noobj: 'オブジェクトの記述がありません。', objs: 'オブジェクト', arch: 'アーカイブの内容', show: 'テキストファイルをクリックして表示。', more: ' … すべて表示', less: ' 折りたたむ', modcount: 'システムプロファイルから変更された設定', cats: { gcode: 'G-code', machine: 'プリンター', retract: 'リトラクション', filament: 'フィラメント', cooling: '冷却', support: 'サポートとブリム', speed: '速度', strength: '壁とインフィル', quality: '品質', other: 'その他' } }
+};
+const CATS = [['gcode', /gcode/i], ['machine', /^(printable|bed_|nozzle_(diameter|type|volume|height)$|machine|printer|extruder|thumbnail|host|time_cost|hotend|auxiliary|best_object|support_chamber|use_firmware|use_relative|single_extruder|scan_first|cooling_tube|parking|purge)/i], ['retract', /retract|z_hop|wipe|lift|travel_slope/i], ['filament', /filament|nozzle_temperature|plate_temp|pressure_advance|flow_ratio|temperature_vitrification|chamber_temp|required_nozzle|idle_temp/i], ['cooling', /fan|cooling|slow_down/i], ['support', /support|raft|tree_|brim|skirt/i], ['speed', /speed|accel|jerk|velocity/i], ['strength', /wall|shell|infill|top_|bottom_|solid|sparse|gap_fill|thin|fill/i], ['quality', /layer|line_width|seam|ironing|resolution|slice_closing|xy_|precise|elefant|bridge|fuzzy|arc_|scarf|slope/i]];
+let L = T.en, cur = null, files = [], zip = null, rows = [], modSet = {}, tab = 0, loadId = 0;
+const $ = function (id) { return document.getElementById(id); };
+const esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+function catOf(k) { for (let i = 0; i < CATS.length; i++) if (CATS[i][1].test(k)) return CATS[i][0]; return 'other'; }
+function valText(v) {
+  if (Array.isArray(v)) {
+    if (!v.length) return '';
+    const first = String(v[0]);
+    if (v.length > 1 && v.every(function (x) { return String(x) === first; })) return first + '  (×' + v.length + ')';
+    return v.map(String).join('  ·  ');
+  }
+  if (v && typeof v === 'object') return JSON.stringify(v);
+  return String(v);
+}
+function msg(t) { $('msg').textContent = t || ''; $('msg').style.display = t ? 'block' : 'none'; document.querySelectorAll('.page').forEach(function (p) { if (t) p.style.display = 'none'; else p.style.display = ''; }); }
+function renderList() {
+  const q = $('q').value.trim().toLowerCase();
+  const box = $('list');
+  box.textContent = '';
+  const shown = files.filter(function (f) { return !q || (f.name || '').toLowerCase().indexOf(q) >= 0; });
+  shown.slice(0, 400).forEach(function (f) {
+    const d = document.createElement('div');
+    d.className = 'fi' + (cur === f ? ' sel' : '');
+    d.innerHTML = '<b>' + esc(f.name || String(f.path).split(/[\\/]/).pop()) + '</b><small>' + esc(f.local ? '💻' : f.path) + '</small>';
+    d.title = f.path || f.name;
+    d.onclick = function () { openFile(f); };
+    box.appendChild(d);
+  });
+  if (!shown.length) box.innerHTML = '<div style="padding:10px;color:var(--muted)">' + esc(L.none) + '</div>';
+}
+async function refreshList() {
+  try { files = (await loadFileList($('q').value)).concat(files.filter(function (f) { return f.local; })); renderList(); } catch (e) { void e; renderList(); }
+}
+async function parseSettings(z) {
+  const out = { map: [], mod: {} };
+  const js = await Z3.text(z, 'Metadata/project_settings.config');
+  if (js) {
+    try {
+      const o = JSON.parse(js);
+      Object.keys(o).forEach(function (k) { out.map.push([k, o[k]]); });
+      const dd = o.different_settings_to_system;
+      if (Array.isArray(dd)) dd.forEach(function (s) { String(s).split(';').forEach(function (k) { if (k) out.mod[k] = 1; }); });
+    } catch (e) { void e; }
+    return out;
+  }
+  const ini = await Z3.text(z, 'Metadata/Slic3r_PE.config');
+  if (ini) {
+    ini.split(/\r?\n/).forEach(function (line) {
+      const m = /^;?\s*([A-Za-z0-9_]+)\s*=\s*(.*)$/.exec(line);
+      if (m) out.map.push([m[1], m[2]]);
+    });
+  }
+  return out;
+}
+function xmlDoc(t) { try { const d = new DOMParser().parseFromString(t, 'text/xml'); return d.getElementsByTagName('parsererror').length ? null : d; } catch (e) { return null; } }
+function metaOf(el) {
+  const o = {};
+  Array.prototype.forEach.call(el.children, function (c) { if (c.tagName === 'metadata') o[c.getAttribute('key')] = c.getAttribute('value'); });
+  return o;
+}
+async function parseObjects(z) {
+  const t = await Z3.text(z, 'Metadata/model_settings.config');
+  const out = { objects: [], plates: [] };
+  if (!t) return out;
+  const d = xmlDoc(t);
+  if (!d) return out;
+  Array.prototype.forEach.call(d.getElementsByTagName('object'), function (o) {
+    const m = metaOf(o);
+    const parts = o.getElementsByTagName('part');
+    out.objects.push({ id: o.getAttribute('id'), name: m.name || '', extruder: m.extruder || '', parts: parts.length, meta: m });
+  });
+  Array.prototype.forEach.call(d.getElementsByTagName('plate'), function (p) {
+    const m = metaOf(p);
+    out.plates.push({ id: m.plater_id || '', name: m.plater_name || '', n: p.getElementsByTagName('model_instance').length });
+  });
+  return out;
+}
+async function parseSlice(z) {
+  const t = await Z3.text(z, 'Metadata/slice_info.config');
+  const out = { fil: [], info: {} };
+  if (!t) return out;
+  const d = xmlDoc(t);
+  if (!d) return out;
+  Array.prototype.forEach.call(d.getElementsByTagName('plate'), function (p) { Object.assign(out.info, metaOf(p)); });
+  Array.prototype.forEach.call(d.getElementsByTagName('filament'), function (f) {
+    out.fil.push({ id: f.getAttribute('id'), type: f.getAttribute('type') || '', color: f.getAttribute('color') || '', m: f.getAttribute('used_m') || '', g: f.getAttribute('used_g') || '' });
+  });
+  return out;
+}
+function first(v) { return Array.isArray(v) ? v[0] : v; }
+function secs(n) {
+  n = Math.round(+n);
+  if (!(n > 0)) return '';
+  const h = Math.floor(n / 3600), m = Math.floor(n % 3600 / 60);
+  return (h ? h + ' h ' : '') + m + ' min';
+}
+function box(title, html) { return '<div class="box"><h4>' + esc(title) + '</h4><div>' + html + '</div></div>'; }
+function renderSummary(S) {
+  const g = {};
+  S.set.map.forEach(function (p) { g[p[0]] = p[1]; });
+  const meta = {};
+  S.meta.forEach(function (p) { meta[p[0]] = p[1]; });
+  const b = [];
+  const app = meta.Application || meta.application || '';
+  if (app) b.push(box(L.app, esc(app) + (meta.OrcaSlicer ? ' · Orca ' + esc(meta.OrcaSlicer) : '')));
+  if (g.printer_settings_id) b.push(box(L.printer, esc(first(g.printer_settings_id))));
+  if (g.print_settings_id) b.push(box(L.process, esc(first(g.print_settings_id))));
+  if (g.filament_settings_id) {
+    const arr = Array.isArray(g.filament_settings_id) ? g.filament_settings_id : [g.filament_settings_id];
+    const cols = Array.isArray(g.filament_colour) ? g.filament_colour : [];
+    b.push(box(L.filament, arr.map(function (n, i) { return '<div>' + (cols[i] ? '<span class="sw" style="background:' + esc(cols[i]) + '"></span>' : '') + (i + 1) + ' · ' + esc(n) + '</div>'; }).join('')));
+  }
+  if (g.nozzle_diameter) b.push(box(L.nozzle, esc(valText(g.nozzle_diameter)) + ' mm'));
+  if (g.layer_height) b.push(box(L.layer, esc(first(g.layer_height)) + ' mm'));
+  if (g.curr_bed_type || g.bed_type) b.push(box(L.bed, esc(first(g.curr_bed_type || g.bed_type))));
+  if (S.slice.info.prediction) b.push(box(L.time, esc(secs(S.slice.info.prediction))));
+  if (S.slice.info.weight) b.push(box(L.weight, esc(S.slice.info.weight) + ' g'));
+  if (S.slice.fil.length) b.push(box(L.used, S.slice.fil.map(function (f) { return '<div>' + (f.color ? '<span class="sw" style="background:' + esc(f.color) + '"></span>' : '') + esc(f.type) + ' · ' + esc(f.m) + ' m · ' + esc(f.g) + ' g</div>'; }).join('')));
+  if (S.objs.objects.length) b.push(box(L.objs, String(S.objs.objects.length)));
+  if (S.objs.plates.length) b.push(box(L.plates, String(S.objs.plates.length)));
+  const nm = Object.keys(S.set.mod).length;
+  if (nm) b.push(box(L.modcount, String(nm)));
+  const metaRows = S.meta.filter(function (p) { return p[1]; }).map(function (p) { return '<tr><td class="k">' + esc(p[0]) + '</td><td class="v">' + esc(p[1]) + '</td></tr>'; }).join('');
+  $('p-sum').innerHTML = '<div class="grid">' + b.join('') + '</div>' + (metaRows ? '<h3>' + esc(L.meta) + '</h3><table>' + metaRows + '</table>' : '');
+}
+
+const SIMPLE = [
+  ['prof', [
+    [['print_settings_id'], 'Profil de procédé', 'Process profile', '', 't'],
+    [['printer_settings_id'], 'Profil d’imprimante', 'Printer profile', '', 't'],
+    [['printer_model'], 'Modèle d’imprimante', 'Printer model', '', 't'],
+    [['curr_bed_type'], 'Type de plateau', 'Bed type', '', 't']
+  ]],
+  ['quality', [
+    [['layer_height'], 'Hauteur de couche', 'Layer height', 'mm', 'n'],
+    [['initial_layer_print_height', 'first_layer_height'], 'Hauteur de la 1ʳᵉ couche', 'First layer height', 'mm', 'n'],
+    [['line_width'], 'Largeur de ligne', 'Line width', 'mm', 'n'],
+    [['seam_position'], 'Position de la couture', 'Seam position', '', 't'],
+    [['ironing_type'], 'Lissage (ironing)', 'Ironing', '', 't'],
+    [['enable_arc_fitting', 'arc_fitting'], 'Arcs G2/G3', 'Arc fitting', '', 'b'],
+    [['spiral_mode', 'spiral_vase'], 'Mode vase (spirale)', 'Vase mode (spiral)', '', 'b'],
+    [['detect_thin_wall', 'thin_walls'], 'Détecter les parois fines', 'Detect thin walls', '', 'b']
+  ]],
+  ['strength', [
+    [['wall_loops', 'perimeters'], 'Nombre de parois', 'Wall loops', '', 'n'],
+    [['top_shell_layers', 'top_solid_layers'], 'Couches du dessus', 'Top layers', '', 'n'],
+    [['bottom_shell_layers', 'bottom_solid_layers'], 'Couches du dessous', 'Bottom layers', '', 'n'],
+    [['sparse_infill_density', 'fill_density'], 'Densité de remplissage', 'Infill density', '', 'p'],
+    [['sparse_infill_pattern', 'fill_pattern'], 'Motif de remplissage', 'Infill pattern', '', 't'],
+    [['top_surface_pattern', 'top_fill_pattern'], 'Motif du dessus', 'Top surface pattern', '', 't']
+  ]],
+  ['speed', [
+    [['initial_layer_speed', 'first_layer_speed'], 'Première couche', 'First layer', 'mm/s', 'n'],
+    [['outer_wall_speed', 'external_perimeter_speed'], 'Paroi externe', 'Outer wall', 'mm/s', 'n'],
+    [['inner_wall_speed', 'perimeter_speed'], 'Paroi interne', 'Inner wall', 'mm/s', 'n'],
+    [['sparse_infill_speed', 'infill_speed'], 'Remplissage', 'Infill', 'mm/s', 'n'],
+    [['internal_solid_infill_speed', 'solid_infill_speed'], 'Remplissage plein', 'Solid infill', 'mm/s', 'n'],
+    [['top_surface_speed', 'top_solid_infill_speed'], 'Surface du dessus', 'Top surface', 'mm/s', 'n'],
+    [['bridge_speed'], 'Ponts', 'Bridges', 'mm/s', 'n'],
+    [['travel_speed'], 'Déplacements', 'Travel', 'mm/s', 'n'],
+    [['default_acceleration'], 'Accélération', 'Acceleration', 'mm/s²', 'n']
+  ]],
+  ['support', [
+    [['enable_support', 'support_material'], 'Supports', 'Supports', '', 'b'],
+    [['support_type'], 'Type de supports', 'Support type', '', 't'],
+    [['support_style', 'support_material_style'], 'Style de supports', 'Support style', '', 't'],
+    [['support_threshold_angle', 'support_material_threshold'], 'Angle de surplomb', 'Overhang angle', '°', 'n'],
+    [['brim_type'], 'Type de bordure (brim)', 'Brim type', '', 't'],
+    [['brim_width'], 'Largeur du brim', 'Brim width', 'mm', 'n'],
+    [['skirt_loops', 'skirts'], 'Tours de jupe', 'Skirt loops', '', 'n'],
+    [['raft_layers'], 'Couches de radeau', 'Raft layers', '', 'n']
+  ]],
+  ['machine', [
+    [['nozzle_diameter'], 'Diamètre de buse', 'Nozzle diameter', 'mm', 'n'],
+    [['printable_area'], 'Surface imprimable', 'Printable area', 'mm', 'a'],
+    [['printable_height', 'max_print_height'], 'Hauteur max', 'Max height', 'mm', 'n'],
+    [['gcode_flavor'], 'Dialecte G-code', 'G-code flavor', '', 't']
+  ]],
+  ['retract', [
+    [['retraction_length', 'retract_length'], 'Longueur de rétraction', 'Retraction length', 'mm', 'n'],
+    [['retraction_speed', 'retract_speed'], 'Vitesse de rétraction', 'Retraction speed', 'mm/s', 'n'],
+    [['z_hop', 'retract_lift'], 'Z-hop', 'Z hop', 'mm', 'n']
+  ]],
+  ['multi', [
+    [['enable_prime_tower', 'wipe_tower'], 'Tour de purge', 'Prime tower', '', 'b'],
+    [['prime_tower_width', 'wipe_tower_width'], 'Largeur de la tour', 'Tower width', 'mm', 'n'],
+    [['flush_multiplier', 'flush_volumes_multiplier'], 'Multiplicateur de purge', 'Flush multiplier', '', 'n']
+  ]]
+];
+const BEDKEY = [[/textured/i, 'textured_plate_temp'], [/cool|super/i, 'cool_plate_temp'], [/engineering|eng/i, 'eng_plate_temp'], [/high|smooth|hot/i, 'hot_plate_temp']];
+let mode = 'simple', LG = 'en', simpleRows = [];
+try { mode = localStorage.getItem('p3mf_mode') === 'adv' ? 'adv' : 'simple'; } catch (e) { void e; }
+function gmap() { const g = {}; rows.forEach(function (r) { g[r.key] = r.raw; }); return g; }
+function arrOf(g, keys) {
+  for (let i = 0; i < keys.length; i++) {
+    const v = g[keys[i]];
+    if (v == null || v === '') continue;
+    if (Array.isArray(v)) return v;
+    return String(v).indexOf(';') >= 0 ? String(v).split(';') : [v];
+  }
+  return [];
+}
+function fmtVal(g, kind, unit, v) {
+  const arr = Array.isArray(v) ? v : [v];
+  const uniq = arr.map(String).filter(function (x, i, a) { return a.indexOf(x) === i; });
+  let txt;
+  if (kind === 'a') {
+    const xs = [], ys = [];
+    arr.forEach(function (p) { const m = /^(-?[\d.]+)x(-?[\d.]+)$/.exec(String(p)); if (m) { xs.push(+m[1]); ys.push(+m[2]); } });
+    if (xs.length) return (Math.max.apply(null, xs) - Math.min.apply(null, xs)) + ' × ' + (Math.max.apply(null, ys) - Math.min.apply(null, ys)) + ' ' + unit;
+    return uniq.join(' · ');
+  }
+  if (kind === 'b') return uniq.map(function (x) { return x === '1' || x === 'true' ? L.yes : x === '0' || x === 'false' ? L.no : x; }).join(' · ');
+  txt = uniq.join(' / ');
+  const pv = g.print_extruder_variant;
+  if (uniq.length === 2 && arr.length === 2 && Array.isArray(pv) && pv.length === 2) txt += (unit ? ' ' + unit : '') + '  <small>(' + esc(pv.map(function (x) { return String(x).replace(/^Direct Drive\s*/i, ''); }).join(' / ')) + ')</small>';
+  if (/<small>/.test(txt)) return txt;
+  return (kind === 'p' || !unit) ? txt : txt + ' ' + esc(unit);
+}
+function simpleHtml() {
+  const g = gmap(), out = [], flat = [];
+  const lab = function (e) { return LG === 'fr' ? e[1] : e[2]; };
+  SIMPLE.forEach(function (sec) {
+    const body = [];
+    sec[1].forEach(function (e) {
+      let key = null, v = null;
+      for (let i = 0; i < e[0].length; i++) { const x = g[e[0][i]]; if (x != null && String(Array.isArray(x) ? x.join('') : x) !== '') { key = e[0][i]; v = x; break; } }
+      if (key === null) return;
+      const mod = !!modSet[key];
+      if (onlyMod() && !mod) return;
+      const shown = fmtVal(g, e[4], e[3], v);
+      const plain = shown.replace(/<[^>]+>/g, '');
+      const q = $('sf').value.trim().toLowerCase();
+      if (q && (lab(e) + ' ' + key + ' ' + plain).toLowerCase().indexOf(q) < 0) return;
+      body.push('<tr class="' + (mod ? 'mod' : '') + '"><td class="l">' + esc(lab(e)) + '<small>' + esc(key) + '</small>' + (mod ? '<span class="tag">' + esc(L.mod) + '</span>' : '') + '</td><td class="v">' + (/<small>/.test(shown) ? shown.replace(/^(.*?)(\s*<small>.*)$/, function (m0, a, b) { return esc(a) + b; }) : (e[4] === 'a' || e[4] === 'b' ? esc(shown) : shown.replace(/^(.*?)( [^ ]*)?$/, function (m0, a, b) { return esc(a) + (b ? esc(b) : ''); }))) + '</td></tr>');
+      flat.push([L.cats[sec[0]] || L[sec[0]] || '', lab(e), key, plain]);
+    });
+    if (body.length) out.push('<div class="sec"><h3>' + esc(L.cats[sec[0]] || L[sec[0]]) + '</h3><table><tbody>' + body.join('') + '</tbody></table></div>');
+  });
+  const fil = filamentHtml(g, flat);
+  if (fil) out.push(fil);
+  simpleRows = flat;
+  return out.join('') || '<div style="color:var(--muted);padding:20px">' + esc(L.nosimple) + '</div>';
+}
+function filamentHtml(g, flat) {
+  const cols = arrOf(g, ['filament_colour']), types = arrOf(g, ['filament_type']), ids = arrOf(g, ['filament_settings_id']);
+  const n = Math.max(cols.length, types.length, ids.length);
+  if (!n || onlyMod()) return '';
+  const bt = String(g.curr_bed_type || '');
+  let bk = '';
+  BEDKEY.forEach(function (p) { if (!bk && p[0].test(bt) && g[p[1]] != null) bk = p[1]; });
+  const pick = function (keys) {
+    const a = arrOf(g, keys);
+    if (!a.length) return function () { return ''; };
+    const st = a.length > n && a.length % n === 0 ? a.length / n : 1;
+    return function (i) { const v = a.length === 1 ? a[0] : a[i * st]; return v == null ? '' : String(v); };
+  };
+  const noz = pick(['nozzle_temperature', 'temperature']), noz1 = pick(['nozzle_temperature_initial_layer', 'first_layer_temperature']), bed = pick(bk ? [bk, 'bed_temperature'] : ['bed_temperature', 'hot_plate_temp']), flow = pick(['filament_flow_ratio', 'extrusion_multiplier']), vol = pick(['filament_max_volumetric_speed', 'max_volumetric_speed']);
+  const q = $('sf').value.trim().toLowerCase();
+  const body = [];
+  for (let i = 0; i < n; i++) {
+    const t = function (x) { return x ? esc(x) : '–'; };
+    const line = [i + 1, cols[i] || '', types[i] || '', ids[i] || '', noz(i), noz1(i), bed(i), flow(i), vol(i)];
+    if (q && line.join(' ').toLowerCase().indexOf(q) < 0) continue;
+    body.push('<tr><td class="c">' + (i + 1) + '</td><td>' + (cols[i] ? '<span class="sw" style="background:' + esc(cols[i]) + '"></span>' + esc(cols[i]) : '–') + '</td><td>' + t(types[i]) + '</td><td>' + t(ids[i]) + '</td><td>' + t(noz(i)) + '</td><td>' + t(noz1(i)) + '</td><td>' + t(bed(i)) + '</td><td>' + t(flow(i)) + '</td><td>' + t(vol(i)) + '</td></tr>');
+    flat.push([L.fils, '#' + (i + 1), types[i] || '', [cols[i], ids[i], noz(i) + '°C', bed(i) + '°C', flow(i), vol(i)].join(' ')]);
+  }
+  if (!body.length) return '';
+  return '<div class="sec"><h3>' + esc(L.fils) + '</h3><table class="ft"><thead><tr><th>#</th><th>' + esc(L.fcol) + '</th><th>' + esc(L.ftype) + '</th><th>' + esc(L.fprof) + '</th><th>' + esc(L.fnoz) + ' °C</th><th>' + esc(L.fnoz1) + ' °C</th><th>' + esc(L.fbed) + ' °C' + (bk ? ' <small title="' + esc(L.bedof) + '">(' + esc(bt) + ')</small>' : '') + '</th><th>' + esc(L.fflow) + '</th><th>' + esc(L.fvol) + ' mm³/s</th></tr></thead><tbody>' + body.join('') + '</tbody></table></div>';
+}
+function onlyMod() { const e = $('sm'); return !!(e && e.checked); }
+function renderSettings() {
+  const page = $('p-set');
+  if (!rows.length) { page.innerHTML = '<div id="nocfg" style="color:var(--muted);padding:20px">' + esc(L.nocfg) + '</div>'; return; }
+  const catSel = '<option value="">' + esc(L.allcats) + '</option>' + CATS.map(function (c) { return c[0]; }).concat(['other']).map(function (c) { return '<option value="' + c + '">' + esc(L.cats[c]) + '</option>'; }).join('');
+  page.innerHTML = '<div class="tools"><span class="seg"><button id="ms" type="button">' + esc(L.simple) + '</button><button id="ma" type="button">' + esc(L.adv) + '</button></span><input type="text" id="sf" placeholder="' + esc(L.filter) + '"><select id="sc">' + catSel + '</select><label><input type="checkbox" id="sm"> ' + esc(L.onlymod) + '</label><span id="count"></span></div><div id="simple"></div><table id="advt"><thead><tr><th>' + esc(L.cat) + '</th><th>' + esc(L.key) + '</th><th>' + esc(L.val) + '</th></tr></thead><tbody id="tb"></tbody></table>';
+  $('sf').oninput = refill;
+  $('sc').onchange = refill;
+  $('sm').onchange = refill;
+  $('ms').onclick = function () { setMode('simple'); };
+  $('ma').onclick = function () { setMode('adv'); };
+  refill();
+}
+function setMode(m) {
+  mode = m;
+  try { localStorage.setItem('p3mf_mode', m); } catch (e) { void e; }
+  refill();
+}
+function refill() {
+  const simple = mode === 'simple';
+  $('ms').classList.toggle('on', simple);
+  $('ma').classList.toggle('on', !simple);
+  $('sc').style.display = simple ? 'none' : '';
+  $('advt').style.display = simple ? 'none' : '';
+  $('simple').style.display = simple ? '' : 'none';
+  if (simple) {
+    $('simple').innerHTML = simpleHtml() + '<div class="hintbar">' + rows.length + ' ' + esc(L.allset) + ' <button type="button" id="toadv">' + esc(L.toadv) + '</button></div>';
+    $('count').textContent = '';
+    $('toadv').onclick = function () { setMode('adv'); };
+  } else fillRows();
+}
+function fillRows() {
+  const q = $('sf').value.trim().toLowerCase(), c = $('sc').value, only = $('sm').checked;
+  const out = [];
+  let n = 0;
+  rows.forEach(function (r) {
+    if (c && r.cat !== c) return;
+    if (only && !r.mod) return;
+    if (q && r.key.toLowerCase().indexOf(q) < 0 && r.text.toLowerCase().indexOf(q) < 0) return;
+    n++;
+    const long = r.text.length > 180;
+    const shown = long ? r.text.slice(0, 180) : r.text;
+    out.push('<tr class="' + (r.mod ? 'mod' : '') + '" data-i="' + r.i + '"><td class="c">' + esc(L.cats[r.cat]) + '</td><td class="k">' + esc(r.key) + (r.mod ? '<span class="tag">' + esc(L.mod) + '</span>' : '') + '</td><td class="v"><span class="vt">' + esc(shown) + '</span>' + (long ? '<span class="more" data-x="0">' + esc(L.more) + '</span>' : '') + '</td></tr>');
+  });
+  $('tb').innerHTML = out.join('');
+  $('count').textContent = n + L.count;
+  $('tb').querySelectorAll('.more').forEach(function (m) {
+    m.onclick = function () {
+      const r = rows[+m.parentNode.parentNode.getAttribute('data-i')];
+      const open = m.getAttribute('data-x') === '1';
+      m.previousSibling.textContent = open ? r.text.slice(0, 180) : r.text;
+      m.textContent = open ? L.more : L.less;
+      m.setAttribute('data-x', open ? '0' : '1');
+    };
+  });
+}
+function renderObjects(S) {
+  const o = S.objs;
+  if (!o.objects.length && !o.plates.length) { $('p-obj').innerHTML = '<div style="color:var(--muted);padding:20px">' + esc(L.noobj) + '</div>'; return; }
+  let h = '<table><thead><tr><th>#</th><th>' + esc(L.name) + '</th><th>' + esc(L.extr) + '</th><th>' + esc(L.parts) + '</th></tr></thead><tbody>';
+  o.objects.forEach(function (x) { h += '<tr><td class="c">' + esc(x.id) + '</td><td>' + esc(x.name) + '</td><td>' + esc(x.extruder) + '</td><td>' + x.parts + '</td></tr>'; });
+  h += '</tbody></table>';
+  if (o.plates.length) {
+    h += '<h3>' + esc(L.plates) + '</h3><table><thead><tr><th>#</th><th>' + esc(L.name) + '</th><th>' + esc(L.objs) + '</th></tr></thead><tbody>';
+    o.plates.forEach(function (p) { h += '<tr><td class="c">' + esc(p.id) + '</td><td>' + esc(p.name) + '</td><td>' + p.n + '</td></tr>'; });
+    h += '</tbody></table>';
+  }
+  $('p-obj').innerHTML = h;
+}
+function renderFiles() {
+  const names = Object.keys(zip.entries).sort();
+  let h = '<table><thead><tr><th>' + esc(L.file) + '</th><th>' + esc(L.size) + '</th></tr></thead><tbody>';
+  names.forEach(function (n) {
+    const e = zip.entries[n];
+    h += '<tr class="fe" data-n="' + esc(n) + '"><td class="k">' + esc(n) + '</td><td class="c">' + esc(fmtSize(e.size)) + '</td></tr>';
+  });
+  h += '</tbody></table><h3 id="fh"></h3><pre id="fv" style="display:none"></pre><div id="fhint" style="color:var(--muted)">' + esc(L.show) + '</div>';
+  $('p-files').innerHTML = h;
+  $('p-files').querySelectorAll('.fe').forEach(function (tr) {
+    tr.onclick = async function () {
+      const n = tr.getAttribute('data-n');
+      if (!/\.(config|xml|json|rels|model|txt|ini|gcode)$/i.test(n)) return;
+      $('fhint').style.display = 'none';
+      $('fh').textContent = n;
+      $('fv').style.display = 'block';
+      const t = await Z3.text(zip, n, 200000);
+      $('fv').textContent = t == null ? '' : t;
+    };
+  });
+}
+function setTab(i) {
+  tab = i;
+  ['p-sum', 'p-set', 'p-obj', 'p-files'].forEach(function (id, k) { $(id).classList.toggle('on', k === i); });
+  document.querySelectorAll('.tab').forEach(function (b, k) { b.classList.toggle('on', k === i); });
+}
+function buildTabs() {
+  const t = $('tabs');
+  t.textContent = '';
+  L.tabs.forEach(function (n, i) {
+    const b = document.createElement('button');
+    b.className = 'tab' + (i === tab ? ' on' : '');
+    b.textContent = n;
+    b.onclick = function () { setTab(i); };
+    t.appendChild(b);
+  });
+}
+async function openFile(f) {
+  cur = f;
+  const my = ++loadId;
+  renderList();
+  msg(L.load);
+  $('title').textContent = f.name || '';
+  try {
+    const buf = await fetchFile(f);
+    if (my !== loadId) return;
+    zip = Z3.open(buf);
+    const head = await Z3.text(zip, '3D/3dmodel.model', 200000);
+    const S = { meta: head ? parseModelMeta(head) : [], set: await parseSettings(zip), objs: await parseObjects(zip), slice: await parseSlice(zip) };
+    if (my !== loadId) return;
+    modSet = S.set.mod;
+    rows = S.set.map.map(function (p, i) { const t = valText(p[1]); return { i: i, key: p[0], raw: p[1], text: t, cat: catOf(p[0]), mod: !!modSet[p[0]] }; });
+    rows.sort(function (a, b) { return a.key < b.key ? -1 : a.key > b.key ? 1 : 0; });
+    rows.forEach(function (r, i) { r.i = i; });
+    renderSummary(S);
+    renderSettings();
+    renderObjects(S);
+    renderFiles();
+    msg('');
+    buildTabs();
+    setTab(rows.length ? 1 : 0);
+    $('files').classList.add('off');
+  } catch (e) { msg(L.err + (e && e.message || e)); }
+}
+function openLocal(file) {
+  if (!file) return;
+  const f = { name: file.name, path: file.name, local: file };
+  files = files.filter(function (x) { return !x.local || x.name !== f.name; });
+  files.unshift(f);
+  openFile(f);
+}
+function tsv() {
+  if (mode === 'simple' && simpleRows.length) return simpleRows.map(function (r) { return r.map(function (x) { return String(x).replace(/[\t\r\n]+/g, ' '); }).join('\t'); }).join('\n');
+  return rows.map(function (r) { return [L.cats[r.cat], r.key, r.text.replace(/[\t\r\n]+/g, ' ')].join('\t'); }).join('\n');
+}
+function setLang() {
+  LG = (window.stellio && window.stellio.lang || 'en').slice(0, 2);
+  L = T[LG] || T.en;
+  if (rows.length && $('p-set').firstChild) renderSettings();
+  document.documentElement.lang = (window.stellio && window.stellio.lang || 'en').slice(0, 2);
+  $('q').placeholder = L.search;
+  $('pick').textContent = '📂 ' + L.openpc;
+  $('stage').setAttribute('data-drop', L.drop);
+  $('copy').textContent = L.copy;
+  buildTabs();
+  if (!cur) { msg(L.pick); $('title').textContent = ''; }
+}
+function start() {
+  setLang();
+  $('q').oninput = function () { clearTimeout(start.t); start.t = setTimeout(refreshList, 250); renderList(); };
+  $('pick').onclick = function () { $('fin').click(); };
+  $('fin').onchange = function () { openLocal(this.files && this.files[0]); this.value = ''; };
+  $('toggle').onclick = function () { $('files').classList.toggle('off'); };
+  $('copy').onclick = function () {
+    const t = tsv();
+    const done = function () { $('copy').textContent = L.copied; setTimeout(function () { $('copy').textContent = L.copy; }, 1500); };
+    try { navigator.clipboard.writeText(t).then(done, function () { void 0; }); } catch (e) { void e; }
+  };
+  const st = $('stage');
+  ['dragenter', 'dragover'].forEach(function (n) { st.addEventListener(n, function (e) { e.preventDefault(); st.classList.add('drag'); }); });
+  ['dragleave', 'drop'].forEach(function (n) { st.addEventListener(n, function (e) { e.preventDefault(); st.classList.remove('drag'); if (n === 'drop' && e.dataTransfer && e.dataTransfer.files[0]) openLocal(e.dataTransfer.files[0]); }); });
+  refreshList();
+  const o = window.stellio.open;
+  if (o && typeof o.path === 'string' && /\.3mf$/i.test(o.path)) openFile({ name: o.name || o.path.split(/[\\/]/).pop(), path: o.path });
+}
+if (window.stellio && window.stellio.ready) start(); else document.addEventListener('stellio-ready', start);
+</script>
+</body>
+</html>

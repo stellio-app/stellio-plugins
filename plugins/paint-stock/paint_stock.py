@@ -10,6 +10,7 @@ import io
 import os
 import re
 import zipfile
+import time
 from xml.sax.saxutils import quoteattr
 
 _REQUIRED = (
@@ -271,19 +272,121 @@ def api_paint_stock_files():
     if session.get('role') == 'viewer':
         return jsonify({"error": "Réservé au compte propriétaire"}), 403
     q = (request.args.get('q') or '').strip().lower()
+    wanted = tuple('.' + x for x in (request.args.get('types') or '3mf,stl').lower().split(',') if x in ('3mf', 'stl')) or ('.3mf', '.stl')
     files = _library_files()
     out = []
     for f in files:
         p = str(f.get('path') or '')
         name = str(f.get('name') or os.path.basename(p))
-        if p.lower().endswith(('.3mf', '.stl')) and q in name.lower() and _is_path_within_sources(p, session['user_id']):
+        if p.lower().endswith(wanted) and q in name.lower() and _is_path_within_sources(p, session['user_id']):
             out.append({"path": p, "name": name})
             if len(out) >= 60:
                 break
     return jsonify({"files": out})
 
 
+_BUDGET_CACHE = {}
+_REDUCED = {}
+_INFO = {}
+
+
+def _jp(done, total, key, *args):
+    """Progression de la tâche en cours : étape `done` sur `total`, message `clé|valeur|…` traduit par la page. Sans effet hors tâche ; relaie l'annulation."""
+    try:
+        from modules import job_manager as _jm
+        ctx = getattr(getattr(_jm, '_TL', None), 'ctx', None)
+        if ctx is not None:
+            ctx.progress(done, total, '|'.join([key] + [str(a) for a in args]))
+    except Exception as e:
+        if e.__class__.__name__ == 'Cancelled':
+            raise
+
+
+def _available_ram():
+    try:
+        import psutil
+        return int(psutil.virtual_memory().available)
+    except Exception:
+        pass
+    try:
+        with open('/proc/meminfo', encoding='ascii') as fh:
+            for line in fh:
+                if line.startswith('MemAvailable:'):
+                    return int(line.split()[1]) * 1024
+    except (OSError, ValueError):
+        pass
+    return None
+
+
+def _face_budget():
+    """Nombre maximal de faces traité en pleine résolution sur CETTE machine : environ 400 000 faces par Go de mémoire libre, plafonné à
+    1 000 000 (4 cœurs physiques ou moins, comme un Raspberry Pi) ou 2 000 000 ; imposable avec STELLIO_PLUGIN_MAX_FACES."""
+    raw = str(os.environ.get('STELLIO_PLUGIN_MAX_FACES') or '').strip()
+    if raw.isdigit() and int(raw) >= 50000:
+        return int(raw)
+    hit = _BUDGET_CACHE.get('v')
+    if hit and time.time() - hit[0] < 30:
+        return hit[1]
+    cores = None
+    try:
+        import psutil
+        cores = psutil.cpu_count(logical=False)
+    except Exception:
+        pass
+    cores = cores or os.cpu_count() or 2
+    cap = 1000000 if cores <= 4 else 2000000
+    ram = _available_ram()
+    n = cap // 2 if ram is None else int(ram / 1e9 * 400000)
+    n = int(max(150000, min(cap, n)) // 10000 * 10000)
+    _BUDGET_CACHE['v'] = (time.time(), n)
+    return n
+
+
+def _reduce_to_budget(path, v, f):
+    """(sommets, faces) ramenés au budget de la machine ; l'information (maximum, faces d'origine, faces gardées) reste dans `_INFO[chemin]`."""
+    limit = _face_budget()
+    orig = int(len(f))
+    if len(_INFO) > 40:
+        _INFO.clear()
+    _INFO[path] = {'max': limit, 'original': orig, 'kept': orig}
+    if orig <= limit:
+        return v, f
+    try:
+        st = os.stat(path)
+        key = (path, st.st_mtime_ns, st.st_size, limit)
+    except OSError:
+        key = (path, 0, 0, limit)
+    hit = _REDUCED.get('k')
+    if hit and hit[0] == key:
+        _INFO[path] = dict(hit[3])
+        return hit[1], hit[2]
+    _jp(2, 4, 'reduce', orig, limit)
+    try:
+        import fast_simplification
+        nv, nf = fast_simplification.simplify(np.ascontiguousarray(v, dtype=np.float32), np.ascontiguousarray(f, dtype=np.int32), target_count=limit)
+        nv, nf = np.asarray(nv, dtype=float), np.asarray(nf, dtype=np.int64)
+        if len(nf) < 200:
+            raise ValueError('vide')
+    except Exception:
+        raise ValueError(f"Modèle trop détaillé pour cette machine ({orig} faces, maximum {limit}) et la simplification est indisponible : réduisez-le d'abord")
+    info = {'max': limit, 'original': orig, 'kept': int(len(nf))}
+    _INFO[path] = dict(info)
+    _REDUCED['k'] = (key, nv, nf, info)
+    return nv, nf
+
+
+def _budget_info(path):
+    return dict(_INFO.get(path) or {})
+
+
 def _load_mesh(path):
+    _jp(1, 4, 'read')
+    v, f = _load_mesh_raw(path)
+    v, f = _reduce_to_budget(path, v, f)
+    return v, f
+
+
+def _load_mesh_raw(path):
     """Maillage (sommets, faces) d'un 3MF (tous les plateaux) ou d'un STL, de la bibliothèque. Lève ValueError si illisible."""
     ext = os.path.splitext(path)[1].lower()
     if ext not in ('.3mf', '.stl'):
@@ -330,8 +433,9 @@ def _num(data, key, default, lo, hi):
 
 # ── Peinture : maillage de travail (soudé, au plus MAX_PROXY faces), états par sommet, export 3MF peint ──
 
-MAX_PROXY = 150000      # au-delà, le modèle est réduit par regroupement de sommets pour l'édition ; l'export repasse sur le maillage complet
+MAX_PROXY = 500000      # au-delà, le modèle est réduit par regroupement de sommets pour l'édition ; l'export repasse sur le maillage complet
 MAX_SLOTS = 16          # filaments numérotés (AMS 4 × 4)
+PROFILES = {'orca': 16, 'snapmaker': 4, 'prusa': 8}
 EPS_DEGENERATE = 1e-12
 
 
@@ -426,7 +530,7 @@ def _refine(v, f, L, budget):
 
 
 EDIT_BUDGET = 120000
-MAX_REFINED = 600000      # faces max du maillage affiné au pinceau accepté à l'export
+MAX_REFINED = 1700000      # faces max du maillage affiné au pinceau accepté à l'export
 
 
 def _edit_mesh(v, f):
@@ -456,6 +560,7 @@ def api_paint_stock_model():
         return jsonify({"error": "Fichier introuvable"}), 404
     try:
         v, f = _prepare(path)
+        _jp(3, 4, 'proxy', len(f))
         refine = None
         if len(f) <= MAX_PROXY:
             pv, pf, refine = _edit_mesh(v, f)
@@ -470,7 +575,8 @@ def api_paint_stock_model():
     used = pv[np.unique(pf)]
     lo, hi = used.min(axis=0), used.max(axis=0)
     ctr = (lo + hi) / 2.0
-    return jsonify({"size": [float(x) for x in hi - lo], "faces": int(len(f)), "proxy_faces": int(len(pf)), "grid": grid, "refine": refine, "center": [float(x) for x in ctr], "verts": int(len(pv)),
+    _jp(4, 4, 'done')
+    return jsonify({"budget": _budget_info(path), "size": [float(x) for x in hi - lo], "faces": int(len(f)), "proxy_faces": int(len(pf)), "grid": grid, "refine": refine, "center": [float(x) for x in ctr], "verts": int(len(pv)),
                     "pos": _b64((pv - ctr).astype('<f4')), "tris": _b64(pf.astype('<u4'))})
 
 
@@ -487,22 +593,99 @@ def _face_states(vs, f):
     return np.where(b == c, b, a)
 
 
-def _painted_3mf(v, f, fs, palette, name, bed_w, bed_d):
+def _order_mixes(palette):
+    """Filaments physiques d'abord, mélanges ensuite (les slicers numérotent les filaments mixtes après les vrais). Retourne la palette réordonnée et la table état d'origine → état exporté."""
+    phys = [p for p in palette if not p['mix']]
+    mixed = [p for p in palette if p['mix']]
+    if not phys:
+        raise ValueError("Un mélange demande au moins deux filaments de base")
+    ids = {p['id']: i + 1 for i, p in enumerate(phys) if p['id']}
+    for p in mixed:
+        m = p['mix']
+        try:
+            if isinstance(m.get('c'), list):
+                comps = [(ids[str(x.get('id'))], float(x.get('w'))) for x in m['c']]
+            else:
+                q = float(m.get('p'))
+                comps = [(ids[str(m.get('a'))], 100 - q), (ids[str(m.get('b'))], q)]
+        except (KeyError, TypeError, ValueError, AttributeError):
+            raise ValueError("Mélange invalide : filament de base manquant")
+        comps = [(i, w) for i, w in comps if w > 0]
+        if not 2 <= len(comps) <= 4 or len({i for i, _ in comps}) != len(comps):
+            raise ValueError("Mélange invalide : 2 à 4 filaments de base différents sont nécessaires")
+        tot = sum(w for _, w in comps)
+        shares = [w * 100 / tot for _, w in comps]
+        ints = [int(x) for x in shares]
+        for k in sorted(range(len(shares)), key=lambda k: shares[k] - ints[k], reverse=True)[:100 - sum(ints)]:
+            ints[k] += 1
+        if min(ints) < 1:
+            raise ValueError("Mélange invalide : chaque part doit être d'au moins 1 %")
+        p['mix'] = [(i, w) for (i, _), w in zip(comps, ints)]
+    order = phys + mixed
+    lut = np.zeros(len(palette) + 2, dtype=np.uint8)
+    for new, p in enumerate(order, start=1):
+        lut[palette.index(p) + 1] = new
+    lut[0] = 1
+    for i in range(len(palette) + 1, len(lut)):
+        lut[i] = 1
+    return order, lut
+
+
+def _mix_pattern(comps, length=12):
+    tot = sum(w for _, w in comps)
+    counts = [max(1, round(w * length / tot)) for _, w in comps]
+    while sum(counts) > length:
+        counts[counts.index(max(counts))] -= 1
+    while sum(counts) < length:
+        k = max(range(len(comps)), key=lambda k: comps[k][1] * length / tot - counts[k])
+        counts[k] += 1
+    acc = [0.0] * len(comps)
+    out = []
+    for _ in range(sum(counts)):
+        for k in range(len(comps)):
+            acc[k] += counts[k]
+        k = max(range(len(comps)), key=lambda k: acc[k])
+        acc[k] -= sum(counts)
+        out.append(str(comps[k][0]))
+    return ''.join(out)
+
+
+def _mix_row(comps, n):
+    a, b = comps[0][0], comps[1][0]
+    if len(comps) == 2:
+        return f"{a},{b},1,1,{comps[1][1]},0,g,w,m2,z0,xa0,xb0,d0,o0,u{n},cm0"
+    q = round(comps[1][1] * 100 / (comps[0][1] + comps[1][1]))
+    return f"{a},{b},1,1,{q},0,g,w,m2,z0,xa0,xb0,d0,o0,u{n},cm1,{_mix_pattern(comps)}"
+
+
+def _mixed_settings(palette):
+    mixed = [p['mix'] for p in palette if p.get('mix')]
+    if not mixed:
+        return {}
+    rows = [_mix_row(c, i) for i, c in enumerate(mixed, start=1)]
+    return {'mixed_filament_definitions': ';'.join(rows), 'mixed_color_layer_height_a': '0', 'mixed_color_layer_height_b': '0',
+            'mixed_filament_advanced_dithering': '0', 'mixed_filament_component_bias_enabled': '0', 'mixed_filament_gradient_mode': '0',
+            'mixed_filament_height_lower_bound': '0.04', 'mixed_filament_height_upper_bound': '0.16', 'mixed_filament_pointillism_line_gap': '0',
+            'mixed_filament_pointillism_pixel_size': '0', 'mixed_filament_region_collapse': '1', 'mixed_filament_surface_indentation': '0'}
+
+
+def _painted_3mf(v, f, fs, palette, name, bed_w, bed_d, profile='orca'):
     """3MF peint : un objet, attribut paint_color par triangle, filaments (couleurs et matières) dans les réglages du projet."""
     import json
     lo, hi = v.min(axis=0), v.max(axis=0)
     v = v - np.array([(lo[0] + hi[0]) / 2.0, (lo[1] + hi[1]) / 2.0, lo[2]])
-    verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in v)
+    verts = ''.join(f'<vertex x="{x:.5f}" y="{y:.5f}" z="{z:.5f}"/>' for x, y, z in np.asarray(v, dtype=float).tolist())
     codes = {s: _paint_code(s) for s in range(2, len(palette) + 1)}
-    tris = []
-    for (a, b, c), s in zip(f.tolist(), fs.tolist()):
-        tris.append(f'<triangle v1="{a}" v2="{b}" v3="{c}" paint_color="{codes[s]}"/>' if s >= 2 else f'<triangle v1="{a}" v2="{b}" v3="{c}"/>')
+    plain = '<triangle v1="%d" v2="%d" v3="%d"/>'
+    attr = 'slic3rpe:mmu_segmentation' if profile == 'prusa' else 'paint_color'
+    fmt = {s: ('<triangle v1="%d" v2="%d" v3="%d" ' + attr + '="' + codes[s] + '"/>') for s in codes}      # un gabarit par état : plus de test ni de f-string par triangle
+    tris = [(fmt[s] if s >= 2 else plain) % (a, b, c) for (a, b, c), s in zip(np.asarray(f, dtype=np.int64).tolist(), np.asarray(fs).tolist())]
     nm = quoteattr(name)
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n'
              '<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
-             'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" requiredextensions="">\n'
-             '<metadata name="Application">Stellio</metadata>\n<metadata name="BambuStudio:3mfVersion">1</metadata>\n'
-             f'<resources><object id="1" name={nm} type="model"><mesh><vertices>{verts}</vertices><triangles>{"".join(tris)}</triangles></mesh></object></resources>\n'
+             'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:slic3rpe="http://schemas.slic3r.org/3mf/2017/06" requiredextensions="">\n'
+             '<metadata name="Application">Stellio</metadata>\n' + ('<metadata name="slic3rpe:Version3mf">1</metadata>\n<metadata name="slic3rpe:MmPaintingVersion">1</metadata>\n' if profile == 'prusa' else '<metadata name="BambuStudio:3mfVersion">1</metadata>\n') +
+             f'<resources><object id="1" name={nm} type="model"><mesh><vertices>{verts}</vertices><triangles>{chr(10).join(tris)}</triangles></mesh></object></resources>\n'
              f'<build><item objectid="1" transform="1 0 0 0 1 0 0 0 1 {bed_w / 2.0:.4f} {bed_d / 2.0:.4f} 0" printable="1"/></build>\n</model>')
     config = ('<?xml version="1.0" encoding="UTF-8"?>\n<config><object id="1"><metadata key="name" value=' + nm + '/><metadata key="extruder" value="1"/></object>'
               '<plate><metadata key="plater_id" value="1"/><metadata key="plater_name" value=""/><metadata key="locked" value="false"/>'
@@ -514,9 +697,12 @@ def _painted_3mf(v, f, fs, palette, name, bed_w, bed_d):
     rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
             '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
     w, d = int(round(bed_w)), int(round(bed_d))
-    project = json.dumps({'from': 'project', 'filament_colour': [p['hex'].upper() for p in palette],
-                          'filament_type': [p.get('type') or 'PLA' for p in palette],
-                          'printable_area': ['0x0', f'{w}x0', f'{w}x{d}', f'0x{d}']}, indent=2)
+    real = [p for p in palette if not p.get('mix')]
+    cfg = {'from': 'project', 'filament_colour': [p['hex'].upper() for p in real],
+           'filament_type': [p.get('type') or 'PLA' for p in real],
+           'printable_area': ['0x0', f'{w}x0', f'{w}x{d}', f'0x{d}']}
+    cfg.update(_mixed_settings(palette))
+    project = json.dumps(cfg, indent=2)
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
         zf.writestr('[Content_Types].xml', content_types)
@@ -544,11 +730,20 @@ def api_paint_stock_paint():
             hx = str(p.get('hex') or '')
             if not _HEX.match(hx):
                 raise ValueError("Couleur de filament invalide")
-            palette.append({'hex': hx, 'type': re.sub(r'[^A-Za-z0-9+\- ]', '', str(p.get('type') or 'PLA'))[:16] or 'PLA', 'name': str(p.get('name') or '')[:60]})
+            palette.append({'hex': hx, 'type': re.sub(r'[^A-Za-z0-9+\- ]', '', str(p.get('type') or 'PLA'))[:16] or 'PLA', 'name': str(p.get('name') or '')[:60],
+                            'id': str(p.get('id') or '')[:40], 'mix': p.get('mix') if isinstance(p.get('mix'), dict) else None})
         if not palette:
             raise ValueError("Choisissez au moins une couleur")
-        if len(palette) > MAX_SLOTS:
-            raise ValueError(f"Trop de filaments (maximum {MAX_SLOTS})")
+        lut = None
+        if any(p['mix'] for p in palette):
+            palette, lut = _order_mixes(palette)
+        profile = str(data.get('profile') or 'orca')
+        if profile not in PROFILES:
+            raise ValueError("Profil d'export inconnu")
+        if profile == 'prusa' and any(p['mix'] for p in palette):
+            raise ValueError("Les filaments mixtes ne sont pas disponibles avec le profil PrusaSlicer : choisissez Orca / Bambu")
+        if len(palette) > min(MAX_SLOTS, PROFILES[profile]):
+            raise ValueError(f"Trop de filaments pour ce profil (maximum {min(MAX_SLOTS, PROFILES[profile])})")
         raw = base64.b64decode(str(data.get('states') or ''), validate=True)
     except ValueError as e:
         return jsonify({"error": str(e)}), 400
@@ -600,7 +795,9 @@ def api_paint_stock_paint():
         total = float(area.sum()) or 1.0
         share = [round(100.0 * float(area[fs == i + 1].sum()) / total, 1) for i in range(len(palette))]
         base = _safe_name(path)
-        blob = _painted_3mf(v, f, fs, palette, base, bed_w, bed_d)
+        if lut is not None:
+            fs = lut[np.minimum(fs, len(lut) - 1)].astype(np.uint8)
+        blob = _painted_3mf(v, f, fs, palette, base, bed_w, bed_d, profile)
         folder = _dest_dir([path], str(data.get('source_id') or '').strip() or None, data.get('target_subfolder'))
         out_path = _out_path(folder, data.get('filename') or f'{base}_peint', 1)
         _write_bytes(out_path, blob)
@@ -621,7 +818,7 @@ _ROUTES = (
     ('/api/x/paint-stock/folders', ['GET'], 'api_paint_stock_folders', ('login_required', )),
     ('/api/x/paint-stock/browse', ['POST'], 'api_paint_stock_browse', ('login_required', '_owner_post')),
     ('/api/x/paint-stock/mkdir', ['POST'], 'api_paint_stock_mkdir', ('login_required', '_owner_post')),
-    ('/api/x/paint-stock/model', ['POST'], 'api_paint_stock_model', ('login_required', '_owner_post')),
+    ('/api/x/paint-stock/model', ['POST'], 'api_paint_stock_model', ('login_required', '_owner_post', '_asyncable')),
     ('/api/x/paint-stock/paint', ['POST'], 'api_paint_stock_paint', ('login_required', '_owner_post', '_asyncable')),
 )
 

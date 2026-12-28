@@ -59,6 +59,22 @@ h2{font-size:14px;margin:0 0 6px}
 .tabs button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
 .slot:empty{display:none}
 .seg.rg>div{flex:1 1 100%}.seg.rg label{white-space:nowrap}
+/* téléphone : une seule colonne, champs pleine largeur, rien ne dépasse de l'écran */
+@media(max-width:600px){
+body{padding:8px}
+.row>div,.seg>div,.oc .row>div{flex:1 1 100%;min-width:0}
+.files{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-height:300px}
+#view .grid,.stock{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.work{display:grid;grid-template-columns:minmax(0,1fr)}
+.wl,.wr{position:static;flex:1 1 100%;min-width:0;max-width:100%;width:100%}
+.cuts .cut,.prow,.srcrow,.btns,.dsel{flex-wrap:wrap}
+.cuts .cut input[type=range]{min-width:120px}
+img,canvas,video,svg{max-width:100%}
+table{display:block;overflow-x:auto;max-width:100%}
+pre,code{white-space:pre-wrap;word-break:break-word}
+button{min-height:38px}
+}
+.pgbar{height:6px;border-radius:3px;background:color-mix(in srgb,currentColor 18%,transparent);margin-top:8px;overflow:hidden}.pgbar i{display:block;height:100%;border-radius:3px;background-color:var(--st-accent,#4ea1d3);background-image:linear-gradient(90deg,transparent,rgba(255,255,255,.4),transparent);background-size:40px 100%;animation:pgs 1s linear infinite;transition:width .35s}@keyframes pgs{from{background-position:-40px 0}to{background-position:40px 0}}
 </style>
 <h1 id="t_title"></h1>
 <p class="sub" id="t_intro"></p>
@@ -93,7 +109,7 @@ h2{font-size:14px;margin:0 0 6px}
     <div class="hint" id="r_t_dims"></div>
     <h2 id="r_t_modeh" style="margin-top:10px"></h2>
     <div class="seg">
-      <div><label id="r_t_mode"></label><select id="r_mode"><option value="auto"></option><option value="shells"></option><option value="seeds"></option></select></div>
+      <div><label id="r_t_mode"></label><select id="r_mode"><option value="auto"></option><option value="edges"></option><option value="shells"></option><option value="seeds"></option><option value="paint"></option></select></div>
       <div id="r_partsbox"><label id="r_t_parts"></label><input id="r_parts" type="number" min="2" max="12" value="3"></div>
       <div id="r_creasebox"><label id="r_t_crease"></label><select id="r_crease"><option value="low"></option><option value="medium" selected></option><option value="high"></option></select></div>
     </div>
@@ -129,6 +145,18 @@ h2{font-size:14px;margin:0 0 6px}
       </div>
     </div>
   </div>
+  <div id="exbox" style="display:none;margin-top:10px">
+    <div class="row">
+      <div><label id="t_xm"></label><select id="xm"><option value="planes"></option><option value="extrude"></option></select></div>
+      <div id="xdbox"><label id="t_xd"></label><input id="xd" type="number" min="0.5" max="60" step="0.5" value="3"></div>
+    </div>
+    <div class="row" id="xpbox">
+      <div><label id="t_xpd"></label><input id="xpd" type="number" min="0" max="40" step="0.5" value="0"></div>
+      <div><label id="t_xph"></label><input id="xph" type="number" min="0" max="60" step="0.5" value="0"></div>
+      <div><label id="t_xpo"></label><select id="xpo"><option value="piece"></option><option value="rest"></option></select></div>
+    </div>
+    <div class="hint" id="t_xh" style="font-size:12px;opacity:.7;margin:4px 0 8px"></div>
+  </div>
   <div id="outbox">
     <div class="row"><div style="flex:2 1 200px"><label id="t_name"></label><input id="name" maxlength="120"></div><div style="min-width:90px"><label id="t_bw"></label><input id="bw" type="number" min="50" value="220"></div><div style="min-width:90px"><label id="t_bd"></label><input id="bd" type="number" min="50" value="220"></div></div>
     <div>
@@ -154,12 +182,18 @@ ja:{tabC:'色別',tabR:'領域別',mg:'同じ色のパーツをこの距離（mm
 let L='fr',sel=null,sources=[],TAB='colors',RG=null;
 const $=id=>document.getElementById(id),t=k=>(T[L]||T.en)[k]||T.en[k]||k;
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
-function labels(){const m={t_title:'title',t_intro:'intro',t_search:'search',t_name:'name',t_tol:'tol',t_src:'src',t_bw:'bw',t_bd:'bd',t_view:'view',t_mg:'mg',t_mgh:'mgh',t_cn:'cn',t_cnh:'cnh',t_cd:'cd',t_cl:'cl',t_cc:'cc',t_modeh:'modeh'};
+const XT={fr:{xm:'Type de coupe',m0:'Plans plats + tenons',m1:'Extrusion booléenne du contour',xd:'Profondeur (mm)',xpd:'Cylindre : diamètre (mm, 0 = aucun)',xph:'Cylindre : hauteur (mm)',xpo:'Le cylindre appartient à',o0:'La pièce détachée',o1:'Le corps',coll:'⚠ {n} collision(s) d\'extrusion : des zones se chevauchent, vérifiez les pièces',xh:'Extrusion : le contour de chaque région est prolongé vers l\'intérieur de la profondeur donnée ; la coupe suit le contour exactement, avec le jeu ci-dessus. Le cylindre central (même axe que la coupe) est plein d\'un côté et creusé de l\'autre avec le jeu.'},
+en:{xm:'Cut type',m0:'Flat planes + pegs',m1:'Boolean extrusion of the outline',xd:'Depth (mm)',xpd:'Cylinder: diameter (mm, 0 = none)',xph:'Cylinder: height (mm)',xpo:'The cylinder belongs to',o0:'The detached piece',o1:'The main body',coll:'⚠ {n} extrusion collision(s): zones overlap, check the pieces',xh:'Extrusion: each region outline is extended inward by the given depth; the cut follows the outline exactly, with the clearance above. The central cylinder (same axis as the cut) is solid on one side and hollowed on the other with the clearance.'}};
+function xt(k){return(XT[L]||XT.en)[k]}
+function xlabels(){const m={t_xm:'xm',t_xd:'xd',t_xpd:'xpd',t_xph:'xph',t_xpo:'xpo',t_xh:'xh'};for(const k in m)$(k).textContent=xt(m[k]);
+  [...$('xm').options].forEach((o,i)=>o.textContent=xt('m'+i));[...$('xpo').options].forEach((o,i)=>o.textContent=xt('o'+i))}
+function xui(){const e=$('xm').value==='extrude';$('xdbox').style.display=e?'':'none';$('xpbox').style.display=e?'':'none'}
+function labels(){xlabels();xui();const m={t_title:'title',t_intro:'intro',t_search:'search',t_name:'name',t_tol:'tol',t_src:'src',t_bw:'bw',t_bd:'bd',t_view:'view',t_mg:'mg',t_mgh:'mgh',t_cn:'cn',t_cnh:'cnh',t_cd:'cd',t_cl:'cl',t_cc:'cc',t_modeh:'modeh'};
   for(const k in m)$(k).textContent=t(m[k]);$('tab_colors').textContent=t('tabC');$('tab_regions').textContent=t('tabR');if(RG)RG.labels();$('analyze').textContent=t('analyze');$('run').textContent=t('run');$('mkopen').innerHTML='<span class="mi">'+ICO_PLUS+'</span> ';$('mkopen').appendChild(document.createTextNode(t('mkopen')));$('browse').innerHTML=ICO_OPEN;$('browse').title=t('browse');$('t_savehint').textContent=t('savehint');$('t_bedh').textContent=t('bedh');if($('here'))$('here').textContent=hereTxt();}
 function isReg(){return TAB==='regions'}
 /* Blocs partagés (nom, dossier, plateau, options de connecteurs, message) : déplacés dans l'onglet actif. */
 function place(){const c=TAB==='colors',pl=!c&&RG&&RG.plates();
-  $((c?'slot_c_opts':'slot_r_opts')).appendChild($('shopts'));$('shopts').style.display=c||pl?'':'none';
+  $((c?'slot_c_opts':'slot_r_opts')).appendChild($('shopts'));$('shopts').style.display=c||pl?'':'none';$('exbox').style.display=(c||pl)?'':'none';
   $((c?'slot_c_out':'slot_r_out')).appendChild($('outbox'));$((c?'slot_c_msg':'slot_r_msg')).appendChild($('msg'))}
 function setTab(tab,keep){TAB=tab;$('tab_colors').classList.toggle('on',tab==='colors');$('tab_regions').classList.toggle('on',tab==='regions');
   $('pc').style.display=tab==='colors'&&sel?'':'none';if(tab==='colors')$('r_work').style.display='none';
@@ -170,7 +204,7 @@ function msg(txt,cls){const m=$('msg');m.textContent=cls==='busy'?String(txt).re
 function finished(d){const m=$('msg');m.className='finished';m.innerHTML='';
   const k=document.createElement('div');k.className='tick';k.textContent='\u2713';const w=document.createElement('div');
   const b=document.createElement('b');b.textContent=t('fin')+' \u2014 '+t('done').replace('{p}',d.plate_count).replace('{f}',d.output_filename);w.appendChild(b);
-  const r=d.repair||{},cn=d.connectors||{};const parts=[];if(r.filled)parts.push(t('fixed').replace('{n}',r.filled));if(cn.made)parts.push(t('conns').replace('{n}',cn.made));if(cn.error)parts.push(t('connoff'));if(d.too_big)parts.push(t('big'));const sm=document.createElement('small');sm.textContent=parts.join(' \u00b7 ');if(sm.textContent)w.appendChild(sm);
+  const r=d.repair||{},cn=d.connectors||{};const parts=[];if(r.filled)parts.push(t('fixed').replace('{n}',r.filled));if(cn.made)parts.push(t('conns').replace('{n}',cn.made));if(cn.error)parts.push(t('connoff'));if(cn.collisions)parts.push(xt('coll').replace('{n}',cn.collisions));if(d.too_big)parts.push(t('big'));const sm=document.createElement('small');sm.textContent=parts.join(' \u00b7 ');if(sm.textContent)w.appendChild(sm);
   m.appendChild(k);m.appendChild(w);m.style.display='flex';try{m.scrollIntoView({behavior:'smooth',block:'center'})}catch(e){}}
 const thumbs=new Map();
 function mime(b){const u=new Uint8Array(b);if(u[0]===0x89&&u[1]===0x50)return'image/png';if(u[0]===0xff&&u[1]===0xd8)return'image/jpeg';return'image/webp'}
@@ -297,6 +331,7 @@ async function openMk(){
 function body(extra){return Object.assign({path:sel&&sel.path,bed_width:+$('bw').value||220,bed_height:+$('bd').value||220,tolerance:+$('tol').value||0,
   merge_gap:$('mg').value===''?5:+$('mg').value,
   connectors:$('cn').checked,conn_size:+$('cd').value||0,conn_length:+$('cl').value||0,conn_clearance:$('cc').value===''?0.2:+$('cc').value,
+  cut_mode:$('xm').value==='extrude'?'extrude':'planes',ext_depth:+$('xd').value||3,pin_d:+$('xpd').value||0,pin_h:+$('xph').value||0,pin_owner:$('xpo').value,
   filename:$('name').value.trim(),source_id:curSid,target_subfolder:curSid?cur:''},extra||{})}
 const body_shared=(x)=>body(x);
 function chips(cols){$('chips').innerHTML=(cols||[]).map(c=>`<span class="chip"><i style="background:${esc(c.hex)}"></i>${esc(c.hex)} · ${c.percent}%${c.default?' · '+esc(t('def')):''}</span>`).join('')}
@@ -316,7 +351,8 @@ async function runJob(path,body){
     const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
     if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
     if(j.state==='cancelled'||JOBX)throw new Error(cxl(1));
-    if(j.state==='failed')throw new Error(j.error||j.state)}}
+    if(j.state==='failed')throw new Error(j.error||j.state);
+    if(j.progress&&j.progress.message)pgShow(document.getElementById('msg'),j.progress)}}
   finally{JOB=null;cxlBtn(false)}}
 async function call(extra){const b=body(extra);return b.dry_run?window.stellio.api('/api/x/split-color/split','json',{method:'POST',body:b}):runJob('/api/x/split-color/split',b)}
 $('analyze').onclick=async()=>{if(!sel)return msg(t('pick'),'err');msg(t('busy'),'busy');$('run').disabled=true;
@@ -326,18 +362,87 @@ $('run').onclick=async()=>{if(!sel)return msg(t('pick'),'err');msg(t('busy'),'bu
   try{const d=await call();window.__cols=d.colors;renderView(d.preview);finished(d)}
   catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
 $('tol').onchange=()=>{if(sel&&!isReg())$('analyze').click()};
-$('cn').onchange=()=>{$('cnopts').style.display=$('cn').checked?'':'none'};
+$('xm').onchange=xui;$('cn').onchange=()=>{$('cnopts').style.display=$('cn').checked?'':'none'};
 let timer;$('q').oninput=()=>{clearTimeout(timer);timer=setTimeout(search,250)};
+const PGT={"fr": {"read": "Lecture du fichier", "reduce": "Simplification de {0} à {1} faces (limite de cette machine)", "prepare": "Préparation du modèle", "segment": "Découpage en zones ({0} faces)", "cut": "Calcul de la découpe ({0} faces)", "work": "Maillage de travail ({0} faces)", "graph": "Analyse des régions ({0} faces de travail)", "proxy": "Maillage d'édition ({0} faces)", "hollow": "Évidement ({0} faces)", "preview": "Création de l'aperçu", "done": "Terminé", "step": "étape {0}/{1}", "queue": "En attente de démarrage", "budget": "Modèle simplifié de {0} à {1} faces : limite de cette machine ({2} faces). Les pièces créées auront cette résolution.", "cancelled": "Annulé"}, "en": {"read": "Reading the file", "reduce": "Simplifying from {0} to {1} faces (this machine's limit)", "prepare": "Preparing the model", "segment": "Splitting into zones ({0} faces)", "cut": "Computing the cut ({0} faces)", "work": "Working mesh ({0} faces)", "graph": "Analysing regions ({0} working faces)", "proxy": "Editing mesh ({0} faces)", "hollow": "Hollowing ({0} faces)", "preview": "Building the preview", "done": "Done", "step": "step {0}/{1}", "queue": "Waiting to start", "budget": "Model simplified from {0} to {1} faces: this machine's limit ({2} faces). Created parts will have this resolution.", "cancelled": "Cancelled"}, "de": {"read": "Datei wird gelesen", "reduce": "Vereinfachung von {0} auf {1} Flächen (Grenze dieses Rechners)", "prepare": "Modell wird vorbereitet", "segment": "Aufteilung in Zonen ({0} Flächen)", "cut": "Schnitt wird berechnet ({0} Flächen)", "work": "Arbeitsnetz ({0} Flächen)", "graph": "Regionen werden analysiert ({0} Arbeitsflächen)", "proxy": "Bearbeitungsnetz ({0} Flächen)", "hollow": "Aushöhlen ({0} Flächen)", "preview": "Vorschau wird erstellt", "done": "Fertig", "step": "Schritt {0}/{1}", "queue": "Wartet auf den Start", "budget": "Modell von {0} auf {1} Flächen vereinfacht: Grenze dieses Rechners ({2} Flächen). Erzeugte Teile haben diese Auflösung.", "cancelled": "Abgebrochen"}, "es": {"read": "Leyendo el archivo", "reduce": "Simplificando de {0} a {1} caras (límite de este equipo)", "prepare": "Preparando el modelo", "segment": "División en zonas ({0} caras)", "cut": "Calculando el corte ({0} caras)", "work": "Malla de trabajo ({0} caras)", "graph": "Analizando regiones ({0} caras de trabajo)", "proxy": "Malla de edición ({0} caras)", "hollow": "Vaciado ({0} caras)", "preview": "Creando la vista previa", "done": "Terminado", "step": "paso {0}/{1}", "queue": "Esperando para empezar", "budget": "Modelo simplificado de {0} a {1} caras: límite de este equipo ({2} caras). Las piezas creadas tendrán esta resolución.", "cancelled": "Cancelado"}, "pt": {"read": "A ler o ficheiro", "reduce": "A simplificar de {0} para {1} faces (limite deste computador)", "prepare": "A preparar o modelo", "segment": "Divisão em zonas ({0} faces)", "cut": "A calcular o corte ({0} faces)", "work": "Malha de trabalho ({0} faces)", "graph": "A analisar regiões ({0} faces de trabalho)", "proxy": "Malha de edição ({0} faces)", "hollow": "Esvaziamento ({0} faces)", "preview": "A criar a pré-visualização", "done": "Concluído", "step": "passo {0}/{1}", "queue": "À espera de começar", "budget": "Modelo simplificado de {0} para {1} faces: limite deste computador ({2} faces). As peças criadas terão esta resolução.", "cancelled": "Cancelado"}, "it": {"read": "Lettura del file", "reduce": "Semplificazione da {0} a {1} facce (limite di questo computer)", "prepare": "Preparazione del modello", "segment": "Suddivisione in zone ({0} facce)", "cut": "Calcolo del taglio ({0} facce)", "work": "Mesh di lavoro ({0} facce)", "graph": "Analisi delle regioni ({0} facce di lavoro)", "proxy": "Mesh di modifica ({0} facce)", "hollow": "Svuotamento ({0} facce)", "preview": "Creazione dell'anteprima", "done": "Completato", "step": "passo {0}/{1}", "queue": "In attesa dell'avvio", "budget": "Modello semplificato da {0} a {1} facce: limite di questo computer ({2} facce). I pezzi creati avranno questa risoluzione.", "cancelled": "Annullato"}, "zh": {"read": "正在读取文件", "reduce": "正在从 {0} 面简化到 {1} 面（本机上限）", "prepare": "正在准备模型", "segment": "正在划分区域（{0} 面）", "cut": "正在计算切割（{0} 面）", "work": "工作网格（{0} 面）", "graph": "正在分析区域（{0} 个工作面）", "proxy": "编辑网格（{0} 面）", "hollow": "正在抽壳（{0} 面）", "preview": "正在生成预览", "done": "完成", "step": "第 {0}/{1} 步", "queue": "等待开始", "budget": "模型已从 {0} 面简化到 {1} 面：本机上限（{2} 面）。生成的部件将采用此精度。", "cancelled": "已取消"}, "ja": {"read": "ファイルを読み込み中", "reduce": "{0} 面から {1} 面に簡略化中（このマシンの上限）", "prepare": "モデルを準備中", "segment": "ゾーンに分割中（{0} 面）", "cut": "カットを計算中（{0} 面）", "work": "作業用メッシュ（{0} 面）", "graph": "領域を解析中（作業用 {0} 面）", "proxy": "編集用メッシュ（{0} 面）", "hollow": "中空化中（{0} 面）", "preview": "プレビューを作成中", "done": "完了", "step": "ステップ {0}/{1}", "queue": "開始待ち", "budget": "モデルを {0} 面から {1} 面に簡略化しました：このマシンの上限（{2} 面）。作成されるパーツはこの解像度になります。", "cancelled": "キャンセルしました"}};
+function pgt(k,a){const d=PGT[(typeof L==='string'&&PGT[L])?L:'en'];let s=d[k]||PGT.en[k]||k;(a||[]).forEach((x,i)=>{s=s.replace('{'+i+'}',x)});return s}
+function pgLabel(p){if(!p||!p.message)return pgt('queue');const m=String(p.message).split('|');const k=m.shift();return pgt(k,m.map(n=>/^\d+$/.test(n)?Number(n).toLocaleString():n))}
+function pgShow(el,p){if(!el)return;const tot=p&&p.total?p.total:0,d=p&&p.done?p.done:0,pct=tot?Math.min(100,Math.round(100*(d-0.5)/tot)):0;
+  el.className='busy';el.style.display='block';el.textContent='';
+  const l=document.createElement('div');l.textContent=pgLabel(p)+(tot?' · '+pgt('step',[d,tot]):'');
+  const b=document.createElement('div');b.className='pgbar';const i=document.createElement('i');i.style.width=Math.max(4,pct)+'%';b.appendChild(i);el.append(l,b)}
+async function pgJob(path,body,el){
+  const r=await window.stellio.api(path,'json',{method:'POST',body:Object.assign({async:true},body)});
+  if(!r||!r.job_id)return r;
+  pgShow(el,null);
+  for(;;){await new Promise(z=>setTimeout(z,350));
+    const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
+    if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
+    if(j.state==='cancelled')throw new Error(pgt('cancelled'));
+    if(j.state==='failed')throw new Error(j.error||j.state);
+    pgShow(el,j.progress)}}
+function pgBudgetNote(b){return b&&b.original>b.kept?pgt('budget',[b.original.toLocaleString(),b.kept.toLocaleString(),b.max.toLocaleString()]):''}
 document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();
   try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
   $('src').innerHTML=`<option value="">${esc(t('selfold'))}</option>`;let prev=$('src').options[0];sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});$('here').textContent=hereTxt();search()
-  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;if(RG)await RG.init()});
+  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;if(RG)await RG.init();
+  const o=window.stellio.open;if(o&&typeof o.path==='string'&&/\.(3mf|stl)$/i.test(o.path)){const f={path:o.path,name:o.name||o.path.split(/[\\/]/).pop()};sel=f;$('pc').style.display='';showBig();collapse(true);if(isReg()){RG.choose(f)}else{$('name').value=f.name.replace(/\.(3mf|stl)$/i,'')+'_couleurs';$('chips').innerHTML='';renderView(null);$('run').disabled=true;msg('');setTimeout(()=>{if(sel===f)$('analyze').click()},50)}}});
+function navCube(o){
+  const S=96,dpr=window.devicePixelRatio||1,host=o.host;
+  const lg=()=>((window.stellio&&window.stellio.lang)||'fr').slice(0,2),NM=()=>lg()==='fr'?{z:'Dessus',nz:'Dessous',ny:'Face',y:'Arrière',x:'Droite',nx:'Gauche',home:'Vue initiale'}:{z:'Top',nz:'Bottom',ny:'Front',y:'Back',x:'Right',nx:'Left',home:'Home view'};
+  if(getComputedStyle(host).position==='static')host.style.position='relative';
+  const box=document.createElement('div'),cv=document.createElement('canvas'),hb=document.createElement('button');
+  const pos=o.pos||'tr';
+  box.style.cssText='position:absolute;z-index:6;width:'+S+'px;display:flex;flex-direction:column;align-items:center;gap:2px;'+(pos[0]==='t'?'top:'+(8+(o.dy||0))+'px;':'bottom:'+(8+(o.dy||0))+'px;')+(pos[1]==='r'?'right:8px;':'left:8px;');
+  cv.width=S*dpr;cv.height=S*dpr;cv.style.cssText='width:'+S+'px;height:'+S+'px;touch-action:none;cursor:pointer';
+  hb.type='button';hb.textContent='\u2302';
+  hb.style.cssText='width:26px;height:22px;padding:0;font-size:14px;line-height:1;border-radius:6px;border:1px solid var(--st-border,#555);background:var(--st-card,rgba(30,30,30,.7));color:var(--st-text,#ddd);cursor:pointer';
+  box.appendChild(cv);box.appendChild(hb);host.appendChild(box);
+  ['pointerdown','pointermove','pointerup','wheel','click','dblclick','contextmenu'].forEach(e=>box.addEventListener(e,ev=>ev.stopPropagation()));
+  const ctx=cv.getContext('2d'),AX=[[1,0,0],[0,1,0],[0,0,1]],K=S*0.27,C=S/2;
+  const dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2],cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],nrm=a=>{const l=Math.hypot(a[0],a[1],a[2])||1;return[a[0]/l,a[1]/l,a[2]/l]};
+  const FACES=[];
+  for(let i=0;i<3;i++)for(const s of[1,-1]){const e=AX[i].map(v=>v*s),a=AX[(i+1)%3],b=AX[(i+2)%3];
+    const key=(s<0?'n':'')+'xyz'[i];FACES.push({e,a,b,key})}
+  let hover=null,last=null,anim=null,down=null;
+  function basis(){const n=nrm(o.getN());let r=[-n[1],n[0],0];if(Math.hypot(r[0],r[1])<1e-6)r=[1,0,0];r=nrm(r);const u=cross(n,r);return{n,r,u}}
+  const proj=(B,p)=>[C+dot(p,B.r)*K,C-dot(p,B.u)*K];
+  function cells(B){const out=[];FACES.forEach(f=>{const d=dot(f.e,B.n);if(d<=0.02)return;out.push({f,d})});out.sort((a,b)=>a.d-b.d);return out}
+  function locate(B,x,y){const vis=cells(B).reverse();for(const {f} of vis){const p0=proj(B,f.e),A=proj(B,f.e.map((v,i)=>v+f.a[i])),Bp=proj(B,f.e.map((v,i)=>v+f.b[i]));
+    const ax=A[0]-p0[0],ay=A[1]-p0[1],bx=Bp[0]-p0[0],by=Bp[1]-p0[1],det=ax*by-ay*bx;if(Math.abs(det)<1e-6)continue;
+    const dx=x-p0[0],dy=y-p0[1],u=(dx*by-dy*bx)/det,v=(ax*dy-ay*dx)/det;
+    if(Math.abs(u)<=1&&Math.abs(v)<=1){const cu=u<-1/3?-1:u>1/3?1:0,cv=v<-1/3?-1:v>1/3?1:0;return{f,cu,cv}}}return null}
+  function colors(){const cs=getComputedStyle(host),g=(n,d)=>(cs.getPropertyValue(n)||'').trim()||d;return{acc:g('--st-accent','#4ea1d3'),txt:g('--st-text','#e8e9eb'),line:g('--st-border','#666')}}
+  function render(){const B=basis(),col=colors(),N=NM();hb.title=N.home;hb.setAttribute('aria-label',N.home);ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,S,S);ctx.lineJoin='round';
+    cells(B).forEach(({f,d})=>{const q=[[-1,-1],[1,-1],[1,1],[-1,1]].map(([s,t])=>proj(B,f.e.map((v,i)=>v+s*f.a[i]+t*f.b[i])));
+      ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();
+      ctx.fillStyle='rgba(120,128,140,'+(0.28+0.3*d).toFixed(2)+')';ctx.fill();
+      if(hover&&hover.f===f){
+        const lo=s=>s<0?-1:s>0?1/3:-1/3,hi=s=>s<0?-1/3:s>0?1:1/3;
+        const u0=lo(hover.cu),u1=hi(hover.cu),v0=lo(hover.cv),v1=hi(hover.cv);
+        const hq=[[u0,v0],[u1,v0],[u1,v1],[u0,v1]].map(([s,t])=>proj(B,f.e.map((v,i)=>v+s*f.a[i]+t*f.b[i])));
+        ctx.beginPath();hq.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.fillStyle=col.acc;ctx.globalAlpha=0.85;ctx.fill();ctx.globalAlpha=1}
+      ctx.strokeStyle=col.line;ctx.lineWidth=1;ctx.beginPath();q.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.closePath();ctx.stroke();
+      ctx.globalAlpha=0.35;ctx.beginPath();[-1/3,1/3].forEach(s=>{const a=proj(B,f.e.map((v,i)=>v+s*f.a[i]-f.b[i])),b=proj(B,f.e.map((v,i)=>v+s*f.a[i]+f.b[i])),c=proj(B,f.e.map((v,i)=>v-f.a[i]+s*f.b[i])),e=proj(B,f.e.map((v,i)=>v+f.a[i]+s*f.b[i]));ctx.moveTo(a[0],a[1]);ctx.lineTo(b[0],b[1]);ctx.moveTo(c[0],c[1]);ctx.lineTo(e[0],e[1])});ctx.stroke();ctx.globalAlpha=1;
+      if(d>0.5){const m=proj(B,f.e);ctx.fillStyle=col.txt;ctx.font='600 '+Math.round(9+3*d)+'px system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(N[f.key],m[0],m[1])}})}
+  function tick(){const n=o.getN(),k=n.map(v=>v.toFixed(3)).join()+'|'+(hover?hover.f.key+hover.cu+hover.cv:'')+'|'+lg();if(k!==last){last=k;render()}requestAnimationFrame(tick)}
+  function go(target){const from=nrm(o.getN()),to=nrm(target),t0=performance.now(),dur=240;anim=t0;
+    const step=now=>{if(anim!==t0)return;let t=Math.min(1,(now-t0)/dur);t=t<0.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+      let v=[0,1,2].map(i=>from[i]*(1-t)+to[i]*t);if(Math.hypot(v[0],v[1],v[2])<0.2)v=to;o.setN(nrm(v));if(t<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
+  const pt=ev=>{const r=cv.getBoundingClientRect();return[ev.clientX-r.left,ev.clientY-r.top]};
+  cv.addEventListener('pointerdown',ev=>{down={x:ev.clientX,y:ev.clientY,lx:ev.clientX,ly:ev.clientY,moved:false};cv.setPointerCapture(ev.pointerId);anim=null});
+  cv.addEventListener('pointermove',ev=>{const p=pt(ev);if(down){const dx=ev.clientX-down.lx,dy=ev.clientY-down.ly;if(Math.abs(ev.clientX-down.x)+Math.abs(ev.clientY-down.y)>4)down.moved=true;if(down.moved){o.drag(dx,dy);down.lx=ev.clientX;down.ly=ev.clientY;hover=null}return}hover=locate(basis(),p[0],p[1])});
+  cv.addEventListener('pointerleave',()=>{hover=null});
+  cv.addEventListener('pointerup',ev=>{const d=down;down=null;if(d&&!d.moved){const p=pt(ev),h=locate(basis(),p[0],p[1]);if(h)go(h.f.e.map((v,i)=>v+h.cu*h.f.a[i]+h.cv*h.f.b[i]))}});
+  hb.addEventListener('click',()=>{anim=null;o.home()});
+  requestAnimationFrame(tick);
+  return{box,destroy(){box.remove()}}}
 RG=(()=>{
-const RT={"fr":{"change":"Changer de modèle","title":"Séparation par régions","intro":"Découpe la surface d'un modèle 3MF ou STL en régions (une couleur = un filament) pour l'impression multicolore : les régions s'arrêtent aux creux du modèle. Crée un 3MF peint pour Bambu Studio / OrcaSlicer. Le fichier d'origine n'est pas modifié.","search":"Rechercher un modèle (3MF / STL) de la bibliothèque","none":"Aucun modèle trouvé.","pick":"Choisissez d'abord un modèle.","busy":"Traitement…","dims":"Dimensions : {x} × {y} × {z} mm — {f} faces ({w} affichées), {s} pièce(s) séparée(s)","modeh":"Découpage","mode":"Mode","m_auto":"Automatique (nombre de parties)","m_shells":"Par pièces séparées","m_seeds":"Une graine par partie (clic)","parts":"Nombre de parties","crease":"Sensibilité aux creux","c_low":"Faible (creux très marqués seulement)","c_medium":"Normale","c_high":"Forte (coupe aux moindres creux)","h_auto":"Les frontières suivent les creux et les arêtes vives ; sans creux franc, la plus grande région est coupée en deux autour de ses points les plus éloignés.","h_shells":"Chaque pièce séparée du fichier (coque) devient une partie.","h_seeds":"Cliquez sur le modèle pour poser une graine par partie : chaque région grandit depuis sa graine et s'arrête aux creux.","undo":"Annuler la dernière graine","clear":"Effacer les graines","partsh":"Parties et couleurs","fillstock":"Remplir avec mon stock de filament","stockopt":"Stock…","part":"Partie","hint":"Faites glisser pour tourner, molette pour zoomer.","hint_seeds":"Mode graines : cliquez sur le modèle pour poser une graine (glisser = tourner).","nogl":"WebGL est indisponible : l'aperçu 3D ne peut pas s'afficher, mais la séparation fonctionne.","noseed":"Posez au moins une graine sur le modèle.","nopart":"Aucune partie : calculez d'abord les régions.","name":"Nom du nouveau fichier","bw":"Plateau : largeur (mm)","bd":"Plateau : profondeur (mm)","src":"Enregistrer dans (source)","savehint":"Choisis où enregistrer le 3MF peint.","run":"Créer le 3MF peint","fin":"Terminé","done":"{p} parties — {f}","filament":"Filament {n}","outside":"Ce dossier n'est dans aucune de tes sources : ajoute-le d'abord comme source, ou choisis un dossier de la liste.","mkenter":"Entrez le nom du nouveau dossier","mkph":"Nom du dossier","cancel":"Annuler","create":"Créer","browse":"Parcourir","selfold":"Veuillez sélectionner un dossier.","mkopen":"Créer un dossier...","here":"Enregistrement dans : ","same":"Dossier du fichier d'origine","out":"Résultat","o_paint":"3MF peint (une seule pièce, couleurs par région)","o_plates":"Plateaux : une pièce découpée par région","oh_paint":"Le modèle garde sa forme ; chaque région reçoit la couleur de son filament (peinture par triangle).","oh_plates":"Chaque région devient une pièce pleine, coupée net le long des creux, posée sur son plateau (une couleur = un plateau), avec connecteurs d'emboîtement.","run_paint":"Créer le 3MF peint","run_plates":"Créer le 3MF par plateaux"},"en":{"change":"Change model","title":"Split by region","intro":"Splits the surface of a 3MF or STL model into regions (one color = one filament) for multi-color printing: regions stop at the creases of the model. Creates a painted 3MF for Bambu Studio / OrcaSlicer. The original file is never modified.","search":"Search a model (3MF / STL) in the library","none":"No model found.","pick":"Pick a model first.","busy":"Working…","dims":"Size: {x} × {y} × {z} mm — {f} faces ({w} shown), {s} separate piece(s)","modeh":"Splitting","mode":"Mode","m_auto":"Automatic (number of parts)","m_shells":"By separate pieces","m_seeds":"One seed per part (click)","parts":"Number of parts","crease":"Crease sensitivity","c_low":"Low (only very sharp creases)","c_medium":"Normal","c_high":"High (cuts at the slightest crease)","h_auto":"Borders follow creases and sharp edges; with no clear crease, the largest region is cut in two around its two farthest points.","h_shells":"Each separate piece (shell) in the file becomes one part.","h_seeds":"Click the model to drop one seed per part: each region grows from its seed and stops at creases.","undo":"Undo last seed","clear":"Clear seeds","partsh":"Parts and colors","fillstock":"Fill from my filament stock","stockopt":"Stock…","part":"Part","hint":"Drag to rotate, wheel to zoom.","hint_seeds":"Seed mode: click the model to drop a seed (drag = rotate).","nogl":"WebGL is unavailable: the 3D preview cannot be shown, but splitting still works.","noseed":"Drop at least one seed on the model.","nopart":"No parts yet: compute the regions first.","name":"New file name","bw":"Bed width (mm)","bd":"Bed depth (mm)","src":"Save to (source)","savehint":"Choose where to save the painted 3MF.","run":"Create the painted 3MF","fin":"Done","done":"{p} parts — {f}","filament":"Filament {n}","outside":"This folder is not in any of your sources: add it as a source first, or pick a folder from the list.","mkenter":"Enter the new folder name","mkph":"Folder name","cancel":"Cancel","create":"Create","browse":"Browse","selfold":"Please select a folder.","mkopen":"Create a folder...","here":"Saving to: ","same":"Folder of the original file","out":"Result","o_paint":"Painted 3MF (a single piece, color per region)","o_plates":"Plates: one cut piece per region","oh_paint":"The model keeps its shape; each region gets its filament color (per-triangle paint).","oh_plates":"Each region becomes a solid piece, cleanly cut along the creases, laid on its own plate (one color = one plate), with interlocking connectors.","run_paint":"Create the painted 3MF","run_plates":"Create the 3MF with plates"}};
+const RT={"fr":{"change":"Changer de modèle","title":"Séparation par régions","intro":"Découpe la surface d'un modèle 3MF ou STL en régions (une couleur = un filament) pour l'impression multicolore : les régions s'arrêtent aux creux du modèle. Crée un 3MF peint pour Bambu Studio / OrcaSlicer. Le fichier d'origine n'est pas modifié.","search":"Rechercher un modèle (3MF / STL) de la bibliothèque","none":"Aucun modèle trouvé.","pick":"Choisissez d'abord un modèle.","busy":"Traitement…","dims":"Dimensions : {x} × {y} × {z} mm — {f} faces ({w} affichées), {s} pièce(s) séparée(s)","modeh":"Découpage","mode":"Mode","m_auto":"Automatique (nombre de parties)","m_edges":"Par arêtes (plis et rebords)","h_edges":"Les régions s'arrêtent aux arêtes vives : yeux, bouche, tête, bras… sont séparés. Une sensibilité forte coupe aux moindres plis ; le nombre de parties limite la fusion.","m_shells":"Par pièces séparées","m_seeds":"Une graine par partie (clic)","m_paint":"Couleurs peintes du 3MF","h_paint":"Une région par couleur peinte du modèle, affichée avec ses vraies couleurs ; tu peux ensuite réassigner chaque couleur à un filament de ton stock. Résultat conseillé : 3MF peint.","parts":"Nombre de parties","crease":"Sensibilité aux creux","c_low":"Faible (creux très marqués seulement)","c_medium":"Normale","c_high":"Forte (coupe aux moindres creux)","h_auto":"Les frontières suivent les creux et les arêtes vives ; sans creux franc, la plus grande région est coupée en deux autour de ses points les plus éloignés.","h_shells":"Chaque pièce séparée du fichier (coque) devient une partie.","h_seeds":"Cliquez sur le modèle pour poser une graine par partie : chaque région grandit depuis sa graine et s'arrête aux creux.","undo":"Annuler la dernière graine","clear":"Effacer les graines","partsh":"Parties et couleurs","fillstock":"Remplir avec mon stock de filament","stockopt":"Stock…","part":"Partie","hint":"Faites glisser pour tourner, molette pour zoomer.","hint_seeds":"Mode graines : cliquez sur le modèle pour poser une graine (glisser = tourner).","nogl":"WebGL est indisponible : l'aperçu 3D ne peut pas s'afficher, mais la séparation fonctionne.","noseed":"Posez au moins une graine sur le modèle.","nopart":"Aucune partie : calculez d'abord les régions.","name":"Nom du nouveau fichier","bw":"Plateau : largeur (mm)","bd":"Plateau : profondeur (mm)","src":"Enregistrer dans (source)","savehint":"Choisis où enregistrer le 3MF peint.","run":"Créer le 3MF peint","fin":"Terminé","done":"{p} parties — {f}","filament":"Filament {n}","outside":"Ce dossier n'est dans aucune de tes sources : ajoute-le d'abord comme source, ou choisis un dossier de la liste.","mkenter":"Entrez le nom du nouveau dossier","mkph":"Nom du dossier","cancel":"Annuler","create":"Créer","browse":"Parcourir","selfold":"Veuillez sélectionner un dossier.","mkopen":"Créer un dossier...","here":"Enregistrement dans : ","same":"Dossier du fichier d'origine","out":"Résultat","o_paint":"3MF peint (une seule pièce, couleurs par région)","o_plates":"Plateaux : une pièce découpée par région","oh_paint":"Le modèle garde sa forme ; chaque région reçoit la couleur de son filament (peinture par triangle).","oh_plates":"Chaque région devient une pièce pleine, coupée net le long des creux, posée sur son plateau (une couleur = un plateau), avec connecteurs d'emboîtement.","run_paint":"Créer le 3MF peint","run_plates":"Créer le 3MF par plateaux"},"en":{"change":"Change model","title":"Split by region","intro":"Splits the surface of a 3MF or STL model into regions (one color = one filament) for multi-color printing: regions stop at the creases of the model. Creates a painted 3MF for Bambu Studio / OrcaSlicer. The original file is never modified.","search":"Search a model (3MF / STL) in the library","none":"No model found.","pick":"Pick a model first.","busy":"Working…","dims":"Size: {x} × {y} × {z} mm — {f} faces ({w} shown), {s} separate piece(s)","modeh":"Splitting","mode":"Mode","m_auto":"Automatic (number of parts)","m_edges":"By edges (creases and rims)","h_edges":"Regions stop at sharp edges: eyes, mouth, head, arms… are separated. High sensitivity cuts at the slightest crease; the number of parts caps the merging.","m_shells":"By separate pieces","m_seeds":"One seed per part (click)","m_paint":"Painted colors of the 3MF","h_paint":"One region per painted color of the model, shown in its real colors; you can then reassign each color to a filament from your stock. Recommended output: painted 3MF.","parts":"Number of parts","crease":"Crease sensitivity","c_low":"Low (only very sharp creases)","c_medium":"Normal","c_high":"High (cuts at the slightest crease)","h_auto":"Borders follow creases and sharp edges; with no clear crease, the largest region is cut in two around its two farthest points.","h_shells":"Each separate piece (shell) in the file becomes one part.","h_seeds":"Click the model to drop one seed per part: each region grows from its seed and stops at creases.","undo":"Undo last seed","clear":"Clear seeds","partsh":"Parts and colors","fillstock":"Fill from my filament stock","stockopt":"Stock…","part":"Part","hint":"Drag to rotate, wheel to zoom.","hint_seeds":"Seed mode: click the model to drop a seed (drag = rotate).","nogl":"WebGL is unavailable: the 3D preview cannot be shown, but splitting still works.","noseed":"Drop at least one seed on the model.","nopart":"No parts yet: compute the regions first.","name":"New file name","bw":"Bed width (mm)","bd":"Bed depth (mm)","src":"Save to (source)","savehint":"Choose where to save the painted 3MF.","run":"Create the painted 3MF","fin":"Done","done":"{p} parts — {f}","filament":"Filament {n}","outside":"This folder is not in any of your sources: add it as a source first, or pick a folder from the list.","mkenter":"Enter the new folder name","mkph":"Folder name","cancel":"Cancel","create":"Create","browse":"Browse","selfold":"Please select a folder.","mkopen":"Create a folder...","here":"Saving to: ","same":"Folder of the original file","out":"Result","o_paint":"Painted 3MF (a single piece, color per region)","o_plates":"Plates: one cut piece per region","oh_paint":"The model keeps its shape; each region gets its filament color (per-triangle paint).","oh_plates":"Each region becomes a solid piece, cleanly cut along the creases, laid on its own plate (one color = one plate), with interlocking connectors.","run_paint":"Create the painted 3MF","run_plates":"Create the 3MF with plates"}};
 const RID=new Set(['t_dims','t_modeh','t_mode','mode','partsbox','t_parts','parts','creasebox','t_crease','crease','t_modehint','seedbtns','undo','clear','t_partsh','fillstock','plist','run','stage','cvg','nogl','t_hint','work','t_out','out','t_outh']);
 const $=id=>document.getElementById(RID.has(id)?'r_'+id:id),t=k=>(RT[L]||RT.en)[k]||RT.en[k]||k;
 const body_s=(x)=>body_shared(x);
-let info=null,M=null,LAB=null,PAL=[],NPART=0,SHARE=[],seeds=[],stock=[],busyN=0;
+let PCOL=null,info=null,M=null,LAB=null,PAL=[],NPART=0,SHARE=[],seeds=[],stock=[],busyN=0;
 const DEF=['#e6194b','#3cb44b','#4363d8','#f58231','#911eb4','#42d4f4','#f032e6','#bfef45','#fabed4','#469990','#dcbeff','#9a6324'];
 
 const f1=x=>Number(x).toLocaleString(L==='fr'?'fr-FR':'en-US',{maximumFractionDigits:1,minimumFractionDigits:0});
@@ -346,22 +451,22 @@ function labels(){
   for(const k in m)if(m[k])$(k).textContent=t(m[k]);
   $('run').textContent=t(plates()?'run_plates':'run_paint');$('nogl').textContent=t('nogl');$('undo').textContent=t('undo');$('clear').textContent=t('clear');$('fillstock').textContent=t('fillstock');
   const o=(id,keys)=>[...$(id).options].forEach((op,i)=>op.textContent=t(keys[i]));
-  o('mode',['m_auto','m_shells','m_seeds']);o('crease',['c_low','c_medium','c_high']);o('out',['o_paint','o_plates']);$('t_outh').textContent=t(plates()?'oh_plates':'oh_paint');
+  o('mode',['m_auto','m_edges','m_shells','m_seeds','m_paint']);o('crease',['c_low','c_medium','c_high']);o('out',['o_paint','o_plates']);$('t_outh').textContent=t(plates()?'oh_plates':'oh_paint');
   modeUi();showDims();renderParts()}
 function plates(){return $('out').value==='plates'}
 async function choose(f){
-  info=null;M=null;LAB=null;seeds=[];NPART=0;SHARE=[];renderParts();$('run').disabled=true;msg('');
+  info=null;M=null;LAB=null;seeds=[];NPART=0;SHARE=[];PCOL=null;if($('mode').value==='paint')PAL=[];renderParts();$('run').disabled=true;msg('');
   $('name').value=f.name.replace(/\.(3mf|stl)$/i,'')+'_regions';
   $('work').style.display='';
   msg(t('busy'),'busy');
-  try{const d=await window.stellio.api('/api/x/split-color/region-model','json',{method:'POST',body:{path:f.path}});
-    if(sel!==f)return;info=d;showDims();msg('');setMesh(d);
+  try{const d=await pgJob('/api/x/split-color/region-model',{path:f.path},document.getElementById('msg'));
+    if(sel!==f)return;info=d;showDims();msg(pgBudgetNote(d.budget),'');setMesh(d);
     if($('mode').value!=='seeds')compute()}
   catch(e){msg(e.message,'err')}
 }
 function reset(){info=null;M=null;LAB=null;seeds=[];NPART=0;SHARE=[];$('work').style.display='none';renderParts()}
 function showDims(){$('t_dims').textContent=info?t('dims').replace('{x}',f1(info.size[0])).replace('{y}',f1(info.size[1])).replace('{z}',f1(info.size[2])).replace('{f}',info.faces).replace('{w}',info.work_faces).replace('{s}',info.shells):''}
-function modeUi(){const m=$('mode').value;$('partsbox').style.display=m==='auto'?'':'none';$('creasebox').style.display=m==='shells'?'none':'';
+function modeUi(){const m=$('mode').value;$('partsbox').style.display=(m==='auto'||m==='edges')?'':'none';$('creasebox').style.display=(m==='shells'||m==='paint')?'none':'';
   $('seedbtns').style.display=m==='seeds'?'flex':'none';$('t_modehint').textContent=t('h_'+m);$('t_hint').textContent=m==='seeds'?t('hint_seeds'):t('hint')}
 
 /* ── stock de filament ── */
@@ -457,9 +562,9 @@ async function doCompute(){
   if(mode==='seeds'&&!seeds.length){LAB=null;NPART=0;SHARE=[];renderParts();recolor();$('run').disabled=true;return}
   const my=++cseq;msg(t('busy'),'busy');
   try{const d=await runJob('/api/x/split-color/region-run',body({dry_run:true}));if(my!==cseq)return;
-    LAB=b64(d.labels,Uint8Array);SHARE=d.share;ensurePal(d.parts);renderParts();recolor();msg('');$('run').disabled=false}
+    LAB=b64(d.labels,Uint8Array);SHARE=d.share;if(d.colors&&JSON.stringify(d.colors)!==PCOL){PCOL=JSON.stringify(d.colors);PAL=d.colors.map((x,i)=>({hex:x,name:t('filament').replace('{n}',i+1),type:'PLA'}))}ensurePal(d.parts);renderParts();recolor();msg('');$('run').disabled=false}
   catch(e){if(my===cseq){msg(e.message,'err');$('run').disabled=true}}}
-$('mode').onchange=()=>{seeds=[];modeUi();if(M){LAB=null;NPART=0;recolor();renderParts();compute()}$('stage').style.cursor=$('mode').value==='seeds'?'crosshair':'grab'};
+$('mode').onchange=()=>{seeds=[];if(PCOL){PCOL=null;PAL=[]}modeUi();if(M){LAB=null;NPART=0;recolor();renderParts();compute()}$('stage').style.cursor=$('mode').value==='seeds'?'crosshair':'grab'};
 ['parts','crease'].forEach(i=>$(i).addEventListener('input',compute));
 $('undo').onclick=()=>{seeds.pop();compute();draw()};$('clear').onclick=()=>{seeds=[];compute();draw()};
 $('out').onchange=()=>{$('run').textContent=t(plates()?'run_plates':'run_paint');$('t_outh').textContent=t(plates()?'oh_plates':'oh_paint');place();
@@ -471,13 +576,17 @@ function rfinished(d){const m=$('msg');m.className='finished';m.innerHTML='';
 $('run').onclick=async()=>{if(!sel)return msg(t('pick'),'err');if(!NPART)return msg(t('nopart'),'err');msg(t('busy'),'busy');$('run').disabled=true;
   try{
     if(plates()){   // une pièce découpée par région, un plateau par couleur : même moteur que l'onglet « couleurs »
-      const b=body_s({mode:'regions',region_mode:$('mode').value,parts:+$('parts').value||3,crease:$('crease').value,seeds,palette:PAL.slice(0,NPART).map(p=>p.hex),
+      const ex=$('xm').value==='extrude';
+      const b=body_s({cut_mode:ex?'extrude':'planes',ext_depth:+$('xd').value||3,pin_d:+$('xpd').value||0,pin_h:+$('xph').value||0,pin_owner:$('xpo').value,mode:'regions',region_mode:$('mode').value,parts:+$('parts').value||3,crease:$('crease').value,seeds,palette:PAL.slice(0,NPART).map(p=>p.hex),
         filename:$('name').value.trim()});
       const d=await runJob('/api/x/split-color/split',b);window.__cols=d.colors;finished(d)}
     else{const d=await runJob('/api/x/split-color/region-run',body());rfinished(d)}}
   catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
 async function init(){await loadStock();renderParts()}
 function lit(){render();if(!GL)return -1;const gl=GL.gl,w=GL.cv.width,h=GL.cv.height,px=new Uint8Array(w*h*4);gl.readPixels(0,0,w,h,gl.RGBA,gl.UNSIGNED_BYTE,px);let n=0;for(let i=3;i<px.length;i+=4)if(px[i])n++;return n}
+navCube({host:$('stage'),pos:'tr',getN:()=>{const cy=Math.cos(VW.yaw),sy=Math.sin(VW.yaw),ce=Math.cos(VW.el),se=Math.sin(VW.el);return[-sy*ce,-cy*ce,se]},
+ setN:n=>{VW.el=Math.max(-1.4,Math.min(1.4,Math.asin(Math.max(-1,Math.min(1,n[2])))));if(Math.hypot(n[0],n[1])>1e-3)VW.yaw=Math.atan2(-n[0],-n[1]);draw()},
+ drag:(dx,dy)=>{VW.yaw+=dx*0.012;VW.el=Math.max(-1.4,Math.min(1.4,VW.el+dy*0.01));draw()},home:()=>{VW.yaw=-0.6;VW.el=0.62;VW.zoom=1;draw()}});
 return{labels,choose,reset,plates,init,lit}
 })();
 

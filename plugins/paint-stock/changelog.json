@@ -1,0 +1,55 @@
+[
+ {
+  "version": "1.1.8",
+  "items": {
+   "fr": [
+    "Rendu plus lisse des motifs et textures : quand la limite de faces est atteinte, Stellio raffine d'abord les arêtes les plus longues au lieu d'abandonner.",
+    "Limites de finesse relevées (jusqu'à 1,6 million de faces de travail) pour un rendu plus propre tout en gardant un fichier imprimable.",
+    "En mode lisse, la première passe uniforme est plus grossière pour garder du budget aux contours.",
+    "Nettoyage interne du code (imports et variables inutilisés), sans changement de comportement."
+   ],
+   "en": [
+    "Smoother patterns and textures: when the face limit is reached, the longest edges are refined first instead of giving up.",
+    "Finer limits raised (up to 1.6 million working faces) for a cleaner result while keeping the file printable.",
+    "In smooth mode the first uniform pass is coarser, keeping budget for the outlines.",
+    "Internal code clean-up (unused imports and variables), with no change in behavior."
+   ],
+   "de": [
+    "Glattere Muster und Texturen: Beim Erreichen des Flächenlimits werden zuerst die längsten Kanten verfeinert, statt abzubrechen.",
+    "Feinheitsgrenzen angehoben (bis zu 1,6 Mio. Arbeitsflächen) für ein saubereres Ergebnis bei druckbarer Datei.",
+    "Im Glättungsmodus ist der erste gleichmäßige Durchgang gröber, damit Budget für die Konturen bleibt.",
+    "Interne Code-Bereinigung (ungenutzte Importe und Variablen), ohne Verhaltensänderung."
+   ],
+   "es": [
+    "Patrones y texturas más suaves: al alcanzar el límite de caras, primero se refinan las aristas más largas en lugar de abandonar.",
+    "Límites de finura ampliados (hasta 1,6 millones de caras de trabajo) para un resultado más limpio con un archivo imprimible.",
+    "En modo suave, la primera pasada uniforme es más gruesa para reservar presupuesto a los contornos.",
+    "Limpieza interna del código (importaciones y variables sin usar), sin cambios de comportamiento."
+   ],
+   "pt": [
+    "Padrões e texturas mais suaves: ao atingir o limite de faces, as arestas mais longas são refinadas primeiro em vez de desistir.",
+    "Limites de finura aumentados (até 1,6 milhões de faces de trabalho) para um resultado mais limpo com um ficheiro imprimível.",
+    "No modo suave, a primeira passagem uniforme é mais grosseira para guardar orçamento para os contornos.",
+    "Limpeza interna do código (importações e variáveis não utilizadas), sem alteração de comportamento."
+   ],
+   "it": [
+    "Motivi e texture più morbidi: al raggiungimento del limite di facce, vengono raffinati prima gli spigoli più lunghi invece di rinunciare.",
+    "Limiti di finezza aumentati (fino a 1,6 milioni di facce di lavoro) per un risultato più pulito con un file stampabile.",
+    "In modalità morbida il primo passaggio uniforme è più grossolano, per riservare budget ai contorni.",
+    "Pulizia interna del codice (importazioni e variabili inutilizzate), senza cambiamenti di comportamento."
+   ],
+   "zh": [
+    "图案和纹理更平滑：达到面数上限时，会先细化最长的边，而不是直接放弃。",
+    "提高了精细度上限（最多 160 万个工作面），在保持文件可打印的同时效果更干净。",
+    "平滑模式下，首次均匀处理更粗略，以便为轮廓保留预算。",
+    "内部代码清理（移除未使用的导入和变量），行为不变。"
+   ],
+   "ja": [
+    "パターンとテクスチャがより滑らかに：面数の上限に達した場合、中止せずに最も長いエッジから先に細分化します。",
+    "細かさの上限を引き上げ（作業用で最大 160 万面）、印刷可能なファイルのまま、よりきれいな仕上がりに。",
+    "スムーズモードでは最初の均一処理を粗くし、輪郭のための余裕を残します。",
+    "内部コードの整理（未使用のインポートと変数を削除）。動作に変更はありません。"
+   ]
+  }
+ }
+]

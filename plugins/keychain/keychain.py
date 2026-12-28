@@ -789,7 +789,6 @@ def geom_path(geom, digits=2):
 
 
 def preview_payload(S):
-    o = S['o']
     back = S['back']
     minx, miny, maxx, maxy = back.bounds
     pad = 1.5

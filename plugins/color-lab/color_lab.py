@@ -38,7 +38,7 @@ request = None
 requests = None
 session = None
 
-CLIENT_TAG = 'color-lab/1.0.1'
+CLIENT_TAG = 'color-lab/1.0.6'
 RELAY_URL = 'https://stellio-profiles.app-stellio.workers.dev'
 INDEX_URL = 'https://stellio-app.github.io/stellio-color-profiles/index.json'
 MAX_RECIPES = 500
@@ -75,8 +75,19 @@ def _num(value, lo, hi):
     return n if lo <= n <= hi else None
 
 
+GRADIENT_DIRS = ('z', 'x', 'y')
+
+
+def _clean_part(part, material):
+    if not isinstance(part, dict) or not _HEX.match(str(part.get('color') or '')):
+        raise ValueError("Composant invalide")
+    pm = _plain(part.get('material') or material, 16)
+    return {'name': _plain(part.get('name'), 60) or part['color'].upper(), 'brand': _plain(part.get('brand'), 40),
+            'material': pm if _MATERIAL.match(pm) else material, 'color': part['color'].upper()}
+
+
 def clean_recipe(data):
-    """Valide et normalise une recette (nom, matière, couleur, mélange de 1 à 4 bobines dont les parts font 100). Lève ValueError sinon."""
+    """Valide et normalise une recette (nom, matière, couleur, mélange de 1 à 4 bobines dont les parts font 100, ou dégradé de 2 à 4 bobines positionnées de 0 à 100 %). Lève ValueError sinon."""
     if not isinstance(data, dict):
         raise ValueError("Recette invalide")
     name = _plain(data.get('name'), 60)
@@ -89,21 +100,43 @@ def clean_recipe(data):
     if not _MATERIAL.match(material):
         raise ValueError("Matière invalide")
     mix = []
-    for part in (data.get('mix') or [])[:4]:
-        if not isinstance(part, dict) or not _HEX.match(str(part.get('color') or '')):
-            raise ValueError("Composant invalide")
-        pct = _num(part.get('pct'), 1, 100)
-        if pct is None:
-            raise ValueError("Part invalide")
-        pm = _plain(part.get('material') or material, 16)
-        mix.append({'name': _plain(part.get('name'), 60) or part['color'].upper(), 'brand': _plain(part.get('brand'), 40),
-                    'material': pm if _MATERIAL.match(pm) else material, 'color': part['color'].upper(), 'pct': int(round(pct))})
-    if not mix:
-        raise ValueError("Ajoute au moins un filament")
-    if sum(p['pct'] for p in mix) != 100:
-        raise ValueError("Les parts doivent faire 100 %")
+    gradient = None
+    raw_grad = data.get('gradient')
+    if raw_grad is not None:
+        if not isinstance(raw_grad, dict):
+            raise ValueError("Dégradé invalide")
+        stops = []
+        for part in (raw_grad.get('stops') or [])[:4]:
+            stop = _clean_part(part, material)
+            pos = _num(part.get('pos'), 0, 100)
+            if pos is None:
+                raise ValueError("Position invalide")
+            stop['pos'] = int(round(pos))
+            stops.append(stop)
+        if len(stops) < 2:
+            raise ValueError("Un dégradé demande au moins 2 filaments")
+        stops.sort(key=lambda x: x['pos'])
+        direction = raw_grad.get('dir') if raw_grad.get('dir') in GRADIENT_DIRS else 'z'
+        gradient = {'dir': direction, 'stops': stops}
+        share, extra = divmod(100, len(stops))
+        for i, stop in enumerate(stops):
+            mix.append({k: v for k, v in stop.items() if k != 'pos'} | {'pct': share + (extra if i == 0 else 0)})
+    else:
+        for part in (data.get('mix') or [])[:4]:
+            pct = _num(part.get('pct'), 1, 100) if isinstance(part, dict) else None
+            item = _clean_part(part, material)
+            if pct is None:
+                raise ValueError("Part invalide")
+            item['pct'] = int(round(pct))
+            mix.append(item)
+        if not mix:
+            raise ValueError("Ajoute au moins un filament")
+        if sum(p['pct'] for p in mix) != 100:
+            raise ValueError("Les parts doivent faire 100 %")
     out = {'v': 1, 'name': name, 'brand': _plain(data.get('brand'), 40), 'material': material, 'color': color.upper(),
            'diameter': 1.75, 'mix': mix, 'note': _plain(data.get('note'), 300)}
+    if gradient is not None:
+        out['gradient'] = gradient
     dia = _num(data.get('diameter'), 1.0, 3.5)
     if dia is not None:
         out['diameter'] = round(dia, 2)
@@ -111,7 +144,10 @@ def clean_recipe(data):
     nozzle, bed = _num(temps.get('nozzle'), 150, 450), _num(temps.get('bed'), 0, 150)
     if nozzle is not None or bed is not None:
         out['temps'] = {k: int(v) for k, v in (('nozzle', nozzle), ('bed', bed)) if v is not None}
-    key = json.dumps([out['name'].lower(), out['color'], [(p['color'], p['pct']) for p in mix]], separators=(',', ':'))
+    ident = [out['name'].lower(), out['color'], [(p['color'], p['pct']) for p in mix]]
+    if gradient is not None:
+        ident.append([gradient['dir'], [(x['color'], x['pos']) for x in gradient['stops']]])
+    key = json.dumps(ident, separators=(',', ':'))
     out['id'] = hashlib.sha1(key.encode('utf-8')).hexdigest()[:12]
     return out
 

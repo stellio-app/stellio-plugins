@@ -1,7 +1,7 @@
 """Stellio — plugin signé « SVG vers 3D » (catalogue stellio-plugins)
 
 Transforme un dessin SVG en pièce imprimable : extrusion, plaque + relief, ou pochoir découpé. Le SVG est lu localement (chemins, formes,
-transformations), mis à l'échelle en millimètres, puis enregistré en STL ou 3MF dans une source de la bibliothèque.
+transformations), mis à l'échelle en millimètres, puis enregistré en STL ou 3MF dans une source de la bibliothèque, ou en SVG / DXF 2D pour une découpeuse laser.
 Plugin à code hôte : installé signé par une clé de confiance (voir docs/plugins.md). Routes : /api/x/svg-print/… ; page : svg.html.
 """
 import math
@@ -895,6 +895,62 @@ def to_3mf(v, f, name):
     return buf.getvalue()
 
 
+def _laser_layers(shapes):
+    """Couches 2D pour la découpe laser : contour à découper (plaque, ou dessin seul) et dessin à graver sur la plaque."""
+    plate = shapes.get('plate')
+    if plate is not None and not plate.is_empty:
+        relief = shapes.get('relief')
+        return plate, (relief if relief is not None and not relief.is_empty else None)
+    relief = shapes.get('relief')
+    return (relief if relief is not None and not relief.is_empty else None), None
+
+
+def _laser_frame(cut, engrave):
+    ref = unary_union([g for g in (cut, engrave) if g is not None])
+    minx, miny, maxx, maxy = ref.bounds
+    w, h = maxx - minx, maxy - miny
+
+    def norm(g, flip):
+        if g is None:
+            return None
+        g = affinity.translate(g, -minx, -miny)
+        return affinity.scale(g, 1.0, -1.0, origin=(0, h / 2.0)) if flip else g
+    return w, h, norm
+
+
+def to_laser_svg(cut, engrave):
+    """SVG à l'échelle réelle (mm) : couche « cut » en trait rouge fin, couche « engrave » en remplissage noir."""
+    w, h, norm = _laser_frame(cut, engrave)
+    body = '<g id="cut" fill="none" stroke="#ff0000" stroke-width="0.1"><path fill-rule="evenodd" d="%s"/></g>' % geom_to_path(norm(cut, True), 3) if cut is not None else ''
+    if engrave is not None:
+        body += '<g id="engrave" fill="#000000" stroke="none"><path fill-rule="evenodd" d="%s"/></g>' % geom_to_path(norm(engrave, True), 3)
+    svg = ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="%.3fmm" height="%.3fmm" viewBox="0 0 %.3f %.3f">%s</svg>\n'
+           % (w, h, w, h, body))
+    return svg.encode('utf-8'), w, h
+
+
+def to_laser_dxf(cut, engrave):
+    """DXF (R12, millimètres, axe Y vers le haut) : polylignes fermées sur les calques CUT et ENGRAVE."""
+    w, h, norm = _laser_frame(cut, engrave)
+    rows = ['0', 'SECTION', '2', 'TABLES', '0', 'TABLE', '2', 'LAYER', '70', '2',
+            '0', 'LAYER', '2', 'CUT', '70', '0', '62', '1', '0', 'LAYER', '2', 'ENGRAVE', '70', '0', '62', '5',
+            '0', 'ENDTAB', '0', 'ENDSEC', '0', 'SECTION', '2', 'ENTITIES']
+    for layer, color, g in (('CUT', 1, norm(cut, False)), ('ENGRAVE', 5, norm(engrave, False))):
+        if g is None:
+            continue
+        for poly in (g.geoms if hasattr(g, 'geoms') else [g]):
+            for ring in [poly.exterior] + list(poly.interiors):
+                pts = list(ring.coords)[:-1]
+                if len(pts) < 3:
+                    continue
+                rows += ['0', 'POLYLINE', '8', layer, '62', str(color), '66', '1', '70', '1']
+                for x, y in pts:
+                    rows += ['0', 'VERTEX', '8', layer, '10', '%.4f' % x, '20', '%.4f' % y]
+                rows += ['0', 'SEQEND', '8', layer]
+    rows += ['0', 'ENDSEC', '0', 'EOF']
+    return ('\n'.join(rows) + '\n').encode('ascii'), w, h
+
+
 def geom_to_path(geom, digits=2):
     """Contours en chemin SVG (mm, Y vers le bas pour l'affichage) pour l'aperçu."""
     if geom is None or geom.is_empty:
@@ -1084,7 +1140,7 @@ def _num(data, key, default, lo, hi):
 
 def _clean_name(name, ext):
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', (name or '').strip()).strip('. ')
-    for e in ('.stl', '.3mf'):
+    for e in ('.stl', '.3mf', '.svg', '.dxf'):
         if name.lower().endswith(e):
             name = name[:-len(e)].rstrip('. ')
     return (name or 'svg')[:120]
@@ -1305,13 +1361,23 @@ def api_svg_print_convert():
     data = request.get_json(silent=True) or {}
     try:
         opts, shapes, warns = _shapes_from(data)
-        v, f = build_mesh(shapes, opts)
         fmt = str(data.get('format') or 'stl').lower()
-        if fmt not in ('stl', '3mf'):
+        if fmt not in ('stl', '3mf', 'svg', 'dxf'):
             raise ValueError("Format inconnu")
         folder = _dest_dir(str(data.get('source_id') or '').strip() or None, data.get('target_subfolder'))
         name = _clean_name(data.get('filename') or data.get('source_name') or 'svg', '.' + fmt)
-        blob = to_stl(v, f) if fmt == 'stl' else to_3mf(v, f, name)
+        flat = fmt in ('svg', 'dxf')
+        if flat:
+            cut, engrave = _laser_layers(shapes)
+            if cut is None:
+                raise SvgError('Rien à découper avec ces réglages')
+            blob, fw, fh = (to_laser_svg if fmt == 'svg' else to_laser_dxf)(cut, engrave)
+            name = name + '_laser'
+            size, faces = [fw, fh, 0.0], 0
+        else:
+            v, f = build_mesh(shapes, opts)
+            blob = to_stl(v, f) if fmt == 'stl' else to_3mf(v, f, name)
+            size, faces = (v.max(axis=0) - v.min(axis=0)).tolist(), int(len(f))
         out_path = _out_path(folder, name, '.' + fmt)
         _write_bytes(out_path, blob)
     except (ValueError, SvgError) as e:
@@ -1323,8 +1389,7 @@ def api_svg_print_convert():
         invalidate_cache()
     except Exception:
         pass
-    size = (v.max(axis=0) - v.min(axis=0)).tolist()
-    return jsonify({"output_path": out_path, "output_filename": os.path.basename(_unc(out_path)), "size": [round(x, 2) for x in size], "faces": int(len(f)), "warnings": warns})
+    return jsonify({"output_path": out_path, "output_filename": os.path.basename(_unc(out_path)), "size": [round(x, 2) for x in size], "faces": faces, "flat": flat, "warnings": warns})
 
 
 _ROUTES = (

@@ -1,0 +1,68 @@
+[
+ {
+  "version": "1.0.7",
+  "items": {
+   "fr": [
+    "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour."
+   ],
+   "en": [
+    "Added the change log: the changes of each version will be listed here after every update."
+   ],
+   "de": [
+    "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt."
+   ],
+   "es": [
+    "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización."
+   ],
+   "pt": [
+    "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização."
+   ],
+   "it": [
+    "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento."
+   ],
+   "zh": [
+    "新增更改日志：每次更新后，这里会列出各版本的更改内容。"
+   ],
+   "ja": [
+    "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。"
+   ]
+  }
+ },
+ {
+  "version": "1.0.6",
+  "items": {
+   "fr": [
+    "Nouveaux formats d'export 2D : SVG et DXF pour découpeuse laser (Creality Falcon Design Space, LightBurn…), à l'échelle réelle en millimètres.",
+    "Trait rouge fin = découpe (plaque, trou de suspension, pochoir) ; remplissage noir = gravure du dessin sur la plaque."
+   ],
+   "en": [
+    "New 2D export formats: SVG and DXF for laser cutters (Creality Falcon Design Space, LightBurn…), true scale in millimetres.",
+    "Thin red line = cut (plate, hanging hole, stencil); black fill = engraving of the drawing on the plate."
+   ],
+   "de": [
+    "Neue 2D-Exportformate: SVG und DXF für Laserschneider (Creality Falcon Design Space, LightBurn …) im Originalmaßstab in Millimetern.",
+    "Dünne rote Linie = Schnitt (Platte, Aufhängeloch, Schablone); schwarze Füllung = Gravur der Zeichnung auf der Platte."
+   ],
+   "es": [
+    "Nuevos formatos de exportación 2D: SVG y DXF para cortadoras láser (Creality Falcon Design Space, LightBurn…), a escala real en milímetros.",
+    "Línea roja fina = corte (placa, agujero para colgar, plantilla); relleno negro = grabado del dibujo sobre la placa."
+   ],
+   "pt": [
+    "Novos formatos de exportação 2D: SVG e DXF para cortadoras a laser (Creality Falcon Design Space, LightBurn…), à escala real em milímetros.",
+    "Linha vermelha fina = corte (placa, furo de suspensão, estêncil); preenchimento preto = gravação do desenho na placa."
+   ],
+   "it": [
+    "Nuovi formati di esportazione 2D: SVG e DXF per taglierine laser (Creality Falcon Design Space, LightBurn…), in scala reale in millimetri.",
+    "Linea rossa sottile = taglio (piastra, foro di sospensione, stencil); riempimento nero = incisione del disegno sulla piastra."
+   ],
+   "zh": [
+    "新增 2D 导出格式：SVG 和 DXF，适用于激光切割机（Creality Falcon Design Space、LightBurn 等），按毫米实际比例。",
+    "红色细线 = 切割（底板、挂孔、镂空模板）；黑色填充 = 在底板上雕刻图案。"
+   ],
+   "ja": [
+    "レーザーカッター向けの 2D 書き出し形式 SVG と DXF を追加（Creality Falcon Design Space、LightBurn など）。ミリメートルの実寸です。",
+    "赤の細線 = 切断（プレート、吊り穴、ステンシル）、黒の塗りつぶし = プレート上への図柄の彫刻。"
+   ]
+  }
+ }
+]

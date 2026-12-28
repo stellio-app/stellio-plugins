@@ -1,7 +1,7 @@
 {
   "id": "fill-inlay",
   "name": "Fill & color",
-  "version": "1.0.1",
+  "version": "1.0.3",
   "api": 1,
   "author": "Stellio",
   "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/fill-inlay",

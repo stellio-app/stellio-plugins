@@ -465,7 +465,6 @@ def _fill_shapes(holes, o):
 
 
 def _footprint(region):
-    from shapely.ops import unary_union
     polys = list(region.geoms) if hasattr(region, 'geoms') else [region]
     return unary_union([Polygon(q.exterior) for q in polys])
 
@@ -474,7 +473,7 @@ def _ring(region, data):
     if not data.get('ring'):
         return None
     from shapely.geometry import Point
-    from shapely.ops import nearest_points, unary_union
+    from shapely.ops import nearest_points
     od = _num(data, 'ring_od', 10, 3, 80)
     idm = _num(data, 'ring_id', 4, 1, 70)
     if data.get('ring_mode') != 'inside' and idm >= od - 1.0:
@@ -558,16 +557,53 @@ def _extrude(polys, z0, z1):
     return np.vstack(vs), np.vstack(fs)
 
 
+def _clean_solid(v, f):
+    import trimesh
+    m = trimesh.Trimesh(np.asarray(v, dtype=float), np.asarray(f, dtype=np.int64), process=False)
+    m.merge_vertices(merge_tex=True, merge_norm=True)
+    m.update_faces(m.nondegenerate_faces())
+    m.update_faces(m.unique_faces())
+    m.remove_unreferenced_vertices()
+    try:
+        trimesh.repair.fix_inversion(m)
+        trimesh.repair.fix_normals(m, multibody=True)
+        trimesh.repair.fill_holes(m)
+    except Exception:
+        pass
+    return m
+
+
 def _drill(v, f, hole, z0, z1):
     import trimesh
     from trimesh.boolean import difference
     cyl_v, cyl_f = _extrude([hole], z0 - 1.0, z1 + 1.0)
+    cyl = _clean_solid(cyl_v, cyl_f)
+    err = None
+    r = None
     try:
-        a = trimesh.Trimesh(np.asarray(v, dtype=float), np.asarray(f, dtype=np.int64), process=True)
-        b = trimesh.Trimesh(cyl_v, cyl_f, process=True)
-        r = difference([a, b], engine='manifold')
+        a = _clean_solid(v, f)
+        bodies = a.split(only_watertight=False) if not a.is_volume else [a]
+        out = []
+        cb = cyl.bounds
+        for body in bodies:
+            ab = body.bounds
+            touches = not (ab[1][0] < cb[0][0] or ab[0][0] > cb[1][0] or ab[1][1] < cb[0][1] or ab[0][1] > cb[1][1])
+            if not touches:
+                out.append(body)
+                continue
+            try:
+                out.append(difference([body, cyl], engine='manifold'))
+            except Exception as e:
+                err = e
+                try:
+                    out.append(difference([body, cyl], engine='manifold', check_volume=False))
+                    err = None
+                except Exception as e2:
+                    err = e2
+                    raise
+        r = trimesh.util.concatenate([x for x in out if x is not None and len(x.faces)]) if out else None
     except Exception as e:
-        raise FillError(f"Impossible de percer le trou dans cette pièce : {e}")
+        raise FillError(f"Impossible de percer le trou dans cette pièce : {err or e}")
     if r is None or not len(r.faces):
         raise FillError("Impossible de percer le trou dans cette pièce")
     return np.asarray(r.vertices, dtype=float), np.asarray(r.faces, dtype=np.int64)
