@@ -3,11 +3,11 @@
     {
       "id": "gcode-viewer",
       "name": "G-code viewer",
-      "version": "1.0.4",
+      "version": "1.0.5",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/gcode-viewer-1.0.4/gcode-viewer-1.0.4.zip",
-      "sha256": "ebded8322b5ae55e98735491d6ece18647443733d8530ec53a8ce1ee7eac55de",
-      "signature": "14e690c6d6878c8da99075678c672e9d5aeffe3ad717a6797a896ed5310b2c854221032d71cb3321e96089d3edd785ada7333ad04cee7d9bac66df2bbaf0100d",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/gcode-viewer-1.0.5/gcode-viewer-1.0.5.zip",
+      "sha256": "6ac9e5619a44b35f80cf886652842ab91b24c0eeab64a181b3f0e805a71a0292",
+      "signature": "6968e19b64f74b12ccab840567afe3be93a0e571bcfce18bff97150318bbc1faf570fbe50fd20aca692198402177fd1fa9c206ae1f107fc513cb3da17c50da0a",
       "permissions": [
         "ui",
         "api:read"
@@ -28,11 +28,11 @@
     {
       "id": "hollow-drain",
       "name": "Hollow & drain",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/hollow-drain-1.0.7/hollow-drain-1.0.7.zip",
-      "sha256": "21e0345cc1eeb5c7dfe8ad393bd54acf09357e5a52bde6b2e0785b7de88e9727",
-      "signature": "4d0556b90ebb644d5e92eab1926886621d16fe600830ca0ba5897fa8c4c0a3e7c6565b25c1d0b67c32be46ab8d944e660149d86f06aac1f09f6885110f46ab0b",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/hollow-drain-1.0.8/hollow-drain-1.0.8.zip",
+      "sha256": "468b7c150eefb5a308cc115bbcb9f9db2945c316d606ff2d86b73e39187cb289",
+      "signature": "2cfbc8e1094293feaff7bdf04160861f7dc711eeab0eb52e2163e181e6c37a7860820ac465c31e72a715eca142112156ed55b2734067db61bf5ca2495206b10c",
       "permissions": [
         "ui",
         "api:read",
@@ -54,11 +54,11 @@
     {
       "id": "mesh-cut",
       "name": "3D cutter",
-      "version": "1.1.1",
+      "version": "1.1.2",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.1.1/mesh-cut-1.1.1.zip",
-      "sha256": "a83daf59296be0f63e14432b7d025c8c9a13038de01904ddc6dd17ced3043e90",
-      "signature": "ee163f36f2981a66df792e2557bd5f583e94a528a01eaf44ae7e710bea21ebe94408819146c124c32110a3c74132d4d669a585a264244872aaefe06f993abc01",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/mesh-cut-1.1.2/mesh-cut-1.1.2.zip",
+      "sha256": "85e50de944ca4c7fbf706402900237e357569da5ee053098375c6f3c89a5a720",
+      "signature": "c11e2c5982b0b11a99a72954ec096044e2eb8039a99eefc26282116c200181386e7a3c3f38694bb2fc69dd6f775f8b9adf73ee34363c7777c270b87279dd8101",
       "permissions": [
         "ui",
         "api:read",
@@ -80,11 +80,11 @@
     {
       "id": "paint-stock",
       "name": "Filament painter",
-      "version": "1.1.7",
+      "version": "1.1.8",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.1.7/paint-stock-1.1.7.zip",
-      "sha256": "488dce094e6dd031440672a1657d5470b218e9ca843e9cb58036b3825e3e0c6c",
-      "signature": "412190610d76057125d91c87e9d38e53c07df5696bf4b0fa7478fec28628d3cf137fdd34c84892925c4669c112e7a371178a40d1d13a29b3b818b5006aafbe02",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/paint-stock-1.1.8/paint-stock-1.1.8.zip",
+      "sha256": "8281cc2c046e49e6d15e1f55a799e709c749b91beb5b13587859527044ee98bb",
+      "signature": "606d04087572a2a559f3b1fb48d7f56cf03b0cfd5a13d8688587be9018c1c3100043693012d1cadd32d3c8f5d5730568816c1fd118947aa97caf9d46f8b5c606",
       "permissions": [
         "ui",
         "api:read",
@@ -106,11 +106,11 @@
     {
       "id": "split-color",
       "name": "Split by color",
-      "version": "1.2.5",
+      "version": "1.2.6",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/split-color-1.2.5/split-color-1.2.5.zip",
-      "sha256": "7c7b8f1091d6fc11802041cb0d42c813072bcc488ae27bf4f2a2812e4695f9ca",
-      "signature": "3ef996c3cce2392a4e8f9c35dfe5c07bd96a9836a603629b4b84b10c09957bc27decded1e5314414fa3c974b714fe26db42780b396132b0685af879cc40f2d01",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/split-color-1.2.6/split-color-1.2.6.zip",
+      "sha256": "be0c7f7e52203f5864875c2ec5d1092fb4b6bb111d479f3d1ba394dd4f67df76",
+      "signature": "5b52fe3ff345a762933d93227c5ecc109d5dcb46407e3fccf5837a8d667f011339287a33577bd8e557550e252890e91aba6e6edbc5574ba92660bc8494f02902",
       "permissions": [
         "ui",
         "api:read",
@@ -132,11 +132,11 @@
     {
       "id": "svg-print",
       "name": "SVG to 3D",
-      "version": "1.0.6",
+      "version": "1.0.7",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.6/svg-print-1.0.6.zip",
-      "sha256": "ea3d05161c842929cd4592f37daf538e25a271edcfc7cabbaccbfd73e7cbd680",
-      "signature": "344a5c791af69a4d8a5d49df0fdaa2b4413e6bf688ec2851d3209ad48c227300fce8fe025bf9f1fbb939630d0a05a5183762d474e1cda601d57e980638250704",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.7/svg-print-1.0.7.zip",
+      "sha256": "ae5c3d11b61e12c63b7ef6a428b62ea95c7028111381a3b18175a1714502a07b",
+      "signature": "d0bdd609a25212ba1e9ebd51b5c7c07f074a388504541239d78033866ba05368784178061a312e3c632c245e557b66ca7748ca73fe1c05fd734d2afeb95f2e0b",
       "permissions": [
         "ui",
         "api:read",
@@ -158,11 +158,11 @@
     {
       "id": "fill-inlay",
       "name": "Fill & color",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.2/fill-inlay-1.0.2.zip",
-      "sha256": "ac04d25a5c1e8b1938391685dd2823ff624f7f2cb48a4eae7c9821e7492895b1",
-      "signature": "72af4ce52dc557274bd8a3a40e1f18c696f115dac2ab3ec92e1dc452e6474231f0a7d4e20619f2e12b4d568890f2466fbceb66f89ed28d5c6de4790bedd42e02",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.3/fill-inlay-1.0.3.zip",
+      "sha256": "cfd347b4a13a34568f48ebc811577756bc5fefd1a8f98c081cff8aad52ab658c",
+      "signature": "cdc0a45711af901d78eabd00349f1c344005261f1c823abe77884d468faf9f0770b268fcf49e9644fd324639c94cc6c54ae2c87b3258e8b5fbec92fd9346530f",
       "permissions": [
         "ui",
         "api:read",
@@ -184,11 +184,11 @@
     {
       "id": "color-lab",
       "name": "Color lab",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-lab-1.0.5/color-lab-1.0.5.zip",
-      "sha256": "82be7d6b05b930df811353d5c047f25ae7547f3ec72eec82d6206b85fdb2f056",
-      "signature": "e21e7fbe48227210a9331a31c7bd75fe87f20be4394b29624ff4a1f21ea1dd65082537b6c5619d7f2dcb7f35df664dfbe2c49b5c4319c4463417c7b4b1914405",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-lab-1.0.6/color-lab-1.0.6.zip",
+      "sha256": "0148267603f9e42fe34c403e16303f0a6096015ce5d1fd385d4e8041b82a9fee",
+      "signature": "67ff97e331af6666ad90d952c2fda99537ef95a35fef6030a9f4531137b58687c2f6fb24a6020a052885096b4dcf2157538afa4ffab4d17c1c7eed02fc17d40d",
       "permissions": [
         "ui",
         "api:read",
@@ -211,11 +211,11 @@
     {
       "id": "3mf-explorer",
       "name": "3MF explorer",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/3mf-explorer-1.1.0/3mf-explorer-1.1.0.zip",
-      "sha256": "3d67b46ef7a9478ae736c58aa30d25aeb33721b4b322f7f42628cd6fb4c4868e",
-      "signature": "653284b46e5bb65b9ec1b654401908ff8119bd069de0b626e2657c5189efa72d6e93ea21108c4cac92afcafcd329607d1ecfef40b237d7694fa950f33cbc2803",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/3mf-explorer-1.1.1/3mf-explorer-1.1.1.zip",
+      "sha256": "cecb567a432c9edbd5a4693073c4ff12ed4fae6ef3f19dea6d899b0d9c9c6211",
+      "signature": "2eeecd7ca626c9973e132d822fa393c01584f3d3c1c3b84e8f3c99cd9e216afae4acdf2679062d4b0158038e316315adc26ebcaba937bf3246e073231a0c2c00",
       "permissions": [
         "ui",
         "api:read"
@@ -236,11 +236,11 @@
     {
       "id": "keychain",
       "name": "Keychain",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.0/keychain-1.0.0.zip",
-      "sha256": "1bd9addf630266c5fce40f5486622a16680b88a34e03883a705a9fec37b8fd7b",
-      "signature": "eb27d9897b7a969cc652769171b6281c76488b11c74e4cac1b0e3da3b5d5c64970b6435439dc28f533cc4e29ba3850527bc3d7d57d18008f36ba5e61ae9b730d",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.1/keychain-1.0.1.zip",
+      "sha256": "ac9f65b6f8a84a67768bdad15cd757e21c98cc5bdce7d62b411934234556b47a",
+      "signature": "4caf6a6f2b778bee637c4ca6ec147d23da71988bc021c90f961469e084df89c46b14f42eaca4845f755dcda724216edd5fdd00d8318243b09530d748903d3f0d",
       "permissions": [
         "ui",
         "api:read",
