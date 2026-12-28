@@ -11,7 +11,7 @@ Turns an SVG drawing into a printable 3D part. Opens from the **Plugins** menu i
 - The part keeps the size of the SVG: you only choose the thickness
 - Mirror (stamp), strokes converted to shapes, white background ignored, simplification and minimum detail
 - Live 2D preview with the final size
-- Saves an STL or 3MF file in a folder of your library: you must pick the folder (list or Browse button), and a new folder can be created from the plugin
+- Saves an STL or 3MF file (or a 2D SVG / DXF for laser cutters: red line = cut, black = engrave) in a folder of your library: you must pick the folder (list or Browse button), and a new folder can be created from the plugin
 - Text, gradients, colors and embedded images in the SVG are not converted (convert text to paths first)
 - With Stellio 1.3.7 or later, SVG files can be picked from the SVG library (button « Choose from the SVG library » or « Open in SVG to 3D » on a library card)
 - Image to SVG: drop a PNG, JPG, WebP, BMP or GIF image and Stellio traces it locally (automatic or manual threshold, invert, smoothing, speck removal, final width) with a live preview; no network
@@ -39,7 +39,7 @@ Transforme un dessin SVG en pièce 3D imprimable. S'ouvre depuis le menu **Plugi
 - La pièce garde la taille du SVG : vous ne choisissez que l'épaisseur
 - Miroir (tampon), traits convertis en formes, fond blanc ignoré, simplification et détail minimal
 - Aperçu 2D en direct avec la taille finale
-- Enregistre un fichier STL ou 3MF dans un dossier de votre bibliothèque : le dossier est à choisir (liste ou bouton Parcourir), et un nouveau dossier peut être créé depuis le plugin
+- Enregistre un fichier STL ou 3MF (ou un SVG / DXF 2D pour découpeuse laser : trait rouge = découpe, noir = gravure) dans un dossier de votre bibliothèque : le dossier est à choisir (liste ou bouton Parcourir), et un nouveau dossier peut être créé depuis le plugin
 - Le texte, les dégradés, les couleurs et les images intégrées du SVG ne sont pas convertis (convertissez d'abord le texte en chemins)
 - Avec Stellio 1.3.7 ou plus, les SVG se choisissent dans la bibliothèque SVG (bouton « Choisir dans la bibliothèque SVG » ou « Ouvrir dans SVG to 3D » sur une carte de la bibliothèque)
 - Image vers SVG : déposez une image PNG, JPG, WebP, BMP ou GIF, Stellio la vectorise localement (seuil automatique ou manuel, inversion, lissage, suppression des taches, largeur finale) avec aperçu en direct ; aucun réseau
@@ -67,7 +67,7 @@ Verwandelt eine SVG-Zeichnung in ein druckbares 3D-Teil. Wird über das Menü **
 - Das Teil behält die Größe der SVG: Sie wählen nur die Dicke
 - Spiegeln (Stempel), Linien in Flächen umwandeln, weißer Hintergrund ignoriert, Vereinfachung und Mindestdetail
 - 2D-Live-Vorschau mit der endgültigen Größe
-- Speichert eine STL- oder 3MF-Datei in einem Ordner Ihrer Bibliothek: Der Ordner muss gewählt werden (Liste oder Schaltfläche Durchsuchen), ein neuer Ordner kann im Plugin angelegt werden
+- Speichert eine STL- oder 3MF-Datei (oder ein 2D-SVG / DXF für Laserschneider: rote Linie = Schnitt, schwarz = Gravur) in einem Ordner Ihrer Bibliothek: Der Ordner muss gewählt werden (Liste oder Schaltfläche Durchsuchen), ein neuer Ordner kann im Plugin angelegt werden
 - Text, Farbverläufe, Farben und eingebettete Bilder der SVG werden nicht umgewandelt (Text zuerst in Pfade umwandeln)
 - Ab Stellio 1.3.7 können SVG-Dateien aus der SVG-Bibliothek gewählt werden (Schaltfläche „Aus der SVG-Bibliothek wählen“ oder „In SVG to 3D öffnen“ auf einer Karte der Bibliothek)
 - Bild zu SVG: Ziehen Sie ein PNG-, JPG-, WebP-, BMP- oder GIF-Bild hinein, Stellio vektorisiert es lokal (automatische oder manuelle Schwelle, Invertieren, Glättung, Fleckenentfernung, Endbreite) mit Live-Vorschau; kein Netzwerk
@@ -95,7 +95,7 @@ Convierte un dibujo SVG en una pieza 3D imprimible. Se abre desde el menú **Plu
 - La pieza conserva el tamaño del SVG: solo elige el grosor
 - Espejo (sello), trazos convertidos en formas, fondo blanco ignorado, simplificación y detalle mínimo
 - Vista previa 2D en vivo con el tamaño final
-- Guarda un archivo STL o 3MF en una carpeta de su biblioteca: hay que elegir la carpeta (lista o botón Examinar) y se puede crear una carpeta nueva desde el plugin
+- Guarda un archivo STL o 3MF (o un SVG / DXF 2D para cortadoras láser: línea roja = corte, negro = grabado) en una carpeta de su biblioteca: hay que elegir la carpeta (lista o botón Examinar) y se puede crear una carpeta nueva desde el plugin
 - El texto, los degradados, los colores y las imágenes incrustadas del SVG no se convierten (convierta antes el texto en trazados)
 - Con Stellio 1.3.7 o posterior, los SVG se eligen en la biblioteca SVG (botón « Elegir en la biblioteca SVG » o « Abrir en SVG to 3D » en una tarjeta de la biblioteca)
 - Imagen a SVG: suelte una imagen PNG, JPG, WebP, BMP o GIF y Stellio la vectoriza localmente (umbral automático o manual, invertir, suavizado, eliminación de manchas, ancho final) con vista previa en directo; sin red
@@ -123,7 +123,7 @@ Transforma um desenho SVG numa peça 3D imprimível. Abre-se a partir do menu **
 - A peça mantém o tamanho do SVG: só escolhe a espessura
 - Espelho (carimbo), traços convertidos em formas, fundo branco ignorado, simplificação e detalhe mínimo
 - Pré-visualização 2D em direto com o tamanho final
-- Guarda um ficheiro STL ou 3MF numa pasta da sua biblioteca: a pasta tem de ser escolhida (lista ou botão Procurar) e é possível criar uma pasta nova a partir do plugin
+- Guarda um ficheiro STL ou 3MF (ou um SVG / DXF 2D para cortadoras a laser: linha vermelha = corte, preto = gravação) numa pasta da sua biblioteca: a pasta tem de ser escolhida (lista ou botão Procurar) e é possível criar uma pasta nova a partir do plugin
 - O texto, os gradientes, as cores e as imagens incorporadas do SVG não são convertidos (converta primeiro o texto em caminhos)
 - Com o Stellio 1.3.7 ou posterior, os SVG escolhem-se na biblioteca SVG (botão « Escolher na biblioteca SVG » ou « Abrir no SVG to 3D » num cartão da biblioteca)
 - Imagem para SVG: largue uma imagem PNG, JPG, WebP, BMP ou GIF e o Stellio vetoriza-a localmente (limiar automático ou manual, inverter, suavização, remoção de manchas, largura final) com pré-visualização em direto; sem rede
@@ -151,7 +151,7 @@ Trasforma un disegno SVG in un pezzo 3D stampabile. Si apre dal menu **Plugins**
 - Il pezzo mantiene la dimensione dell'SVG: si sceglie solo lo spessore
 - Specchio (timbro), tratti convertiti in forme, sfondo bianco ignorato, semplificazione e dettaglio minimo
 - Anteprima 2D in tempo reale con la dimensione finale
-- Salva un file STL o 3MF in una cartella della libreria: la cartella va scelta (elenco o pulsante Sfoglia) e dal plugin si può creare una nuova cartella
+- Salva un file STL o 3MF (o un SVG / DXF 2D per taglierine laser: linea rossa = taglio, nero = incisione) in una cartella della libreria: la cartella va scelta (elenco o pulsante Sfoglia) e dal plugin si può creare una nuova cartella
 - Testo, sfumature, colori e immagini incorporate dell'SVG non vengono convertiti (convertite prima il testo in tracciati)
 - Con Stellio 1.3.7 o successivo, gli SVG si scelgono nella libreria SVG (pulsante « Scegli dalla libreria SVG » o « Apri in SVG to 3D » su una scheda della libreria)
 - Immagine in SVG: trascina un'immagine PNG, JPG, WebP, BMP o GIF e Stellio la vettorizza localmente (soglia automatica o manuale, inversione, smussatura, rimozione delle macchie, larghezza finale) con anteprima dal vivo; nessuna rete
@@ -179,7 +179,7 @@ Licenza: GNU AGPL v3.
 - 零件保持 SVG 的尺寸：只需选择厚度
 - 镜像（印章）、描边转为形状、忽略白色背景、简化和最小细节
 - 带最终尺寸的 2D 实时预览
-- 将 STL 或 3MF 文件保存到资料库中的文件夹：必须选择文件夹（列表或“浏览”按钮），也可在插件内新建文件夹
+- 将 STL 或 3MF 文件（或用于激光切割机的 2D SVG / DXF：红线 = 切割，黑色 = 雕刻）保存到资料库中的文件夹：必须选择文件夹（列表或“浏览”按钮），也可在插件内新建文件夹
 - SVG 中的文字、渐变、颜色和嵌入图片不会被转换（请先将文字转为路径）
 - Stellio 1.3.7 及更高版本可从 SVG 库中选择 SVG 文件（“从 SVG 库选择”按钮，或库中卡片上的“在 SVG to 3D 中打开”）
 - 图片转 SVG：拖入 PNG、JPG、WebP、BMP 或 GIF 图片，Stellio 会在本地将其矢量化（自动或手动阈值、反相、平滑、去除杂点、最终宽度），并提供实时预览；无需网络
@@ -207,7 +207,7 @@ SVG の図を印刷可能な 3D パーツに変換します。左バーの **Plu
 - パーツは SVG のサイズを保ちます。選ぶのは厚みだけです
 - ミラー（スタンプ）、線を図形に変換、白い背景を無視、簡略化、最小ディテール
 - 最終サイズ付きの 2D リアルタイムプレビュー
-- ライブラリ内のフォルダに STL または 3MF ファイルを保存：フォルダの選択が必須（一覧または「参照」ボタン）。プラグイン内で新しいフォルダも作成できます
+- ライブラリ内のフォルダに STL または 3MF ファイル（またはレーザーカッター用の 2D SVG / DXF：赤線 = 切断、黒 = 彫刻）を保存：フォルダの選択が必須（一覧または「参照」ボタン）。プラグイン内で新しいフォルダも作成できます
 - SVG 内のテキスト・グラデーション・色・埋め込み画像は変換されません（先にテキストをパスに変換してください）
 - Stellio 1.3.7 以降では、SVG ライブラリから SVG ファイルを選択できます（「SVG ライブラリから選択」ボタン、またはライブラリのカードの「SVG to 3D で開く」）
 - 画像から SVG へ：PNG、JPG、WebP、BMP、GIF の画像をドロップすると、Stellio がローカルでベクター化します（自動／手動のしきい値、反転、スムージング、ノイズ除去、最終幅）。ライブプレビュー付き、ネットワーク不要
