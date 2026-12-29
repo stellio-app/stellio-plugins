@@ -1,0 +1,439 @@
+<style>
+html,body{background:transparent}
+body{margin:0;padding:16px;color:var(--st-text,#eee);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
+.card{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:8px;padding:14px;margin-bottom:12px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;margin:10px 0 0}label.chk input{width:auto}
+label{display:block;font-size:12px;color:var(--st-muted,#999);margin:8px 0 3px}
+input,select{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+button{padding:8px 14px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit;cursor:pointer}
+button.primary{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+.files{max-height:380px;overflow:auto;margin-top:8px;padding:8px;border:1px solid var(--st-border,#333);border-radius:6px;display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.files .f{cursor:pointer;border:1px solid var(--st-border,#333);border-radius:8px;overflow:hidden;background:var(--st-panel,#161616);display:flex;flex-direction:column}
+.files .f.sel{outline:2px solid var(--st-accent,#4ea1d3);background:color-mix(in srgb,var(--st-accent,#4ea1d3) 22%,transparent)}
+.files .th{aspect-ratio:1;display:flex;align-items:center;justify-content:center;background:rgba(127,127,127,.12);font-size:26px;opacity:1}
+.files .th img{width:100%;height:100%;object-fit:contain;display:block}
+.files .nm{padding:5px 7px;font-size:12px;line-height:1.25;word-break:break-all;max-height:3.9em;overflow:hidden}
+.files .none{grid-column:1/-1;padding:6px}
+#dest{display:none;flex:2 1 320px}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px;font-size:13px}
+.crumb button{padding:2px 8px;font-size:12px}
+.dirs{max-height:170px;overflow:auto;border:1px solid var(--st-border,#333);border-radius:6px;background:var(--st-panel,#161616)}
+.dirs div{padding:6px 10px;cursor:pointer;border-bottom:1px solid var(--st-border,#333);display:flex;gap:8px;align-items:center}
+.dirs div:last-child{border-bottom:0}.dirs div:hover{background:color-mix(in srgb,var(--st-accent,#4ea1d3) 16%,transparent)}
+.dirs .none{cursor:default;opacity:.7}.dirs .none:hover{background:none}
+.srcrow{display:flex;gap:8px;align-items:center}.srcrow select{flex:1 1 0;width:auto;min-width:0}.srcrow .dsel{margin-top:0;flex:none}
+.dsel{display:flex;gap:8px;align-items:center;margin-top:8px}.dsel button{background:transparent;border-color:transparent;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.dsel button:hover{background:color-mix(in srgb,var(--st-text,#eee) 8%,transparent)}.dsel #mkopen{flex:1}.mi{display:inline-flex;color:var(--st-accent,#4ea1d3)}.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:50}.mo .md{background:var(--st-panel,#1e2129);border:1px solid var(--st-border,#2a2f3a);border-radius:16px;padding:28px;max-width:450px;width:90%;box-shadow:0 12px 40px rgba(0,0,0,.6)}.mo h3{margin:0 0 14px;font-size:18px;display:flex;gap:12px;align-items:center}.mo h3 .mi svg{width:24px;height:24px}.mo p{margin:0 0 14px;opacity:.75;line-height:1.5}.mo input{padding:12px 16px;border:2px solid var(--st-border,#2a2f3a);border-radius:10px;margin-bottom:20px;background:var(--st-bg,#161a22)}.mo input:focus{outline:none;border-color:var(--st-accent,#4ea1d3);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-accent,#4ea1d3) 35%,transparent)}.mo .bt button:not(.primary){background:var(--st-hover,#2a2f3a)}.mo .bt{display:flex;gap:12px;justify-content:flex-end}.mo .bt button{padding:11px 24px;border-radius:10px;border:none}.mo .bt .primary{font-weight:600}.mk{display:flex;gap:8px;margin-top:8px}.mk input{flex:1}
+.here{margin-top:6px;font-size:12px;opacity:.85}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotb 1.2s infinite ease-in-out both}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@keyframes dotb{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+#view{display:none;margin-top:14px}
+#view .hint{font-size:12px;opacity:.7;margin-bottom:8px}
+#view .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+#view .card{border:1px solid var(--st-border,#333);border-radius:8px;background:var(--st-panel,#161616);overflow:hidden}
+#view canvas{width:100%;height:auto;aspect-ratio:1;display:block;cursor:grab;touch-action:none}
+#view .cap{padding:5px 8px;font-size:12px;display:flex;gap:6px;align-items:center;border-top:1px solid var(--st-border,#333)}
+#view .cap i{width:12px;height:12px;border-radius:3px;border:1px solid var(--st-border,#333);display:inline-block}
+#big{display:none;margin-top:10px;gap:12px;align-items:center}
+#big img{width:96px;height:96px;object-fit:contain;border-radius:8px;border:1px solid var(--st-border,#333);background:rgba(127,127,127,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:4px 8px;border:1px solid var(--st-border,#333);border-radius:6px;background:var(--st-panel,#161616)}
+.chip i{width:14px;height:14px;border-radius:3px;border:1px solid var(--st-border,#333);display:inline-block}
+#msg{margin-top:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--st-border,#333);display:none}
+#msg.finished{display:flex!important;align-items:center;gap:14px;padding:16px 18px;border:2px solid var(--st-success,#30a46c);background:color-mix(in srgb,var(--st-success,#30a46c) 14%,transparent);animation:pop .45s ease-out}#msg.finished .tick{flex:none;width:38px;height:38px;border-radius:50%;background:var(--st-success,#30a46c);color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700}#msg.finished b{display:block;font-size:15px}#msg.finished small{opacity:.8}@keyframes pop{0%{transform:scale(.96);opacity:0}60%{transform:scale(1.02)}100%{transform:scale(1);opacity:1}}
+#msg.err{border-color:var(--st-danger,#e5484d)}#msg.ok{border-color:var(--st-success,#30a46c)}
+
+.work{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.wl{flex:1 1 380px;min-width:0;max-width:min(800px,calc((100vh - 250px)*4/3))}.wr{flex:2 1 560px;min-width:240px;max-width:780px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:stretch}.wr>div{min-width:0}.c1{display:flex;flex-direction:column;min-height:0}.sec{flex:1 1 0;min-height:130px;margin-top:14px;border:1px solid var(--st-border,#333);border-radius:8px;padding:10px;display:flex;flex-direction:column}.sec h2{flex:none}.sec .slots{flex:1 1 0;min-height:0;overflow-y:auto}@media(max-width:1250px){.wr{grid-template-columns:1fr}.sec{flex:none}.sec .slots{max-height:230px}}
+#stage{position:relative;border:1px solid var(--st-border,#333);border-radius:8px;background:radial-gradient(circle at 50% 40%,rgba(127,127,127,.18),rgba(127,127,127,.05));overflow:hidden;touch-action:none}
+#cvg{display:block;width:100%;height:auto;aspect-ratio:4/3}
+#ring{position:absolute;display:none;border:2px solid #fff;box-shadow:0 0 0 1px #000;border-radius:50%;pointer-events:none}
+h2{font-size:14px;margin:0 0 6px}
+.tools,.btns{display:flex;flex-wrap:wrap;gap:6px}.tools button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+.btns{margin-top:8px}
+.slots{display:flex;flex-direction:column;gap:4px}.slot{display:flex;align-items:center;gap:8px;padding:5px 8px;border:1px solid var(--st-border,#333);border-radius:6px;cursor:pointer;background:var(--st-panel,#161616)}
+.slot.on{outline:2px solid var(--st-accent,#4ea1d3)}.slot i,.sp i{width:18px;height:18px;border-radius:4px;border:1px solid rgba(127,127,127,.6);flex:none;display:inline-block}
+.slot span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.slot small{opacity:.7}.slot .x{padding:0 6px;border:0;background:transparent}
+.stock{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:6px;max-height:170px;overflow:auto;margin-top:8px}
+.sp{display:flex;align-items:center;gap:8px;text-align:left;padding:5px 8px}.sp span{min-width:0;display:flex;flex-direction:column}.sp b{font-weight:600;font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.sp small{opacity:.7;font-size:11px}
+.custom{grid-column:1/-1}.custom input{height:34px;padding:2px}
+.seg{display:flex;gap:10px;flex-wrap:wrap}.seg>div{flex:1;min-width:120px}
+#msg0{margin-top:6px;font-size:12px;opacity:.85}
+.oc{margin-top:16px;padding-top:12px;border-top:1px solid var(--st-border,#333)}.oc .btns{margin-top:10px}.oc .row>div{min-width:120px}
+.seg.rg>div{flex:1 1 100%}.seg.rg label{white-space:nowrap}
+.types{display:flex;gap:14px;flex-wrap:wrap;margin:8px 0 0}.types label.chk{margin:0}
+.slot[draggable=true]{cursor:grab}.slot.drag{opacity:.4}.slot.over{box-shadow:0 -3px 0 0 var(--st-accent,#4ea1d3)}.slot.over.after{box-shadow:0 3px 0 0 var(--st-accent,#4ea1d3)}.slot b.grip{opacity:.5;flex:none;font-size:12px}
+/* téléphone : une seule colonne, champs pleine largeur, rien ne dépasse de l'écran */
+@media(max-width:600px){
+body{padding:8px}
+.row>div,.seg>div,.oc .row>div{flex:1 1 100%;min-width:0}
+.files{grid-template-columns:repeat(auto-fill,minmax(100px,1fr));max-height:300px}
+#view .grid,.stock{grid-template-columns:repeat(auto-fill,minmax(140px,1fr))}
+.work{display:grid;grid-template-columns:minmax(0,1fr)}
+.wl,.wr{position:static;flex:1 1 100%;min-width:0;max-width:100%;width:100%}
+.cuts .cut,.prow,.srcrow,.btns,.dsel{flex-wrap:wrap}
+.cuts .cut input[type=range]{min-width:120px}
+img,canvas,video,svg{max-width:100%}
+table{display:block;overflow-x:auto;max-width:100%}
+pre,code{white-space:pre-wrap;word-break:break-word}
+button{min-height:38px}
+}
+</style>
+<style>
+.pv{border:1px solid var(--st-border,#333);border-radius:8px;background:repeating-conic-gradient(rgba(127,127,127,.10) 0% 25%,transparent 0% 50%) 50%/16px 16px;padding:8px;min-height:200px;display:flex;align-items:center;justify-content:center}
+.pv svg{max-width:100%;max-height:340px;width:100%;height:auto}
+.cols{display:flex;gap:14px;flex-wrap:wrap}.cols>.l{flex:1 1 360px;min-width:0}.cols>.r{flex:1 1 360px;min-width:0}
+.modes{display:flex;gap:6px;flex-wrap:wrap}.modes button.on{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+.dz{border:2px dashed var(--st-border,#555);border-radius:8px;padding:18px;text-align:center;cursor:pointer}.dz.over{border-color:var(--st-accent,#4ea1d3)}
+.ringbox{margin-top:10px;padding:8px 10px;border:1px solid var(--st-border,#333);border-radius:8px}.ringbox label.chk{margin:0}#pv.pick svg{cursor:crosshair}#pv{overflow:hidden;touch-action:none}
+#mainrow{align-items:flex-end}.two{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}.two>.ringbox{flex:1 1 300px;min-width:0}
+.cols>.l .card{padding:10px}.cols>.l label{margin:5px 0 2px}.cols>.l input,.cols>.l select{padding:5px 8px}.cols>.l .row{gap:8px}.cols>.l .row>div,#mainrow>div{min-width:105px}
+.cols>.l .dz{padding:8px}.cols>.l .ringbox{margin-top:8px;padding:6px 10px}.cols>.l label.chk{margin:6px 0 0}.cols>.l .tg{gap:12px}.cols>.l #trace{padding:8px;margin-top:6px}
+.warn{margin-top:8px;font-size:12px;color:var(--st-warning,#e0a030)}
+.tg{display:flex;gap:14px;flex-wrap:wrap}.tg label.chk{margin:8px 0 0}
+</style>
+<style>
+.pal{display:flex;flex-direction:column;gap:4px;margin-top:8px}.pal>div{display:flex;align-items:center;gap:8px;padding:4px 8px;border:1px solid var(--st-border,#333);border-radius:6px;background:var(--st-panel,#161616);font-size:13px}
+.pal i{width:20px;height:20px;border-radius:4px;border:1px solid rgba(127,127,127,.6);flex:none;display:inline-block}.pal b{width:20px;opacity:.7;font-weight:600}.pal span{flex:1;font-family:ui-monospace,monospace}.pal small{opacity:.7}
+.pal select{width:auto;max-width:48%;padding:2px 6px;font-size:12px}.thumb{max-width:100%;max-height:140px;border-radius:6px;display:none;margin:8px auto 0}
+
+body{padding:8px 12px}
+h1{font-size:16px;margin:0 0 6px}
+p.sub{display:none}
+@media(min-width:760px){
+.cols{display:grid;grid-template-columns:minmax(300px,330px) minmax(0,1fr) minmax(340px,400px);gap:10px;height:calc(100vh - 58px);min-height:520px;align-items:stretch;flex-wrap:nowrap}
+.cols>.l,.cols>.p,.cols>.r{min-width:0;min-height:0;overflow:auto;display:flex;flex-direction:column}
+.cols>.l>.card{margin:0;flex:1}.cols>.p>.card{margin:0;flex:1;display:flex;flex-direction:column;min-height:0}
+.cols>.r{gap:10px}.cols>.r>.card{margin:0}
+.cols>.p .pv{flex:1;min-height:0;padding:6px}
+.cols>.p .pv svg{max-height:100%;height:100%;width:100%}
+.cols>.l .thumb{max-height:64px}
+#modehint,#t_acthint,#t_cmhint{display:none!important}
+.cols>.l .row>div{min-width:0}
+}
+.pal select{max-width:42%}
+#swaps{margin-top:8px;font-size:12px;line-height:1.5}#swaps b{display:block;margin-bottom:2px;opacity:.85}#swaps div{display:flex;gap:6px;align-items:center}#swaps i{width:12px;height:12px;border-radius:3px;border:1px solid rgba(127,127,127,.6);display:inline-block;flex:none}
+.pal input.tdin{width:64px;flex:none;height:28px;padding:0 6px;font-size:12px}.sels .tdw{flex:0 0 auto;display:flex;align-items:center;gap:4px;font-size:12px;opacity:.9}
+#bz{position:fixed;top:10px;left:50%;transform:translateX(-50%);z-index:50;display:none;align-items:center;gap:10px;padding:9px 16px 13px;border-radius:999px;background:var(--st-accent,#4ea1d3);color:#fff;font-weight:600;box-shadow:0 4px 18px rgba(0,0,0,.45);overflow:hidden;max-width:92vw}
+#bz.on{display:flex}
+#bz .sp2{flex:none;width:16px;height:16px;border-radius:50%;border:3px solid rgba(255,255,255,.4);border-top-color:#fff;animation:bzs .8s linear infinite}
+#bz .bar{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(255,255,255,.25)}
+#bz .bar i{position:absolute;top:0;bottom:0;width:35%;background:#fff;animation:bzb 1.1s ease-in-out infinite}
+@keyframes bzs{to{transform:rotate(360deg)}}
+@keyframes bzb{0%{left:-35%}100%{left:100%}}
+#t_acthint,#t_cmhint,#modehint,#t_savehint{display:none!important}
+.cols>.l .g3,.cols>.l .g2{display:grid;gap:8px;align-items:end}
+.cols>.l .g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.cols>.l .g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.cols>.l .g3>div,.cols>.l .g2>div{min-width:0}
+.cols>.l label{min-height:2.4em;display:flex;align-items:flex-end;margin:8px 0 3px;line-height:1.2}
+.cols>.l label.one{min-height:0}
+.cols>.l input:not([type=checkbox]),.cols>.l select{height:34px;padding:0 9px}
+.cols>.l .modes{flex-wrap:nowrap;gap:6px}
+.cols>.l .modes button{flex:1 1 0;min-width:0;height:34px;padding:0 4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
+.cols>.l #modes{align-items:stretch}.cols>.l #modes button{white-space:normal;height:auto;min-height:34px;line-height:1.15;padding:4px 6px;overflow:visible}
+.cols>.l label.chk{min-height:0;margin:12px 0 0}
+.cols>.l details.adv{margin-top:10px}.cols>.l details.adv summary{cursor:pointer;font-size:12px;opacity:.8}
+.cols>.l details.adv label{min-height:0}
+.sels{flex:1 1 100%;display:flex;gap:6px;min-width:0}.sels select{flex:1 1 0;min-width:0;max-width:none;width:auto}
+@media(min-width:760px){
+#t_palette{display:none}
+.cols>.r .card{padding:10px}
+.cols>.r .pal{margin-top:6px;gap:3px}
+.cols>.r #cmbtns{margin-top:0}
+.cols>.r .pal>div{padding:3px 8px;gap:6px}
+.cols>.r .oc{margin-top:0;padding-top:10px;border-top:1px solid var(--st-border,#333)}
+.cols>.r .oc label{margin:4px 0 2px}
+.cols>.r .oc .srcrow{flex-wrap:nowrap}.cols>.r .oc .srcrow select{flex:1 1 0}
+.cols>.r .oc .dsel button{padding:4px 8px;font-size:12px}
+.cols>.r .oc .btns{margin-top:6px}
+.cols>.r .oc .here{margin-top:2px}
+}
+
+@media(min-width:760px){
+.cols{grid-template-columns:minmax(250px,390px) minmax(0,1fr) minmax(280px,440px)}
+.cols>.l .row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.cols>.l .r1{grid-template-columns:1fr 1fr}
+.cols>.l .r1>div:nth-child(2){grid-column:1/-1;order:3}
+.cols>.l .r1>div:nth-child(2) .modes button{flex:1}
+.cols>.l{overflow-x:hidden}
+.cols>.l #modes button{padding:6px 8px;font-size:13px;flex:1}
+.cols>.l .modes{flex-wrap:nowrap}
+.cols>.l .modes button{padding:6px 11px;white-space:nowrap}
+.cols>.l label{white-space:normal;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end}
+.cols>.l label.chk{min-height:0;display:flex;align-items:center}
+.cols>.l #t_mode{min-height:0}
+.cols>.r{overflow-x:hidden}
+.pal>div{flex-wrap:wrap}.pal small{white-space:nowrap}.pal span{flex:1 1 auto}.pal select{flex:1 1 40%;min-width:0;max-width:none}
+.srcrow{flex-wrap:wrap}.srcrow select{flex:1 1 100%}
+.oc .dsel{margin-top:4px}
+}
+</style>
+<div id="bz"><span class="sp2"></span><span id="bzt"></span><div class="bar"><i></i></div></div>
+<h1 id="t_title"></h1>
+<p class="sub" id="t_intro"></p>
+<div class="cols">
+ <div class="l">
+  <div class="card">
+   <div class="dz" id="dz"><div id="t_drop"></div><small id="fname" style="display:block;opacity:.7;margin-top:6px"></small><img class="thumb" id="thumb" alt=""></div>
+   <input type="file" id="file" accept="image/png,image/jpeg,image/webp,image/bmp,image/gif" style="display:none">
+   <div class="g3">
+    <div><label id="t_colors"></label><div class="modes" id="nc"></div></div>
+    <div><label id="t_width"></label><input id="width" type="number" min="5" max="2000" step="1" value="80"></div>
+    <div><label id="t_layerh"></label><input id="layerh" type="number" min="0.04" max="10" step="0.02" value="0.2"></div>
+   </div>
+   <div><label id="t_style" class="one"></label><div class="modes" id="sl"></div></div>
+   <div><label id="t_detail" class="one"></label><div class="modes" id="dl"></div></div>
+   <div class="g3">
+    <div><label id="t_smooth"></label><input id="smooth" type="number" min="0" max="5" step="0.1" value="1.6"></div>
+    <div><label id="t_speck"></label><input id="speck" type="number" min="0" max="5000" step="1" value="60"></div>
+    <div><label id="t_simp"></label><input id="simp" type="number" min="0" max="5" step="0.05" value="0.5"></div>
+   </div>
+   <details class="adv"><summary id="t_adv"></summary><div class="g3"><div style="grid-column:1/-1"><label id="t_detect" class="one"></label><input id="detect" type="number" min="2" max="16" step="1" value="8"></div></div></details>
+   <label class="chk nothue"><input type="checkbox" id="dropbg" checked><span id="t_dropbg"></span></label>
+   <div><label id="t_mode" class="one"></label><div class="modes" id="modes"></div></div>
+   <div class="hint" id="modehint"></div>
+   <div class="g2">
+    <div><label id="t_order"></label><select id="order"><option value="dark_first"></option><option value="light_first"></option></select></div>
+    <div class="nothue"><label id="t_base"></label><input id="base" type="number" min="0" max="20" step="0.2" value="0"></div>
+    <div class="hueonly" style="display:none"><label id="t_maxh"></label><input id="maxh" type="number" min="0.5" max="8" step="0.08" value="2.24"></div>
+   </div>
+  </div>
+ </div>
+ <div class="p">
+  <div class="card">
+   <div class="pv" id="pv"></div>
+   <div class="hint" id="info" style="font-size:12px;opacity:.8;margin-top:6px"></div>
+  </div>
+ </div>
+ <div class="r">
+  <div class="card">
+   <div class="hint" id="t_palette" style="margin-top:8px;font-size:12px;opacity:.8"></div>
+   <div class="hint" id="t_acthint" style="font-size:12px;opacity:.7"></div>
+   <div class="hint" id="t_cmhint" style="font-size:12px;opacity:.7;display:none"></div>
+   <div class="btns" id="cmbtns" style="display:none"><button type="button" id="cmmatch"></button></div>
+   <div class="pal" id="pal"></div>
+   <div id="swaps"></div>
+  </div>
+  <div class="card oc" style="margin:0">
+   <div class="row"><div><label id="t_name"></label><input id="name" maxlength="120"></div>
+    <div><label id="t_fmt"></label><select id="fmt"><option value="3mf">3MF</option><option value="stl">STL</option><option value="svg">SVG</option><option value="bambu" id="optb" disabled hidden></option></select></div></div>
+   <div>
+    <label id="t_src"></label>
+    <div class="srcrow"><select id="src"></select><div class="dsel"><button type="button" id="mkopen"></button><button type="button" id="browse" class="ico"></button></div></div>
+    <div class="hint" id="t_savehint" style="margin-top:6px"></div>
+    <div class="here" id="here"></div>
+   </div>
+   <div class="btns"><button id="run" class="primary" disabled></button></div>
+   <div id="msg"></div>
+  </div>
+ </div>
+</div>
+<script>
+const T={
+fr:{m_hue:'Relief HueForge',maxh:'Épaisseur max (mm)',fmt_bambu:'3MF HueForge (Bambu / Orca)',sw_t:'Changements de filament',sw_start:'Début : filament 1',sw_l:'Couche {l} ({z} mm) → filament {f}',fil:'Filament',style:'Style',st_poster:'Affiche',st_faithful:'Fidèle',refine:'Aperçu rapide affiché, affinage en cours… {s} s',detail:'Niveau de détail',dl0:'Normal',dl1:'Précis',dl2:'Maximum',adv:'Réglage avancé',detect:'Couleurs détectées au départ (les plus proches sont fusionnées jusqu\'au nombre de couches choisi)',cm_img:'Couleur de l\'image',cm_match:'Associer au stock',cm_hint:'Choisis pour chaque couche la bobine de ton stock à utiliser (ou garde la couleur de l\'image). « Associer au stock » propose les bobines les plus proches.',act_keep:'Garder',act_ignore:'Ignorer (vide)',act_merge:'Fondre dans les voisines',acthint:'Pour chaque couleur détectée : la garder, l\'ignorer (zone vide, comme un fond) ou la fondre dans les couleurs voisines (traits, bordures).',title:'Couches de couleur',intro:'Vectorise une image (PNG, JPG…) en séparant ses couleurs par couche, façon HueForge : un calque SVG ou un objet 3MF par couleur, à imprimer en changeant de filament à chaque couche.',
+ drop:'Glisse une image ici, ou clique pour la choisir',colors:'Nombre de couleurs',smooth:'Lissage des contours',speck:'Supprimer les taches (px)',simp:'Simplification des tracés (px)',width:'Largeur finale (mm)',
+ mode:'Type de couches',m_stacked:'Empilées (HueForge)',m_flat:'À plat (une couleur par zone)',h_stacked:'Chaque couche recouvre les zones de sa couleur et de toutes les suivantes : on imprime de bas en haut en changeant de filament à chaque couche, sans trou entre les couleurs.',h_flat:'Chaque couleur occupe uniquement sa zone, toutes à la même hauteur : pour une impression multicolore à plat.',
+ order:'Ordre des couches',o_dark:'Du plus foncé au plus clair',o_light:'Du plus clair au plus foncé',layerh:'Hauteur d\'une couche (mm)',base:'Socle sous la première couche (mm)',dropbg:'Ignorer la couleur du fond',
+ palette:'Couleurs détectées (de la première à la dernière couche)',info:'Taille : {x} × {y} mm · hauteur {z} mm · {n} couches',
+ name:'Nom du fichier',fmt:'Format',src:'Enregistrer dans (source)',savehint:'Choisis où enregistrer le fichier.',here:'Enregistrement dans : ',same:'aucun dossier sélectionné',nofolder:'Aucun dossier sélectionné : choisis où enregistrer le fichier (liste « Enregistrer dans » ou bouton Parcourir).',savedin:'Enregistré dans : ',
+ outside:'Ce dossier n\'est dans aucune de tes sources : ajoute-le d\'abord comme source, ou choisis un dossier d\'une source.',mkopen:'Créer un dossier...',mkenter:'Entrez le nom du nouveau dossier',mkph:'Nom du dossier',cancel:'Annuler',create:'Créer',browse:'Parcourir',selfold:'Veuillez sélectionner un dossier.',
+ run:'Créer le fichier',busy:'Création…',fin:'Terminé',done:'{f} — {x} × {y} × {z} mm, {l} couches, {n} faces',done2d:'{f} — {x} × {y} mm, {l} calques',pick:'Choisis d\'abord une image.',notimg:'Fichier non pris en charge : choisis une image (PNG, JPG, WebP, BMP, GIF).',wait:'Analyse de l\'image…'},
+en:{m_hue:'HueForge relief',maxh:'Max thickness (mm)',fmt_bambu:'HueForge 3MF (Bambu / Orca)',sw_t:'Filament changes',sw_start:'Start: filament 1',sw_l:'Layer {l} ({z} mm) → filament {f}',fil:'Filament',style:'Style',st_poster:'Poster',st_faithful:'Faithful',refine:'Quick preview shown, refining… {s} s',detail:'Detail level',dl0:'Normal',dl1:'Precise',dl2:'Maximum',adv:'Advanced',detect:'Colors detected at first (the closest ones are merged down to the chosen number of layers)',cm_img:'Image color',cm_match:'Match to stock',cm_hint:'Pick for each layer the spool from your stock to use (or keep the image color). “Match to stock” suggests the closest spools.',act_keep:'Keep',act_ignore:'Ignore (empty)',act_merge:'Merge into neighbors',acthint:'For each detected color: keep it, ignore it (empty area, like a background) or merge it into the neighboring colors (lines, borders).',title:'Color layers',intro:'Vectorizes an image (PNG, JPG…) by splitting its colors into layers, HueForge style: one SVG layer or one 3MF object per color, to print by changing filament at each layer.',
+ drop:'Drop an image here, or click to choose one',colors:'Number of colors',smooth:'Outline smoothing',speck:'Remove specks (px)',simp:'Path simplification (px)',width:'Final width (mm)',
+ mode:'Layer type',m_stacked:'Stacked (HueForge)',m_flat:'Flat (one color per area)',h_stacked:'Each layer covers the areas of its color and of all the following ones: print from bottom to top, changing filament at each layer, with no gap between colors.',h_flat:'Each color only occupies its own area, all at the same height: for flat multicolor printing.',
+ order:'Layer order',o_dark:'Darkest to lightest',o_light:'Lightest to darkest',layerh:'Layer height (mm)',base:'Base under the first layer (mm)',dropbg:'Ignore the background color',
+ palette:'Detected colors (first to last layer)',info:'Size: {x} × {y} mm · height {z} mm · {n} layers',
+ name:'File name',fmt:'Format',src:'Save to (source)',savehint:'Choose where to save the file.',here:'Saving to: ',same:'no folder selected',nofolder:'No folder selected: choose where to save the file ("Save to" list or the Browse button).',savedin:'Saved to: ',
+ outside:'This folder is not in any of your sources: add it as a source first, or pick a folder from a source.',mkopen:'Create a folder...',mkenter:'Enter the new folder name',mkph:'Folder name',cancel:'Cancel',create:'Create',browse:'Browse',selfold:'Please select a folder.',
+ run:'Create the file',busy:'Working…',fin:'Done',done:'{f} — {x} × {y} × {z} mm, {l} layers, {n} faces',done2d:'{f} — {x} × {y} mm, {l} layers',pick:'Pick an image first.',notimg:'Unsupported file: choose an image (PNG, JPG, WebP, BMP, GIF).',wait:'Analyzing the image…'},
+de:{m_hue:'HueForge-Relief',maxh:'Max. Dicke (mm)',fmt_bambu:'HueForge-3MF (Bambu / Orca)',sw_t:'Filamentwechsel',sw_start:'Start: Filament 1',sw_l:'Schicht {l} ({z} mm) → Filament {f}',fil:'Filament',style:'Stil',st_poster:'Plakat',st_faithful:'Detailgetreu',refine:'Schnellvorschau angezeigt, Verfeinerung läuft… {s} s',detail:'Detailgrad',dl0:'Normal',dl1:'Präzise',dl2:'Maximal',adv:'Erweitert',detect:'Zunächst erkannte Farben (die ähnlichsten werden bis zur gewählten Ebenenzahl zusammengeführt)',cm_img:'Bildfarbe',cm_match:'Dem Bestand zuordnen',cm_hint:'Wähle für jede Ebene die Spule aus deinem Bestand (oder behalte die Bildfarbe). „Dem Bestand zuordnen“ schlägt die ähnlichsten Spulen vor.',act_keep:'Behalten',act_ignore:'Ignorieren (leer)',act_merge:'In Nachbarfarben einbetten',acthint:'Für jede erkannte Farbe: behalten, ignorieren (leere Fläche wie ein Hintergrund) oder in die Nachbarfarben einbetten (Linien, Ränder).',title:'Farbebenen',intro:'Vektorisiert ein Bild (PNG, JPG…) und trennt seine Farben in Ebenen, im HueForge-Stil: eine SVG-Ebene oder ein 3MF-Objekt pro Farbe, zum Drucken mit Filamentwechsel bei jeder Ebene.',
+ drop:'Bild hierher ziehen oder klicken, um eines zu wählen',colors:'Anzahl der Farben',smooth:'Glättung der Konturen',speck:'Flecken entfernen (px)',simp:'Pfadvereinfachung (px)',width:'Endbreite (mm)',
+ mode:'Ebenentyp',m_stacked:'Gestapelt (HueForge)',m_flat:'Flach (eine Farbe pro Fläche)',h_stacked:'Jede Ebene deckt die Flächen ihrer Farbe und aller folgenden ab: Von unten nach oben drucken, bei jeder Ebene das Filament wechseln, ohne Lücken zwischen den Farben.',h_flat:'Jede Farbe belegt nur ihre eigene Fläche, alle auf gleicher Höhe: für flachen mehrfarbigen Druck.',
+ order:'Reihenfolge der Ebenen',o_dark:'Von dunkel nach hell',o_light:'Von hell nach dunkel',layerh:'Ebenenhöhe (mm)',base:'Sockel unter der ersten Ebene (mm)',dropbg:'Hintergrundfarbe ignorieren',
+ palette:'Erkannte Farben (von der ersten bis zur letzten Ebene)',info:'Größe: {x} × {y} mm · Höhe {z} mm · {n} Ebenen',
+ name:'Dateiname',fmt:'Format',src:'Speichern in (Quelle)',savehint:'Wähle, wo die Datei gespeichert wird.',here:'Speichern in: ',same:'kein Ordner gewählt',nofolder:'Kein Ordner gewählt: Wähle, wo die Datei gespeichert wird (Liste „Speichern in“ oder Schaltfläche Durchsuchen).',savedin:'Gespeichert in: ',
+ outside:'Dieser Ordner gehört zu keiner deiner Quellen: Füge ihn zuerst als Quelle hinzu oder wähle einen Ordner einer Quelle.',mkopen:'Ordner erstellen...',mkenter:'Name des neuen Ordners eingeben',mkph:'Ordnername',cancel:'Abbrechen',create:'Erstellen',browse:'Durchsuchen',selfold:'Bitte einen Ordner auswählen.',
+ run:'Datei erstellen',busy:'Wird erstellt…',fin:'Fertig',done:'{f} — {x} × {y} × {z} mm, {l} Ebenen, {n} Flächen',done2d:'{f} — {x} × {y} mm, {l} Ebenen',pick:'Wähle zuerst ein Bild.',notimg:'Nicht unterstützte Datei: Wähle ein Bild (PNG, JPG, WebP, BMP, GIF).',wait:'Bild wird analysiert…'},
+es:{m_hue:'Relieve HueForge',maxh:'Grosor máx. (mm)',fmt_bambu:'3MF HueForge (Bambu / Orca)',sw_t:'Cambios de filamento',sw_start:'Inicio: filamento 1',sw_l:'Capa {l} ({z} mm) → filamento {f}',fil:'Filamento',style:'Estilo',st_poster:'Cartel',st_faithful:'Fiel',refine:'Vista previa rápida mostrada, afinando… {s} s',detail:'Nivel de detalle',dl0:'Normal',dl1:'Preciso',dl2:'Máximo',adv:'Avanzado',detect:'Colores detectados al inicio (los más cercanos se fusionan hasta el número de capas elegido)',cm_img:'Color de la imagen',cm_match:'Asociar al stock',cm_hint:'Elige para cada capa la bobina de tu stock que usarás (o conserva el color de la imagen). «Asociar al stock» propone las bobinas más cercanas.',act_keep:'Conservar',act_ignore:'Ignorar (vacío)',act_merge:'Fundir en las vecinas',acthint:'Para cada color detectado: conservarlo, ignorarlo (zona vacía, como un fondo) o fundirlo en los colores vecinos (líneas, bordes).',title:'Capas de color',intro:'Vectoriza una imagen (PNG, JPG…) separando sus colores por capas, al estilo HueForge: una capa SVG o un objeto 3MF por color, para imprimir cambiando de filamento en cada capa.',
+ drop:'Arrastra una imagen aquí o haz clic para elegirla',colors:'Número de colores',smooth:'Suavizado de contornos',speck:'Eliminar manchas (px)',simp:'Simplificación de trazados (px)',width:'Anchura final (mm)',
+ mode:'Tipo de capas',m_stacked:'Apiladas (HueForge)',m_flat:'Planas (un color por zona)',h_stacked:'Cada capa cubre las zonas de su color y de todas las siguientes: se imprime de abajo arriba cambiando de filamento en cada capa, sin huecos entre colores.',h_flat:'Cada color ocupa solo su zona, todas a la misma altura: para impresión multicolor plana.',
+ order:'Orden de las capas',o_dark:'De más oscuro a más claro',o_light:'De más claro a más oscuro',layerh:'Altura de capa (mm)',base:'Base bajo la primera capa (mm)',dropbg:'Ignorar el color de fondo',
+ palette:'Colores detectados (de la primera a la última capa)',info:'Tamaño: {x} × {y} mm · altura {z} mm · {n} capas',
+ name:'Nombre del archivo',fmt:'Formato',src:'Guardar en (fuente)',savehint:'Elige dónde guardar el archivo.',here:'Se guardará en: ',same:'ninguna carpeta seleccionada',nofolder:'Ninguna carpeta seleccionada: elige dónde guardar el archivo (lista «Guardar en» o botón Examinar).',savedin:'Guardado en: ',
+ outside:'Esta carpeta no está en ninguna de tus fuentes: añádela primero como fuente o elige una carpeta de una fuente.',mkopen:'Crear una carpeta...',mkenter:'Introduce el nombre de la nueva carpeta',mkph:'Nombre de la carpeta',cancel:'Cancelar',create:'Crear',browse:'Examinar',selfold:'Selecciona una carpeta.',
+ run:'Crear el archivo',busy:'Creando…',fin:'Terminado',done:'{f} — {x} × {y} × {z} mm, {l} capas, {n} caras',done2d:'{f} — {x} × {y} mm, {l} capas',pick:'Elige primero una imagen.',notimg:'Archivo no compatible: elige una imagen (PNG, JPG, WebP, BMP, GIF).',wait:'Analizando la imagen…'},
+pt:{m_hue:'Relevo HueForge',maxh:'Espessura máx. (mm)',fmt_bambu:'3MF HueForge (Bambu / Orca)',sw_t:'Trocas de filamento',sw_start:'Início: filamento 1',sw_l:'Camada {l} ({z} mm) → filamento {f}',fil:'Filamento',style:'Estilo',st_poster:'Cartaz',st_faithful:'Fiel',refine:'Pré-visualização rápida mostrada, a refinar… {s} s',detail:'Nível de detalhe',dl0:'Normal',dl1:'Preciso',dl2:'Máximo',adv:'Avançado',detect:'Cores detetadas ao início (as mais próximas são fundidas até ao número de camadas escolhido)',cm_img:'Cor da imagem',cm_match:'Associar ao stock',cm_hint:'Escolhe para cada camada a bobina do teu stock a usar (ou mantém a cor da imagem). «Associar ao stock» sugere as bobinas mais próximas.',act_keep:'Manter',act_ignore:'Ignorar (vazio)',act_merge:'Fundir nas vizinhas',acthint:'Para cada cor detetada: mantê-la, ignorá-la (zona vazia, como um fundo) ou fundi-la nas cores vizinhas (linhas, contornos).',title:'Camadas de cor',intro:'Vetoriza uma imagem (PNG, JPG…) separando as cores por camada, ao estilo HueForge: uma camada SVG ou um objeto 3MF por cor, para imprimir trocando de filamento em cada camada.',
+ drop:'Arrasta uma imagem para aqui ou clica para a escolher',colors:'Número de cores',smooth:'Suavização dos contornos',speck:'Remover manchas (px)',simp:'Simplificação dos traçados (px)',width:'Largura final (mm)',
+ mode:'Tipo de camadas',m_stacked:'Empilhadas (HueForge)',m_flat:'Planas (uma cor por zona)',h_stacked:'Cada camada cobre as zonas da sua cor e de todas as seguintes: imprime-se de baixo para cima trocando de filamento em cada camada, sem falhas entre as cores.',h_flat:'Cada cor ocupa apenas a sua zona, todas à mesma altura: para impressão multicolor plana.',
+ order:'Ordem das camadas',o_dark:'Do mais escuro ao mais claro',o_light:'Do mais claro ao mais escuro',layerh:'Altura da camada (mm)',base:'Base sob a primeira camada (mm)',dropbg:'Ignorar a cor de fundo',
+ palette:'Cores detetadas (da primeira à última camada)',info:'Tamanho: {x} × {y} mm · altura {z} mm · {n} camadas',
+ name:'Nome do ficheiro',fmt:'Formato',src:'Guardar em (origem)',savehint:'Escolhe onde guardar o ficheiro.',here:'A guardar em: ',same:'nenhuma pasta selecionada',nofolder:'Nenhuma pasta selecionada: escolhe onde guardar o ficheiro (lista «Guardar em» ou botão Procurar).',savedin:'Guardado em: ',
+ outside:'Esta pasta não está em nenhuma das tuas origens: adiciona-a primeiro como origem ou escolhe uma pasta de uma origem.',mkopen:'Criar uma pasta...',mkenter:'Introduz o nome da nova pasta',mkph:'Nome da pasta',cancel:'Cancelar',create:'Criar',browse:'Procurar',selfold:'Seleciona uma pasta.',
+ run:'Criar o ficheiro',busy:'A criar…',fin:'Concluído',done:'{f} — {x} × {y} × {z} mm, {l} camadas, {n} faces',done2d:'{f} — {x} × {y} mm, {l} camadas',pick:'Escolhe primeiro uma imagem.',notimg:'Ficheiro não suportado: escolhe uma imagem (PNG, JPG, WebP, BMP, GIF).',wait:'A analisar a imagem…'},
+it:{m_hue:'Rilievo HueForge',maxh:'Spessore max (mm)',fmt_bambu:'3MF HueForge (Bambu / Orca)',sw_t:'Cambi di filamento',sw_start:'Inizio: filamento 1',sw_l:'Livello {l} ({z} mm) → filamento {f}',fil:'Filamento',style:'Stile',st_poster:'Poster',st_faithful:'Fedele',refine:'Anteprima rapida mostrata, rifinitura in corso… {s} s',detail:'Livello di dettaglio',dl0:'Normale',dl1:'Preciso',dl2:'Massimo',adv:'Avanzate',detect:'Colori rilevati all\'inizio (i più vicini vengono fusi fino al numero di livelli scelto)',cm_img:'Colore dell\'immagine',cm_match:'Associa allo stock',cm_hint:'Scegli per ogni livello la bobina del tuo stock da usare (o mantieni il colore dell\'immagine). «Associa allo stock» propone le bobine più vicine.',act_keep:'Mantieni',act_ignore:'Ignora (vuoto)',act_merge:'Fondi nelle vicine',acthint:'Per ogni colore rilevato: mantenerlo, ignorarlo (zona vuota, come uno sfondo) o fonderlo nei colori vicini (linee, bordi).',title:'Livelli di colore',intro:'Vettorializza un\'immagine (PNG, JPG…) separando i colori per livello, in stile HueForge: un livello SVG o un oggetto 3MF per colore, da stampare cambiando filamento a ogni livello.',
+ drop:'Trascina un\'immagine qui o clicca per sceglierla',colors:'Numero di colori',smooth:'Levigatura dei contorni',speck:'Rimuovi macchie (px)',simp:'Semplificazione dei tracciati (px)',width:'Larghezza finale (mm)',
+ mode:'Tipo di livelli',m_stacked:'Impilati (HueForge)',m_flat:'Piatti (un colore per zona)',h_stacked:'Ogni livello copre le zone del suo colore e di tutti i successivi: si stampa dal basso verso l\'alto cambiando filamento a ogni livello, senza vuoti tra i colori.',h_flat:'Ogni colore occupa solo la sua zona, tutte alla stessa altezza: per la stampa multicolore piatta.',
+ order:'Ordine dei livelli',o_dark:'Dal più scuro al più chiaro',o_light:'Dal più chiaro al più scuro',layerh:'Altezza del livello (mm)',base:'Base sotto il primo livello (mm)',dropbg:'Ignora il colore di sfondo',
+ palette:'Colori rilevati (dal primo all\'ultimo livello)',info:'Dimensioni: {x} × {y} mm · altezza {z} mm · {n} livelli',
+ name:'Nome del file',fmt:'Formato',src:'Salva in (sorgente)',savehint:'Scegli dove salvare il file.',here:'Salvataggio in: ',same:'nessuna cartella selezionata',nofolder:'Nessuna cartella selezionata: scegli dove salvare il file (elenco «Salva in» o pulsante Sfoglia).',savedin:'Salvato in: ',
+ outside:'Questa cartella non è in nessuna delle tue sorgenti: aggiungila prima come sorgente o scegli una cartella di una sorgente.',mkopen:'Crea una cartella...',mkenter:'Inserisci il nome della nuova cartella',mkph:'Nome della cartella',cancel:'Annulla',create:'Crea',browse:'Sfoglia',selfold:'Seleziona una cartella.',
+ run:'Crea il file',busy:'Creazione…',fin:'Completato',done:'{f} — {x} × {y} × {z} mm, {l} livelli, {n} facce',done2d:'{f} — {x} × {y} mm, {l} livelli',pick:'Scegli prima un\'immagine.',notimg:'File non supportato: scegli un\'immagine (PNG, JPG, WebP, BMP, GIF).',wait:'Analisi dell\'immagine…'},
+zh:{m_hue:'HueForge 浮雕',maxh:'最大厚度（mm）',fmt_bambu:'HueForge 3MF（Bambu / Orca）',sw_t:'耗材更换',sw_start:'起始：耗材 1',sw_l:'第 {l} 层（{z} mm）→ 耗材 {f}',fil:'耗材',style:'风格',st_poster:'海报',st_faithful:'写实',refine:'已显示快速预览，正在精细处理… {s} 秒',detail:'细节程度',dl0:'标准',dl1:'精细',dl2:'最高',adv:'高级',detect:'初始检测的颜色数（最接近的颜色会被合并，直到达到所选层数）',cm_img:'图片颜色',cm_match:'匹配库存',cm_hint:'为每一层选择要使用的库存耗材卷（或保留图片颜色）。“匹配库存”会推荐最接近的耗材卷。',act_keep:'保留',act_ignore:'忽略（留空）',act_merge:'并入相邻颜色',acthint:'对每种检测到的颜色：保留、忽略（留空，如背景）或并入相邻颜色（线条、边框）。',title:'颜色分层',intro:'将图片（PNG、JPG 等）矢量化，并像 HueForge 一样按颜色分层：每种颜色对应一个 SVG 图层或一个 3MF 对象，打印时每层更换耗材。',
+ drop:'将图片拖到此处，或点击选择',colors:'颜色数量',smooth:'轮廓平滑',speck:'去除杂点（px）',simp:'路径简化（px）',width:'最终宽度（mm）',
+ mode:'分层类型',m_stacked:'叠加（HueForge）',m_flat:'平铺（每个区域一种颜色）',h_stacked:'每一层覆盖其颜色及之后所有颜色的区域：自下而上打印，每层更换耗材，颜色之间没有缝隙。',h_flat:'每种颜色只占据自己的区域，高度相同：适合平铺式多色打印。',
+ order:'层顺序',o_dark:'由深到浅',o_light:'由浅到深',layerh:'层高（mm）',base:'第一层下方底座（mm）',dropbg:'忽略背景色',
+ palette:'检测到的颜色（从第一层到最后一层）',info:'尺寸：{x} × {y} mm · 高度 {z} mm · {n} 层',
+ name:'文件名',fmt:'格式',src:'保存到（来源）',savehint:'选择文件的保存位置。',here:'保存到：',same:'未选择文件夹',nofolder:'未选择文件夹：请选择保存位置（“保存到”列表或“浏览”按钮）。',savedin:'已保存到：',
+ outside:'此文件夹不在你的任何来源中：请先将其添加为来源，或选择某个来源中的文件夹。',mkopen:'新建文件夹...',mkenter:'输入新文件夹名称',mkph:'文件夹名称',cancel:'取消',create:'创建',browse:'浏览',selfold:'请选择一个文件夹。',
+ run:'创建文件',busy:'正在创建…',fin:'完成',done:'{f} — {x} × {y} × {z} mm，{l} 层，{n} 个面',done2d:'{f} — {x} × {y} mm，{l} 个图层',pick:'请先选择一张图片。',notimg:'不支持的文件：请选择图片（PNG、JPG、WebP、BMP、GIF）。',wait:'正在分析图片…'},
+ja:{m_hue:'HueForge レリーフ',maxh:'最大厚さ（mm）',fmt_bambu:'HueForge 3MF（Bambu / Orca）',sw_t:'フィラメント交換',sw_start:'開始：フィラメント 1',sw_l:'レイヤー {l}（{z} mm）→ フィラメント {f}',fil:'フィラメント',style:'スタイル',st_poster:'ポスター',st_faithful:'忠実',refine:'クイックプレビューを表示中、仕上げ処理中… {s} 秒',detail:'ディテール',dl0:'標準',dl1:'高精度',dl2:'最大',adv:'詳細設定',detect:'最初に検出する色数（近い色は選んだレイヤー数になるまで統合されます）',cm_img:'画像の色',cm_match:'ストックに合わせる',cm_hint:'各レイヤーに使うストックのスプールを選びます（画像の色のままでも可）。「ストックに合わせる」で最も近いスプールを提案します。',act_keep:'残す',act_ignore:'無視（空白）',act_merge:'隣の色に統合',acthint:'検出した色ごとに、残す・無視する（背景のように空白にする）・隣の色に統合する（線や境界）を選べます。',title:'カラーレイヤー',intro:'画像（PNG、JPG など）をベクター化し、HueForge のように色ごとにレイヤーへ分けます。色ごとに SVG レイヤーまたは 3MF オブジェクトを作り、レイヤーごとにフィラメントを交換して印刷します。',
+ drop:'ここに画像をドロップするか、クリックして選択',colors:'色の数',smooth:'輪郭のスムージング',speck:'ノイズ除去（px）',simp:'パスの簡略化（px）',width:'最終幅（mm）',
+ mode:'レイヤーの種類',m_stacked:'積層（HueForge）',m_flat:'フラット（領域ごとに1色）',h_stacked:'各レイヤーは、その色と以降のすべての色の領域を覆います。下から上へ、レイヤーごとにフィラメントを交換して印刷し、色の間に隙間ができません。',h_flat:'各色は自分の領域だけを占め、高さはすべて同じ：フラットなマルチカラー印刷向けです。',
+ order:'レイヤーの順序',o_dark:'暗い色から明るい色へ',o_light:'明るい色から暗い色へ',layerh:'積層ピッチ（mm）',base:'最初のレイヤーの下のベース（mm）',dropbg:'背景色を無視する',
+ palette:'検出された色（最初から最後のレイヤー順）',info:'サイズ：{x} × {y} mm · 高さ {z} mm · {n} レイヤー',
+ name:'ファイル名',fmt:'形式',src:'保存先（ソース）',savehint:'ファイルの保存先を選んでください。',here:'保存先：',same:'フォルダーが選択されていません',nofolder:'フォルダーが選択されていません。保存先を選んでください（「保存先」リストまたは参照ボタン）。',savedin:'保存しました：',
+ outside:'このフォルダーはどのソースにも含まれていません。先にソースとして追加するか、ソース内のフォルダーを選んでください。',mkopen:'フォルダーを作成...',mkenter:'新しいフォルダー名を入力',mkph:'フォルダー名',cancel:'キャンセル',create:'作成',browse:'参照',selfold:'フォルダーを選択してください。',
+ run:'ファイルを作成',busy:'作成中…',fin:'完了',done:'{f} — {x} × {y} × {z} mm、{l} レイヤー、{n} 面',done2d:'{f} — {x} × {y} mm、{l} レイヤー',pick:'先に画像を選んでください。',notimg:'対応していないファイルです。画像（PNG、JPG、WebP、BMP、GIF）を選んでください。',wait:'画像を解析中…'}};
+
+const DETS={poster:[{smooth:2.0,speck:80,simp:0.7,detect:0},{smooth:1.6,speck:60,simp:0.5,detect:8},{smooth:1.0,speck:30,simp:0.3,detect:10}],faithful:null};let STY='poster';const DETP=[{smooth:1.2,speck:40,simp:0.35,detect:0},{smooth:0.5,speck:6,simp:0.15,detect:8},{smooth:0.4,speck:4,simp:0.1,detect:12}];let DET=1,NC=4,DTU=false,ACT={},CMAP={},STOCK=[],L='fr',imgData='',imgName='',mode='stacked',pvTimer=0,pvSeq=0,LAST=null;
+const $=id=>document.getElementById(id),t=k=>(T[L]||T.en)[k]||T.en[k]||k;
+function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function msg(txt,cls){const bz=$('bz');if(cls==='busy'){$('bzt').textContent=String(txt).replace(/[….]+$/,'')+'…';bz.classList.add('on')}else bz.classList.remove('on');const m=$('msg');m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;m.className=cls||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
+function labels(){
+  const m={t_title:'title',t_intro:'intro',t_drop:'drop',t_colors:'colors',t_adv:'adv',t_maxh:'maxh',t_detail:'detail',t_style:'style',t_detect:'detect',t_width:'width',t_smooth:'smooth',t_speck:'speck',t_simp:'simp',t_dropbg:'dropbg',t_mode:'mode',t_order:'order',t_layerh:'layerh',t_base:'base',t_palette:'palette',t_acthint:'acthint',t_cmhint:'cm_hint',t_name:'name',t_fmt:'fmt',t_src:'src',t_savehint:'savehint'};
+  for(const id in m){const e=$(id);if(e)e.textContent=t(m[id])}
+  $('order').options[0].textContent=t('o_dark');$('order').options[1].textContent=t('o_light');
+  $('sl').innerHTML='';[['poster','st_poster'],['faithful','st_faithful']].forEach(([v,k])=>{const b=document.createElement('button');b.type='button';b.textContent=t(k);b.className=STY===v?'on':'';b.onclick=()=>{STY=v;setDetail(DET);labels();preview()};$('sl').appendChild(b)});
+  $('dl').innerHTML='';[0,1,2].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=t('dl'+n);b.className=DET===n?'on':'';b.onclick=()=>{setDetail(n);labels();preview()};$('dl').appendChild(b)});
+  $('nc').innerHTML='';[2,3,4].forEach(n=>{const b=document.createElement('button');b.type='button';b.textContent=n;b.className=NC===n?'on':'';b.onclick=()=>{NC=n;if(!DTU)$('detect').value=(STY==='poster'?DETS.poster:DETP)[DET].detect||n;ACT={};CMAP={};labels();preview()};$('nc').appendChild(b)});
+  $('modes').innerHTML='';[['stacked','m_stacked'],['flat','m_flat'],['hue','m_hue']].forEach(([k,lb])=>{const b=document.createElement('button');b.type='button';b.textContent=t(lb);b.className=mode===k?'on':'';b.onclick=()=>{setMode(k);labels();preview()};$('modes').appendChild(b)});
+  $('optb').textContent=t('fmt_bambu');$('modehint').textContent=t(mode==='stacked'?'h_stacked':'h_flat');$('modes').title=$('modehint').textContent;$('t_palette').title=t('acthint');
+  $('cmmatch').textContent=t('cm_match');$('run').textContent=t('run');$('mkopen').innerHTML=ICO_PLUS+' '+esc(t('mkopen'));$('browse').innerHTML=ICO_OPEN+' '+esc(t('browse'));$('browse').title=t('browse');$('here').textContent=hereTxt();
+}
+let TDS={};
+function setMode(k){const was=mode;mode=k;const hu=k==='hue';document.querySelectorAll('.hueonly').forEach(e=>e.style.display=hu?'':'none');document.querySelectorAll('.nothue').forEach(e=>e.style.display=hu?'none':'');const ob=$('optb');ob.disabled=!hu;ob.hidden=!hu;
+  if(hu&&was!=='hue'){$('layerh').value=0.08;$('fmt').value='bambu';STY='faithful';setDetail(1)}if(!hu&&was==='hue'){$('layerh').value=0.2;if($('fmt').value==='bambu')$('fmt').value='3mf';STY='poster';setDetail(1)}ACT={};CMAP={};TDS={}}
+function setDetail(n){DET=n;const d=(STY==='poster'&&DETS.poster?DETS.poster:DETP)[n];$('smooth').value=d.smooth;$('speck').value=d.speck;$('simp').value=d.simp;DTU=false;$('detect').value=d.detect||NC;ACT={};CMAP={}}
+function params(){return{image:imgData,detail:DET,style:STY,colors:NC,detect:+$('detect').value,width_mm:+$('width').value,smooth:+$('smooth').value,min_speck:+$('speck').value,simplify:+$('simp').value,drop_bg:$('dropbg').checked,actions:ACT,cmap:CMAP,mode,order:$('order').value,layer_h:+$('layerh').value,base_mm:+$('base').value,max_h:+$('maxh').value,tds:TDS}}
+function preview(){clearTimeout(pvTimer);if(!imgData)return;pvTimer=setTimeout(async()=>{const my=++pvSeq;msg(t('wait'),'busy');
+  const t0=Date.now();let tick=setInterval(()=>{if(my!==pvSeq)return clearInterval(tick);msg(t('refine').replace('{s}',Math.round((Date.now()-t0)/1000)),'busy')},1000);
+  try{
+    if(DET>0){const q=await window.stellio.api('/api/x/color-layers/preview','json',{method:'POST',body:Object.assign(params(),{quick:true})});if(my!==pvSeq)return;render(q,true);msg(t('refine').replace('{s}',Math.round((Date.now()-t0)/1000)),'busy')}
+    const d=await window.stellio.api('/api/x/color-layers/preview','json',{method:'POST',body:params()});if(my!==pvSeq)return;clearInterval(tick);render(d,false);msg('')}
+  catch(e){clearInterval(tick);if(my!==pvSeq)return;msg(e.message,'err');$('run').disabled=true}},350)}
+function render(d,quick){LAST=d;
+    $('pv').innerHTML=d.svg;const sv=$('pv').querySelector('svg');if(sv){sv.removeAttribute('width');sv.removeAttribute('height')}
+    const cm=(c)=>'<i style="background:'+esc(c.hex)+'"></i>';
+    const csel=(c)=>'<select data-m="'+esc(c.src)+'"><option value="">'+esc(t('cm_img'))+'</option>'+STOCK.map(o=>'<option value="'+esc(o.hex)+'"'+((CMAP[c.src]||'').toLowerCase()===o.hex.toLowerCase()?' selected':'')+'>'+esc(o.name+' · '+o.type)+'</option>').join('')+'</select>';
+    const sel=(h,v)=>'<select data-h="'+esc(h)+'">'+['keep','ignore','merge'].map(x=>'<option value="'+x+'"'+(x===v?' selected':'')+'>'+esc(t('act_'+x))+'</option>').join('')+'</select>';
+    if(d.hue){const hu=d.hue;$('pal').innerHTML=d.palette.map((c,i)=>'<div><b>'+(i+1)+'</b>'+cm(c)+'<span>'+esc(c.hex)+'</span><small>'+esc(c.pct)+' %</small><div class="sels">'+(STOCK.length?csel(c):'')+'<span class="tdw">TD <input class="tdin" type="number" min="0.1" max="20" step="0.1" data-td="'+esc(c.src)+'" value="'+esc(hu.tds[i])+'"></span></div></div>').join('');
+      $('swaps').innerHTML='<b>'+esc(t('sw_t'))+'</b><div><i style="background:'+esc(hu.use_hex[0])+'"></i>'+esc(t('sw_start'))+'</div>'+hu.swaps.map(s=>'<div><i style="background:'+esc(s.hex)+'"></i>'+esc(t('sw_l').replace('{l}',s.layer).replace('{z}',s.z.toFixed(2)).replace('{f}',s.filament))+'</div>').join('')}
+    else{$('swaps').innerHTML='';
+    $('pal').innerHTML=d.palette.map((c,i)=>'<div><b>'+(i+1)+'</b>'+cm(c)+'<span>'+esc(c.hex)+'</span><small>'+esc(c.pct)+' %</small>'+'<div class="sels">'+(STOCK.length?csel(c):'')+sel(c.src,'keep')+'</div></div>').join('')+(d.dropped||[]).map(c=>'<div style="opacity:.6"><b>–</b><i style="background:'+esc(c.hex)+'"></i><span>'+esc(c.hex)+'</span><small>'+esc(c.pct)+' %</small><div class="sels">'+sel(c.hex,c.action)+'</div></div>').join('')}
+    $('info').textContent=t('info').replace('{x}',d.size[0]).replace('{y}',d.size[1]).replace('{z}',d.height).replace('{n}',d.palette.length);
+    $('run').disabled=quick;$('pv').style.opacity=quick?'.88':'1'}
+function loadImage(f){if(!f)return;if(!/^image\//.test(f.type||'')&&!/\.(png|jpe?g|webp|bmp|gif)$/i.test(f.name||''))return msg(t('notimg'),'err');
+  const r=new FileReader();r.onload=()=>{imgData=String(r.result||'');ACT={};CMAP={};imgName=f.name.replace(/\.[^.]+$/,'');$('fname').textContent=f.name;const th=$('thumb');th.src=imgData;th.style.display='block';
+    if(!$('name').dataset.touched)$('name').value=imgName;preview()};r.readAsDataURL(f)}
+$('dz').onclick=()=>$('file').click();$('file').onchange=e=>loadImage(e.target.files[0]);
+$('dz').ondragover=e=>{e.preventDefault();$('dz').classList.add('over')};$('dz').ondragleave=()=>$('dz').classList.remove('over');
+$('dz').ondrop=e=>{e.preventDefault();$('dz').classList.remove('over');loadImage(e.dataTransfer.files[0])};
+$('name').oninput=()=>{$('name').dataset.touched='1'};
+['width','smooth','speck','simp','dropbg','order','layerh','base','maxh'].forEach(i=>$(i).addEventListener('input',preview));$('dropbg').onchange=()=>{ACT={};CMAP={};preview()};$('pal').oninput=e=>{const td=e.target.dataset&&e.target.dataset.td;if(td){const v=parseFloat(e.target.value);if(v>0)TDS[td]=v;else delete TDS[td];preview()}};$('pal').onchange=e=>{const m=e.target.dataset&&e.target.dataset.m;if(m){if(e.target.value)CMAP[m]=e.target.value;else delete CMAP[m];preview();return}const h=e.target.dataset&&e.target.dataset.h;if(!h)return;if(e.target.value==='keep')delete ACT[h];else ACT[h]=e.target.value;preview()};$('detect').addEventListener('input',()=>{DTU=true;ACT={};CMAP={};preview()});$('order').onchange=preview;
+let cur='',curSid='';
+function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}
+const opened=new Set();
+function addOpt(sid,sub,label,depth,after,path){const o=document.createElement('option');o.value=sid+'|'+sub;o.dataset.sid=sid;o.dataset.sub=sub;o.dataset.label=label;
+  const full=(path||after.dataset.path||'')+(depth&&sub?'/'+sub.split('/').pop():'');o.dataset.path=depth?full:(path||'');
+  o.textContent=(depth?'\uD83D\uDCC2 '+label+' / '+sub.split('/').join(' / '):'\uD83D\uDCC1 '+label)+(o.dataset.path?' ('+o.dataset.path+')':'');after.after(o);return o}
+async function expand(opt){const sid=opt.dataset.sid,sub=opt.dataset.sub,key=sid+'|'+sub;if(!sid||opened.has(key))return;opened.add(key);
+  try{const d=await window.stellio.api('/api/x/color-layers/folders?source_id='+encodeURIComponent(sid)+'&sub='+encodeURIComponent(sub));
+    const depth=sub?sub.split('/').length:0;let prev=opt;
+    (d.folders||[]).forEach(f=>{prev=addOpt(sid,(sub?sub+'/':'')+f,opt.dataset.label,depth+1,prev,opt.dataset.path)})}catch(e){opened.delete(key)}}
+async function pickDest(){const o=$('src').selectedOptions[0];
+  if(!o||!o.dataset.sid){cur='';curSid='';$('here').textContent=hereTxt();return}
+  curSid=o.dataset.sid;cur=o.dataset.sub||'';$('here').textContent=hereTxt();await expand(o)}
+async function createIn(name){
+  const d=await window.stellio.api('/api/x/color-layers/mkdir','json',{method:'POST',body:{source_id:curSid,sub:cur,name}});
+  const o=$('src').selectedOptions[0];await expand(o);
+  let n=[...$('src').options].find(x=>x.value===curSid+'|'+d.sub);
+  if(!n){let prev=o,i=$('src').selectedIndex+1;const dp=cur?cur.split('/').length:0;const pre=cur?cur+'/':'';
+    while($('src').options[i]&&$('src').options[i].dataset.sid===curSid&&$('src').options[i].dataset.sub.startsWith(pre)&&$('src').options[i].dataset.sub!==cur){prev=$('src').options[i];i++}
+    n=addOpt(curSid,d.sub,o.dataset.label,dp+1,prev,o.dataset.path)}
+  $('src').value=n.value;await pickDest();
+}
+async function selectPath(sid,sub){
+  let o=[...$('src').options].find(x=>x.value===sid+'|');if(!o)return false;
+  await expand(o);const parts=sub?sub.split('/'):[];let acc='';
+  for(const p of parts){acc=acc?acc+'/'+p:p;const n=[...$('src').options].find(x=>x.value===sid+'|'+acc);if(!n)break;o=n;await expand(o)}
+  $('src').value=o.value;await pickDest();return true}
+async function browse(){
+  try{const d=await window.stellio.api('/api/x/color-layers/browse','json',{method:'POST',body:{}});
+    if(!(await selectPath(String(d.source_id),d.sub||'')))msg(t('outside'),'err');else msg('')}
+  catch(e){const m=String(e&&e.message||'');if(/annul|cancel/i.test(m))return false;
+    msg(/n'est dans aucune|aucune de tes sources|outside/i.test(m)?t('outside'):m,'err');return false}
+  return true}
+const ICO_PLUS='<svg viewBox="0 0 512 512" width="18" height="18" fill="currentColor"><path d="M512 416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96c0-35.3 28.7-64 64-64h128c20.1 0 39.1 9.5 51.2 25.6l19.2 25.6c6 8.1 15.5 12.8 25.6 12.8h160c35.3 0 64 28.7 64 64v256zM232 376c0 13.3 10.7 24 24 24s24-10.7 24-24v-64h64c13.3 0 24-10.7 24-24s-10.7-24-24-24h-64v-64c0-13.3-10.7-24-24-24s-24 10.7-24 24v64h-64c-13.3 0-24 10.7-24 24s10.7 24 24 24h64v64z"/></svg>';
+const ICO_OPEN='<svg viewBox="0 0 576 512" width="18" height="18" fill="currentColor"><path d="M88.7 223.8L0 375.8V96C0 60.7 28.7 32 64 32H181.5c17 0 33.3 6.7 45.3 18.7l26.5 26.5c12 12 28.3 18.7 45.3 18.7H416c35.3 0 64 28.7 64 64v32H144c-22.8 0-43.8 12.1-55.3 31.8zm27.6 16.1C122.1 230 132.6 224 144 224H544c11.5 0 22 6.1 27.7 16.1s5.7 22.2-.1 32.1l-112 192C453.9 474 443.4 480 432 480H32c-11.5 0-22-6.1-27.7-16.1s-5.7-22.2 .1-32.1l112-192z"/></svg>';
+async function openMk(){
+  if(!curSid)await browse();
+  if(!curSid&&$('src').options.length>1){$('src').selectedIndex=1;await pickDest()}
+  if(!curSid)return;
+  const ov=document.createElement('div');ov.className='mo';const md=document.createElement('div');md.className='md';ov.appendChild(md);
+  const h=document.createElement('h3');h.innerHTML='<span class="mi">'+ICO_PLUS+'</span>';const ht=document.createElement('span');ht.textContent=t('mkopen');h.appendChild(ht);md.appendChild(h);
+  const p=document.createElement('p');p.textContent=t('mkenter');md.appendChild(p);
+  const err=document.createElement('p');err.style.cssText='color:var(--st-danger,#ef4444);margin:-8px 0 12px;display:none';md.appendChild(err);
+  const inp=document.createElement('input');inp.maxLength=50;inp.placeholder=t('mkph');md.appendChild(inp);
+  const bt=document.createElement('div');bt.className='bt';const c=document.createElement('button');c.type='button';c.textContent=t('cancel');
+  const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent=t('create');bt.appendChild(c);bt.appendChild(ok);md.appendChild(bt);
+  const close=()=>ov.remove();c.onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+  const go=async()=>{const name=inp.value.trim();if(!name){inp.style.borderColor='var(--st-danger,#ef4444)';return}
+    ok.disabled=true;try{await createIn(name);close()}catch(e){err.textContent=e.message;err.style.display='block';ok.disabled=false}};
+  ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')close()};
+  document.body.appendChild(ov);setTimeout(()=>inp.focus(),50);
+}
+let JOB=null,JOBX=false;
+const CXL={fr:['Annuler','Annulé.'],en:['Cancel','Cancelled.'],de:['Abbrechen','Abgebrochen.'],es:['Cancelar','Cancelado.'],it:['Annulla','Annullato.'],pt:['Cancelar','Cancelado.'],zh:['取消','已取消。'],ja:['キャンセル','キャンセルしました。']};
+function cxl(i){return(CXL[L]||CXL.en)[i]}
+function cxlBtn(on){document.querySelectorAll('.cxl').forEach(b=>b.remove());if(!on)return;
+  const a=['run','r_run'].map(id=>document.getElementById(id)).find(e=>e&&e.offsetParent);if(!a)return;
+  const b=document.createElement('button');b.type='button';b.className='cxl';b.textContent=cxl(0);
+  b.onclick=()=>{if(!JOB)return;JOBX=true;b.disabled=true;window.stellio.api('/api/jobs/'+encodeURIComponent(JOB)+'/cancel','json',{method:'POST'}).catch(()=>{})};
+  a.insertAdjacentElement('afterend',b)}
+async function runJob(path,body){
+  const r=await window.stellio.api(path,'json',{method:'POST',body:Object.assign({async:true},body)});
+  if(!r||!r.job_id)return r;
+  JOB=r.job_id;JOBX=false;cxlBtn(true);
+  try{for(;;){await new Promise(z=>setTimeout(z,JOBX?150:600));
+    const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
+    if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
+    if(j.state==='cancelled'||JOBX)throw new Error(cxl(1));
+    if(j.state==='failed')throw new Error(j.error||j.state)}}
+  finally{JOB=null;cxlBtn(false)}}
+
+
+$('run').onclick=async()=>{if(!imgData)return msg(t('pick'),'err');if(!curSid){$('src').focus();return msg(t('nofolder'),'err')}msg(t('busy'),'busy');$('run').disabled=true;
+  try{const d=await runJob('/api/x/color-layers/convert',Object.assign(params(),{format:$('fmt').value,filename:$('name').value.trim(),source_id:curSid,target_subfolder:curSid?cur:''}));
+    const m=$('msg');m.className='finished';m.innerHTML='';const k=document.createElement('div');k.className='tick';k.textContent='✓';const w=document.createElement('div');const b=document.createElement('b');
+    b.textContent=t('fin')+' — '+t(d.flat?'done2d':'done').replace('{f}',d.output_filename).replace('{x}',d.size[0]).replace('{y}',d.size[1]).replace('{z}',d.size[2]).replace('{n}',d.faces).replace('{l}',d.layers);w.appendChild(b);if(d.output_path){const sm=document.createElement('small');sm.textContent=t('savedin')+d.output_path;w.appendChild(sm)}m.appendChild(k);m.appendChild(w);m.style.display='flex'}
+  catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
+
+function hexLab(h){const c=[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255).map(v=>v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4));
+  let x=(c[0]*0.4124+c[1]*0.3576+c[2]*0.1805)/0.95047,y=c[0]*0.2126+c[1]*0.7152+c[2]*0.0722,z=(c[0]*0.0193+c[1]*0.1192+c[2]*0.9505)/1.08883;
+  const f=v=>v>0.008856?Math.cbrt(v):7.787*v+16/116;x=f(x);y=f(y);z=f(z);return[116*y-16,500*(x-y),200*(y-z)]}
+function matchStock(){if(!LAST||!STOCK.length)return;const used=new Set();CMAP={};
+  LAST.palette.forEach(c=>{const a=hexLab(c.src);let best=null,bd=1e9;STOCK.forEach(o=>{if(used.has(o.hex))return;const b=hexLab(o.hex),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=o}});
+    if(!best){STOCK.forEach(o=>{const b=hexLab(o.hex),d=(a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2;if(d<bd){bd=d;best=o}})}
+    if(best){used.add(best.hex);CMAP[c.src]=best.hex}});preview()}
+async function loadStock(){try{const d=await window.stellio.api('/api/filament/spools'),map=new Map();
+  (d.slots||[]).forEach(s=>{let hx=String(s.color_hex||'').trim();if(/^[0-9a-f]{6}$/i.test(hx))hx='#'+hx;if(!/^#[0-9a-f]{6}$/i.test(hx))return;hx=hx.toUpperCase();
+   const key=[s.name,s.material,hx].join('|');if(!map.has(key))map.set(key,{hex:hx,name:s.name||hx,type:s.material||'PLA'})});
+  STOCK=[...map.values()]}catch(e){STOCK=[]}
+  $('cmbtns').style.display=STOCK.length?'flex':'none';$('t_cmhint').style.display=STOCK.length?'block':'none';$('cmmatch').onclick=matchStock;labels()}
+document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();
+  let sources=[];try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
+  $('src').innerHTML=`<option value="">${esc(t('selfold'))}</option>`;let prev=$('src').options[0];sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});
+  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;labels();loadStock()});
+</script>

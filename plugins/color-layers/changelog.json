@@ -1,0 +1,39 @@
+[
+ {
+  "version": "1.0.0",
+  "items": {
+   "fr": [
+    "Première version : vectorisation d'une image en couches de couleur (quantification, contours par couche), export SVG (un calque par couleur), 3MF (un objet coloré par couche) ou STL, en couches empilées façon HueForge ou à plat.",
+    "Mode « Relief HueForge » : un seul relief dont la hauteur varie par pixel, hauteurs de changement de filament calculées automatiquement à partir de la translucidité (TD) de chaque filament, simulation du rendu et export 3MF Bambu Studio / OrcaSlicer avec les changements de filament inscrits."
+   ],
+   "en": [
+    "First release: vectorizes an image into color layers (quantization, per-layer outlines), exports SVG (one layer per color), 3MF (one colored object per layer) or STL, as HueForge-style stacked layers or flat.",
+    "“HueForge relief” mode: a single relief whose height varies per pixel, filament-change heights computed automatically from each filament's translucency (TD), a simulated preview, and a Bambu Studio / OrcaSlicer 3MF export with the filament changes embedded."
+   ],
+   "de": [
+    "Erste Version: Vektorisiert ein Bild in Farbebenen (Quantisierung, Konturen pro Ebene), Export als SVG (eine Ebene pro Farbe), 3MF (ein farbiges Objekt pro Ebene) oder STL, als gestapelte Ebenen im HueForge-Stil oder flach.",
+    "Modus „HueForge-Relief“: ein einziges Relief mit pro Pixel variierender Höhe, Filamentwechsel-Höhen automatisch aus der Transluzenz (TD) jedes Filaments berechnet, simulierte Vorschau und 3MF-Export für Bambu Studio / OrcaSlicer mit eingetragenen Filamentwechseln."
+   ],
+   "es": [
+    "Primera versión: vectoriza una imagen en capas de color (cuantificación, contornos por capa), exporta SVG (una capa por color), 3MF (un objeto de color por capa) o STL, en capas apiladas al estilo HueForge o planas.",
+    "Modo «Relieve HueForge»: un único relieve cuya altura varía por píxel, alturas de cambio de filamento calculadas automáticamente a partir de la translucidez (TD) de cada filamento, vista previa simulada y exportación 3MF para Bambu Studio / OrcaSlicer con los cambios de filamento incluidos."
+   ],
+   "pt": [
+    "Primeira versão: vetoriza uma imagem em camadas de cor (quantização, contornos por camada), exporta SVG (uma camada por cor), 3MF (um objeto colorido por camada) ou STL, em camadas empilhadas ao estilo HueForge ou planas.",
+    "Modo «Relevo HueForge»: um único relevo cuja altura varia por pixel, alturas de troca de filamento calculadas automaticamente a partir da translucidez (TD) de cada filamento, pré-visualização simulada e exportação 3MF para Bambu Studio / OrcaSlicer com as trocas de filamento incluídas."
+   ],
+   "it": [
+    "Prima versione: vettorializza un'immagine in livelli di colore (quantizzazione, contorni per livello), esporta SVG (un livello per colore), 3MF (un oggetto colorato per livello) o STL, in livelli impilati stile HueForge o piatti.",
+    "Modalità «Rilievo HueForge»: un unico rilievo la cui altezza varia per pixel, altezze di cambio filamento calcolate automaticamente dalla traslucenza (TD) di ogni filamento, anteprima simulata ed esportazione 3MF per Bambu Studio / OrcaSlicer con i cambi di filamento inclusi."
+   ],
+   "zh": [
+    "首个版本：将图片矢量化为颜色分层（颜色量化、逐层轮廓），可导出 SVG（每种颜色一个图层）、3MF（每层一个带颜色的对象）或 STL，支持 HueForge 式叠加分层或平铺。",
+    "新增“HueForge 浮雕”模式：单一浮雕，每个像素高度不同，根据每种耗材的透光度（TD）自动计算换色高度，提供模拟预览，并导出已写入换色信息的 Bambu Studio / OrcaSlicer 3MF。"
+   ],
+   "ja": [
+    "初回リリース：画像を色ごとのレイヤーにベクター化（色の量子化、レイヤーごとの輪郭）し、SVG（色ごとに1レイヤー）、3MF（レイヤーごとに色付きオブジェクト）、STL に書き出します。HueForge 式の積層とフラットに対応。",
+    "「HueForge レリーフ」モードを追加：ピクセルごとに高さが変わる単一のレリーフ。各フィラメントの透過度（TD）から交換高さを自動計算し、シミュレーションプレビューと、交換情報入りの Bambu Studio / OrcaSlicer 用 3MF 書き出しに対応。"
+   ]
+  }
+ }
+]
