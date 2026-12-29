@@ -1,5 +1,34 @@
 [
  {
+  "version": "1.1.3",
+  "items": {
+   "fr": [
+    "Découpe par zones : sans tenon sélectionné, la zone est désormais détachée proprement le long du contour tracé, sans bouchon ni ergot. L'extrusion booléenne n'est plus cochée par défaut : cochez-la pour obtenir un tenon."
+   ],
+   "en": [
+    "Zone cut: with no tenon selected, the zone is now detached cleanly along the traced contour, with no plug or peg. Boolean extrusion is no longer ticked by default: tick it to get a tenon."
+   ],
+   "de": [
+    "Zonenschnitt: Ohne gewählten Zapfen wird die Zone jetzt sauber entlang der gezeichneten Kontur abgetrennt, ohne Stopfen oder Nocken. Die boolesche Extrusion ist nicht mehr standardmäßig aktiviert: Aktivieren Sie sie, um einen Zapfen zu erhalten."
+   ],
+   "es": [
+    "Corte por zonas: sin espiga seleccionada, la zona se separa ahora limpiamente a lo largo del contorno trazado, sin tapón ni saliente. La extrusión booleana ya no está marcada por defecto: márquela para obtener una espiga."
+   ],
+   "pt": [
+    "Corte por zonas: sem espiga selecionada, a zona é agora separada de forma limpa ao longo do contorno traçado, sem tampão nem pino. A extrusão booleana já não vem marcada por padrão: marque-a para obter uma espiga."
+   ],
+   "it": [
+    "Taglio per zone: senza tenone selezionato, la zona viene ora staccata in modo netto lungo il contorno tracciato, senza tappo né perno. L'estrusione booleana non è più spuntata per impostazione predefinita: spuntala per ottenere un tenone."
+   ],
+   "zh": [
+    "分区切割：未选择榫头时，现在会沿绘制的轮廓干净地分离该区域，不再添加塞子或凸榫。布尔挤出默认不再勾选：勾选后才会生成榫头。"
+   ],
+   "ja": [
+    "ゾーンカット：ほぞを選択しない場合、描いた輪郭に沿ってゾーンをきれいに切り離し、プラグやペグを付けなくなりました。ブーリアン押し出しは既定でオフになりました。ほぞが必要な場合はオンにしてください。"
+   ]
+  }
+ },
+ {
   "version": "1.1.2",
   "items": {
    "fr": [
