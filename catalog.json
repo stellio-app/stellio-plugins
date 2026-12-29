@@ -258,6 +258,32 @@
       },
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/keychain/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/keychain"
+    },
+    {
+      "id": "color-layers",
+      "name": "Color layers",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.0/color-layers-1.0.0.zip",
+      "sha256": "023d7b9f11c9c6a17e79202dba9d16e894a1fffb7ad9b9f3fc6a950938ac2959",
+      "signature": "ac15f3e38e36e4fdecb79a4693f58c79854bf72262ebbac0ee55f2c6a5fa6dd6d2db372ef0a9725c55eb0f1aba4f2a3c1e38075665edf1b290263e26228b3e0f",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write"
+      ],
+      "description": {
+        "fr": "Vectorise une image PNG/JPG en séparant ses couleurs par couche, façon HueForge : calques SVG ou objets 3MF colorés (un par couleur), à imprimer en changeant de filament à chaque couche.",
+        "en": "Vectorizes a PNG/JPG image by splitting its colors into layers, HueForge style: SVG layers or colored 3MF objects (one per color), to print by changing filament at each layer.",
+        "de": "Vektorisiert ein PNG/JPG-Bild und trennt seine Farben in Ebenen, im HueForge-Stil: SVG-Ebenen oder farbige 3MF-Objekte (eines pro Farbe), zum Drucken mit Filamentwechsel bei jeder Ebene.",
+        "es": "Vectoriza una imagen PNG/JPG separando sus colores por capas, al estilo HueForge: capas SVG u objetos 3MF de color (uno por color), para imprimir cambiando de filamento en cada capa.",
+        "pt": "Vetoriza uma imagem PNG/JPG separando as cores por camada, ao estilo HueForge: camadas SVG ou objetos 3MF coloridos (um por cor), para imprimir trocando de filamento em cada camada.",
+        "it": "Vettorializza un'immagine PNG/JPG separando i colori per livello, in stile HueForge: livelli SVG o oggetti 3MF colorati (uno per colore), da stampare cambiando filamento a ogni livello.",
+        "zh": "将 PNG/JPG 图片矢量化，并像 HueForge 一样按颜色分层：每种颜色一个 SVG 图层或带颜色的 3MF 对象，打印时每层更换耗材。",
+        "ja": "PNG/JPG 画像をベクター化し、HueForge のように色ごとにレイヤーへ分割：色ごとに SVG レイヤーまたは色付き 3MF オブジェクトを作成し、レイヤーごとにフィラメントを交換して印刷します。"
+      },
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/color-layers/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/color-layers"
     }
   ]
 }
