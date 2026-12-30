@@ -262,11 +262,11 @@
     {
       "id": "color-layers",
       "name": "Color layers",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.1/color-layers-1.0.1.zip",
-      "sha256": "221ee23e3c26680a53cb86990f9a19d6464a5627c3d4423db61e3ade25b3bd00",
-      "signature": "9a6fcef80e235a8ac063eb7dc16ae7d78944a7734be11f55446a6b3ccd320dd2313171dc6c31410aa25a8e8c21c37b41c54f3eb6295362d0e583068277f98f04",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.2/color-layers-1.0.2.zip",
+      "sha256": "32a60b7ecb45ef50d3a010adb12bcf4f42560ffdcf27dbfe49c94494022cd161",
+      "signature": "b5c0aa996008571699328661c6650e16c33410c9f5dab2b9360bf96a78f0e06d1522178ffe05a7a3a0c4b8e3f37189d69d401083799ee88110b7ffed02e7da0b",
       "permissions": [
         "ui",
         "api:read",
