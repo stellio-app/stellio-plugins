@@ -58,3 +58,11 @@ Troisième mode : un seul relief dont la hauteur varie par pixel. Les filaments 
 - exporte un 3MF « HueForge (Bambu / Orca) » avec les changements de filament inscrits (profil de base : Bambu Lab A1, couches de 0,08 mm, 100 % de remplissage ; adapter l'imprimante dans le slicer).
 
 Chaque filament peut être remplacé par une bobine du stock et son TD peut être ajusté. Le modèle de translucidité est une approximation : comparer avec un test d'impression.
+
+## Mode Boîte lumineuse
+
+Quatrième mode : N feuilles fines empilées devant une source de lumière (bande LED). La feuille j est pleine là où l'image est plus sombre que le niveau j, entourée d'un cadre plein ; les îlots flottants sont reliés au cadre par des ponts droits. Des entretoises espacent les feuilles et un boîtier LED (plancher, parois, passage de câble) est généré. Réglages : nombre de feuilles (2 à 9), épaisseur, écart, cadre, ponts, boîtier. L'aperçu est une simulation éclairée.
+
+Limites : non testé en impression ; le principe de seuils (feuille j = tons ≤ j) est une interprétation, à valider avec un test ; les ponts sont des barres droites.
+
+Aperçu 3D : le bouton « Aperçu 3D » (mode Boîte lumineuse) affiche la lampe assemblée en couleurs, avec un curseur pour écarter les pièces. Les feuilles prennent les couleurs de la palette (désactivable).
