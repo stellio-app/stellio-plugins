@@ -132,11 +132,11 @@
     {
       "id": "svg-print",
       "name": "SVG to 3D",
-      "version": "1.0.7",
+      "version": "1.0.8",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.7/svg-print-1.0.7.zip",
-      "sha256": "ae5c3d11b61e12c63b7ef6a428b62ea95c7028111381a3b18175a1714502a07b",
-      "signature": "d0bdd609a25212ba1e9ebd51b5c7c07f074a388504541239d78033866ba05368784178061a312e3c632c245e557b66ca7748ca73fe1c05fd734d2afeb95f2e0b",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.0.8/svg-print-1.0.8.zip",
+      "sha256": "9911474db38e294cf788837569457ecf555424d91790359a74701a300c530a63",
+      "signature": "7b9ccf7e209f6125746678548d138333f0287f46e0d43c9f27bb90e2b7c0bb0fe1475096ea538f9f97a9cdba0eeb012cdacb214b390363c3fce80738ff517308",
       "permissions": [
         "ui",
         "api:read",
@@ -262,11 +262,11 @@
     {
       "id": "color-layers",
       "name": "Color layers",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.0/color-layers-1.0.0.zip",
-      "sha256": "023d7b9f11c9c6a17e79202dba9d16e894a1fffb7ad9b9f3fc6a950938ac2959",
-      "signature": "ac15f3e38e36e4fdecb79a4693f58c79854bf72262ebbac0ee55f2c6a5fa6dd6d2db372ef0a9725c55eb0f1aba4f2a3c1e38075665edf1b290263e26228b3e0f",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.1/color-layers-1.0.1.zip",
+      "sha256": "221ee23e3c26680a53cb86990f9a19d6464a5627c3d4423db61e3ade25b3bd00",
+      "signature": "9a6fcef80e235a8ac063eb7dc16ae7d78944a7734be11f55446a6b3ccd320dd2313171dc6c31410aa25a8e8c21c37b41c54f3eb6295362d0e583068277f98f04",
       "permissions": [
         "ui",
         "api:read",
