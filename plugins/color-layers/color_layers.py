@@ -885,6 +885,102 @@ def to_3mf(meshes, name):
     return buf.getvalue()
 
 
+def _bambu_cfg(hexes, layer_h, first_h):
+    import json
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bambu_project_settings.json'), encoding='utf-8') as fh:
+        cfg = json.load(fh)
+    n = len(hexes)
+    for key, val in list(cfg.items()):
+        if isinstance(val, list) and len(val) == 3:
+            cfg[key] = [val[min(i, 2)] for i in range(n)]
+    cols = [c.upper() for c in hexes]
+    cfg['filament_colour'] = cols
+    cfg['filament_multi_colour'] = cols
+    cfg['filament_self_index'] = [str(i + 1) for i in range(n)]
+    cfg['default_filament_colour'] = [''] * n
+    cfg['filament_map'] = ['1'] * n
+    cfg['filament_volume_map'] = ['0'] * n
+    cfg['filament_nozzle_map'] = ['0'] * n
+    cfg['flush_volumes_matrix'] = ['0' if a == b else '300' for a in range(n) for b in range(n)]
+    cfg['flush_volumes_vector'] = ['140'] * (2 * n)
+    cfg['layer_height'] = str(layer_h)
+    cfg['initial_layer_print_height'] = str(first_h)
+    cfg['enable_prime_tower'] = '0'
+    cfg['raft_first_layer_expansion'] = '0'
+    if 'G92 E0' not in str(cfg.get('layer_change_gcode', '')):
+        cfg['layer_change_gcode'] = str(cfg.get('layer_change_gcode', '')) + '\nG92 E0'
+    return cfg
+
+
+def to_3mf_plates(meshes, name, bed=256.0):
+    """3MF Bambu Studio / OrcaSlicer multi-plateaux : chaque pièce est centrée sur son propre plateau, avec son filament."""
+    import json
+    import math
+    import uuid
+    from xml.sax.saxutils import quoteattr
+    n = len(meshes)
+    cols = max(1, int(math.ceil(math.sqrt(n))))
+    hexes = []
+    for L, _v, _f in meshes:
+        if L['hex'].upper() not in hexes:
+            hexes.append(L['hex'].upper())
+    title = quoteattr(name)[1:-1]
+    head = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02" '
+            'xmlns:BambuStudio="http://schemas.bambulab.com/package/2021" xmlns:p="http://schemas.microsoft.com/3dmanufacturing/production/2015/06" requiredextensions="p">\n')
+    objs, items, cfgobjs, cfgplates, assemble, files, rels3 = [], [], [], [], [], {}, []
+    for k, (L, v, f) in enumerate(meshes):
+        v = v - np.array([(v[:, 0].max() + v[:, 0].min()) / 2.0, (v[:, 1].max() + v[:, 1].min()) / 2.0, v[:, 2].min()])
+        verts = ''.join('     <vertex x="%.5f" y="%.5f" z="%.5f"/>\n' % (x, y, z) for x, y, z in v.tolist())
+        tris = ''.join('     <triangle v1="%d" v2="%d" v3="%d"/>\n' % (a, b, c) for a, b, c in f.tolist())
+        files['3D/Objects/object_%d.model' % (k + 1)] = (head + ' <metadata name="BambuStudio:3mfVersion">1</metadata>\n <resources>\n  <object id="%d" p:UUID="%s" type="model">\n   <mesh>\n    <vertices>\n' % (2 * k + 1, uuid.uuid4())
+                                                         + verts + '    </vertices>\n    <triangles>\n' + tris + '    </triangles>\n   </mesh>\n  </object>\n </resources>\n <build/>\n</model>\n')
+        rels3.append(' <Relationship Target="/3D/Objects/object_%d.model" Id="rel-%d" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/>\n' % (k + 1, k + 1))
+        oid = 2 * k + 2
+        objs.append('  <object id="%d" p:UUID="%s" type="model">\n   <components>\n    <component p:path="/3D/Objects/object_%d.model" objectid="%d" p:UUID="%s" transform="1 0 0 0 1 0 0 0 1 0 0 0" />\n   </components>\n  </object>\n'
+                    % (oid, uuid.uuid4(), k + 1, 2 * k + 1, uuid.uuid4()))
+        ox = (k % cols) * bed * 1.2 + bed / 2.0
+        oy = -(k // cols) * bed * 1.2 + bed / 2.0
+        tr = '1 0 0 0 1 0 0 0 1 %.4f %.4f 0' % (ox, oy)
+        items.append('  <item objectid="%d" p:UUID="%s" transform="%s" printable="1" />\n' % (oid, uuid.uuid4(), tr))
+        label = quoteattr(L.get('label') or 'Pièce %d' % (k + 1))[1:-1]
+        ext = hexes.index(L['hex'].upper()) + 1
+        cfgobjs.append('  <object id="%d">\n    <metadata key="name" value="%s"/>\n    <metadata key="extruder" value="%d"/>\n    <metadata face_count="%d"/>\n'
+                       '    <part id="1" subtype="normal_part">\n      <metadata key="name" value="%s"/>\n      <metadata key="matrix" value="1 0 0 0 0 1 0 0 0 0 1 0 0 0 0 1"/>\n'
+                       '      <metadata key="source_object_id" value="0"/>\n      <metadata key="source_volume_id" value="0"/>\n'
+                       '      <mesh_stat face_count="%d" edges_fixed="0" degenerate_facets="0" facets_removed="0" facets_reversed="0" backwards_edges="0"/>\n    </part>\n  </object>\n'
+                       % (oid, label, ext, len(f), label, len(f)))
+        cfgplates.append('  <plate>\n    <metadata key="plater_id" value="%d"/>\n    <metadata key="plater_name" value="%s"/>\n    <metadata key="locked" value="false"/>\n'
+                         '    <metadata key="filament_map_mode" value="Auto For Flush"/>\n    <metadata key="filament_maps" value="%s"/>\n    <model_instance>\n'
+                         '      <metadata key="object_id" value="%d"/>\n      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="%d"/>\n    </model_instance>\n  </plate>\n'
+                         % (k + 1, label, ' '.join('1' for _ in hexes), oid, 69 + k))
+        assemble.append('   <assemble_item object_id="%d" instance_id="0" transform="%s" offset="0 0 0" />\n' % (oid, tr))
+    main = (head + ' <metadata name="Application">BambuStudio-02.06.00.51</metadata>\n <metadata name="BambuStudio:3mfVersion">1</metadata>\n'
+            ' <metadata name="Title">' + title + '</metadata>\n <resources>\n' + ''.join(objs) + ' </resources>\n <build p:UUID="' + str(uuid.uuid4()) + '">\n' + ''.join(items) + ' </build>\n</model>\n')
+    model_settings = ('<?xml version="1.0" encoding="UTF-8"?>\n<config>\n' + ''.join(cfgobjs) + ''.join(cfgplates) + '  <assemble>\n' + ''.join(assemble) + '  </assemble>\n</config>\n')
+    cfg = _bambu_cfg(hexes, 0.2, 0.2)
+    ct = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
+          ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
+          ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
+          ' <Default Extension="png" ContentType="image/png"/>\n <Default Extension="gcode" ContentType="text/x.gcode"/>\n</Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n'
+            ' <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" />\n</Relationships>')
+    rels3d = '<?xml version="1.0" encoding="UTF-8"?>\n<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">\n' + ''.join(rels3) + '</Relationships>'
+    seq = json.dumps({'plate_%d' % (k + 1): {'nozzle_sequence': [], 'optimal_assignment': [], 'sequence': []} for k in range(n)})
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', ct)
+        z.writestr('_rels/.rels', rels)
+        z.writestr('3D/3dmodel.model', main)
+        z.writestr('3D/_rels/3dmodel.model.rels', rels3d)
+        for pth, txt in files.items():
+            z.writestr(pth, txt)
+        z.writestr('Metadata/model_settings.config', model_settings)
+        z.writestr('Metadata/project_settings.config', json.dumps(cfg, ensure_ascii=False, indent=4))
+        z.writestr('Metadata/filament_sequence.json', seq)
+        z.writestr('Metadata/slice_info.config', '<?xml version="1.0" encoding="UTF-8"?>\n<config>\n  <header>\n    <header_item key="X-BBL-Client-Type" value="slicer"/>\n    <header_item key="X-BBL-Client-Version" value="02.06.00.51"/>\n  </header>\n</config>\n')
+    return buf.getvalue()
+
+
 def to_3mf_bambu(meshes, name, info, wmm, hmm):
     """3MF au format Bambu Studio / OrcaSlicer : un seul objet, changements de filament inscrits aux bonnes hauteurs."""
     import json
@@ -928,25 +1024,7 @@ def to_3mf_bambu(meshes, name, info, wmm, hmm):
                       '      <metadata key="object_id" value="2"/>\n      <metadata key="instance_id" value="0"/>\n      <metadata key="identify_id" value="69"/>\n    </model_instance>\n  </plate>\n'
                       '  <assemble>\n   <assemble_item object_id="2" instance_id="0" transform="1 0 0 0 1 0 0 0 1 128 128 0" offset="0 0 0" />\n  </assemble>\n</config>\n'
                       % (len(f), ' '.join('1' for _ in info['use_hex'])))
-    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'bambu_project_settings.json'), encoding='utf-8') as fh:
-        cfg = json.load(fh)
-    n = len(info['use_hex'])
-    for key, val in list(cfg.items()):
-        if isinstance(val, list) and len(val) == 3:
-            cfg[key] = [val[min(i, 2)] for i in range(n)]
-    cols = [c.upper() for c in info['use_hex']]
-    cfg['filament_colour'] = cols
-    cfg['filament_multi_colour'] = cols
-    cfg['filament_self_index'] = [str(i + 1) for i in range(n)]
-    cfg['default_filament_colour'] = [''] * n
-    cfg['filament_map'] = ['1'] * n
-    cfg['filament_volume_map'] = ['0'] * n
-    cfg['filament_nozzle_map'] = ['0'] * n
-    cfg['flush_volumes_matrix'] = ['0' if a == b else '300' for a in range(n) for b in range(n)]
-    cfg['flush_volumes_vector'] = ['140'] * (2 * n)
-    cfg['layer_height'] = str(info['layer_h'])
-    cfg['initial_layer_print_height'] = str(info['first_h'])
-    cfg['enable_prime_tower'] = '0'
+    cfg = _bambu_cfg(info['use_hex'], info['layer_h'], info['first_h'])
     ct = ('<?xml version="1.0" encoding="UTF-8"?>\n<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">\n'
           ' <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>\n'
           ' <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/>\n'
@@ -1069,24 +1147,86 @@ def _rect(x0, y0, x1, y1):
     return _box(x0, y0, x1, y1)
 
 
+def box_slots(n, t, gap):
+    if gap <= 0:
+        return t, 0.0, t, n * t + 0.4
+    rib = max(0.8, gap - 0.4)
+    pitch = t + gap
+    groove = pitch - rib
+    return pitch, rib, groove, n * pitch - rib
+
+
+def box_housing(wmm, hmm, n, p):
+    """Boîtier à rainures : feuilles glissées par le haut, fenêtre à l'avant, rebord d'appui, chambre LED fermée, passage de câble dessous ou derrière, couvercle coulissant. Coordonnées d'assemblage (z = 0 : face avant de la première feuille)."""
+    t, gap, bd = float(p['box_t']), float(p['box_gap']), float(p['box_border'])
+    wall, clr, fr, lg, back = 2.0, 0.3, 1.6, 1.6, 2.0
+    chamber = max(6.0, float(p['box_tray_h']))
+    pitch, rib, groove, slot = box_slots(n, t, gap)
+    lid_on = bool(p.get('box_lid', True))
+    hole = str(p.get('box_hole') or 'bottom')
+    win = _rect(bd, bd, wmm - bd, hmm - bd)
+    outer = _rect(-wall, -wall, wmm + wall, hmm + wall)
+    cavity = _rect(-clr, -clr, wmm + clr, hmm + wall + 2.0)
+    inner = _rect(0, 0, wmm, hmm)
+    nw = min(16.0, wmm * 0.3)
+    nh = max(1.0, min(7.0, chamber - 3.0))
+    notch = _rect(wmm / 2 - nw / 2, -wall - 1.0, wmm / 2 + nw / 2, 0.5) if hole == 'bottom' else None
+    ly0, ly1 = hmm + 0.4, hmm + wall - 0.4
+    gd = 0.8
+    lgr = _rect(-wall - 1.0, ly0 - 0.2, wmm + wall - 0.8, ly1 + 0.2)
+    chan = _rect(-wall - 1.0, ly0 - 0.2, -clr, ly1 + 0.2)
+    front = outer.difference(win)
+    sides = outer.difference(cavity)
+    ledge = outer.difference(win)
+    if lid_on:
+        sides = sides.difference(chan)
+    items = []
+    if lid_on:
+        items.append((front, -fr, -gd))
+        items.append((front.difference(lgr), -gd, 0.0))
+    else:
+        items.append((front, -fr, 0.0))
+    items.append((sides, 0.0, slot))
+    arms = _rect(-clr, -clr, wmm + clr, hmm).difference(_rect(bd, bd, wmm - bd, hmm + 5.0))
+    for k in range(max(0, n - 1)):
+        if rib > 0:
+            items.append((arms, k * pitch + groove, (k + 1) * pitch))
+    z = slot
+    if lid_on:
+        items.append((ledge.difference(lgr), z, z + gd))
+        items.append((ledge, z + gd, z + lg))
+    else:
+        items.append((ledge, z, z + lg))
+    z += lg
+    walls = outer.difference(inner)
+    items.append((walls.difference(notch) if notch is not None else walls, z, z + nh))
+    items.append((walls, z + nh, z + chamber))
+    z += chamber
+    plate = outer if hole != 'back' else outer.difference(_rect(wmm / 2 - nw / 2, 4.0, wmm / 2 + nw / 2, 4.0 + nh))
+    items.append((plate, z, z + back))
+    lid = None
+    if lid_on:
+        x0, x1 = -wall, wmm + clr - 0.1
+        z0, z1 = -gd + 0.2, slot + gd - 0.2
+        lid = ([(_rect(x0, ly0, x1, ly1), z0, z1)], [(_rect(x0, 0.0, x1, z1 - z0), 0.0, ly1 - ly0)])
+    return items, z + back, lid
+
+
 def build_box_meshes(sheets, wmm, hmm, p):
     """Feuilles, entretoises et boîtier de LED, rangés en grille à plat : une pièce par objet 3MF."""
     from shapely import affinity
     t, gap, bd = float(p['box_t']), float(p['box_gap']), float(p['box_border'])
     full = _rect(0, 0, wmm, hmm)
     objs = [(L['label'], L['hex'], [(L['geom'], 0.0, t)]) for L in sheets]
-    if gap > 0:
+    if gap > 0 and not p['box_tray']:
         ring = full.difference(_rect(bd, bd, wmm - bd, hmm - bd))
         for k in range(max(0, len(sheets) - 1)):
             objs.append(('Entretoise %d' % (k + 1), '#3c3c3c', [(ring, 0.0, gap)]))
     if p['box_tray']:
-        wall = 2.4
-        th = float(p['box_tray_h'])
-        nh = max(1.0, min(7.0, th - 3.0))
-        nw = min(16.0, wmm * 0.3)
-        wr = full.difference(_rect(wall, wall, wmm - wall, hmm - wall))
-        notch = _rect(wmm / 2 - nw / 2, -1.0, wmm / 2 + nw / 2, wall + 1.0)
-        objs.append(('Boîtier LED', '#242424', [(full, 0.0, 2.0), (wr.difference(notch), 2.0, 2.0 + nh), (wr, 2.0 + nh, th)]))
+        hs, zt, lid = box_housing(wmm, hmm, len(sheets), p)
+        objs.append(('Boîtier', '#242424', [(g, zt - b, zt - a) for g, a, b in hs]))
+        if lid:
+            objs.append(('Couvercle', '#242424', lid[1]))
     cols = max(1, int(250.0 // (wmm + 8.0)))
     out = []
     total = 0
@@ -1116,19 +1256,22 @@ def build_box_preview(sheets, wmm, hmm, p):
     t, gap, bd = float(p['box_t']), float(p['box_gap']), float(p['box_border'])
     full = _rect(0, 0, wmm, hmm)
     step = t + gap
+    off = 0.0
+    if p['box_tray']:
+        pitch, _rib, groove, _slot = box_slots(len(sheets), t, gap)
+        step, off = pitch, (groove - t) / 2.0
     parts = []
     for k, L in enumerate(sheets):
-        parts.append((float(k), L['label'], L['hex'], [(L['geom'], k * step, k * step + t)]))
-    if gap > 0:
+        parts.append((float(k), L['label'], L['hex'], [(L['geom'], k * step + off, k * step + off + t)]))
+    if gap > 0 and not p['box_tray']:
         ring = full.difference(_rect(bd, bd, wmm - bd, hmm - bd))
         for k in range(max(0, len(sheets) - 1)):
             parts.append((k + 0.5, 'Entretoise %d' % (k + 1), '#3c3c3c', [(ring, k * step + t, (k + 1) * step)]))
     if p['box_tray']:
-        th = float(p['box_tray_h'])
-        wall = 2.4
-        z0 = len(sheets) * step - gap if gap > 0 else len(sheets) * t
-        wr = full.difference(_rect(wall, wall, wmm - wall, hmm - wall))
-        parts.append((float(len(sheets)), 'Boîtier LED', '#242424', [(wr, z0, z0 + th - 2.0), (full, z0 + th - 2.0, z0 + th)]))
+        hs, _zt, lid = box_housing(wmm, hmm, len(sheets), p)
+        parts.append((float(len(sheets)), 'Boîtier', '#242424', hs))
+        if lid:
+            parts.append((float(len(sheets)) + 1.0, 'Couvercle', '#242424', lid[0]))
     out = []
     total = 0
     for idx, label, hx, items in parts:
@@ -1226,12 +1369,14 @@ def _params(data):
         'max_h': _num(data, 'max_h', 2.24, 0.5, 8),
         'box_n': int(_num(data, 'box_n', 6, 2, 9)),
         'box_t': _num(data, 'box_t', 2.0, 0.4, 6),
-        'box_gap': _num(data, 'box_gap', 4.0, 0, 20),
+        'box_gap': _num(data, 'box_gap', 3.0, 0, 20),
         'box_border': _num(data, 'box_border', 6.0, 2, 30),
         'box_bridge': _num(data, 'box_bridge', 1.6, 0.8, 5),
         'box_colors': data.get('box_colors', True) is not False,
         'box_tray': data.get('box_tray', True) is not False,
         'box_tray_h': _num(data, 'box_tray_h', 15.0, 6, 50),
+        'box_lid': data.get('box_lid', True) is not False,
+        'box_hole': 'back' if data.get('box_hole') == 'back' else 'bottom',
         'tds': {str(k)[:9].lower(): float(v) for k, v in (data.get('tds') or {}).items() if re.match(r'^#[0-9a-fA-F]{6}$', str(k)) and isinstance(v, (int, float)) and 0.1 <= float(v) <= 20} if isinstance(data.get('tds'), dict) else {},
     }
 
@@ -1262,7 +1407,7 @@ def _process_box(data, p, img, side, smooth, speck, simp):
             if L['index'] < len(palette):
                 L['hex'] = palette[L['index']][0]
     n = len(sheets)
-    depth = n * p['box_t'] + max(0, n - 1) * p['box_gap'] + (p['box_tray_h'] if p['box_tray'] else 0.0)
+    depth = box_housing(wmm, hmm, n, p)[1] + 1.6 if p['box_tray'] else n * p['box_t'] + max(0, n - 1) * p['box_gap']
     p['box'] = {'n': n, 'bridged': stats['bridged'], 'dropped': stats['dropped'], 'depth': round(depth, 1), 'sim': box_simulation(labels, size, wmm, hmm)}
     p['dropped'] = []
     return p, [(h, c, h) for h, c in palette], sheets, wmm, hmm
@@ -1306,7 +1451,7 @@ def api_color_layers_convert():
     data = request.get_json(silent=True) or {}
     try:
         fmt = str(data.get('format') or '3mf').lower()
-        if fmt not in ('svg', '3mf', 'stl', 'bambu'):
+        if fmt not in ('svg', '3mf', 'stl', 'bambu', 'plates'):
             raise LayerError("Format inconnu")
         p, palette, layers, wmm, hmm = _process(data)
         folder = _dest_dir(str(data.get('source_id') or '').strip() or None, data.get('target_subfolder'))
@@ -1314,6 +1459,8 @@ def api_color_layers_convert():
         faces = 0
         if fmt == 'bambu' and p['mode'] != 'hue':
             raise LayerError("Le format Bambu / Orca demande le mode HueForge")
+        if fmt == 'plates' and p['mode'] != 'box':
+            raise LayerError("Le format multi-plateaux demande le mode Boîte lumineuse")
         if fmt == 'svg':
             blob, size = (to_svg_box(layers, wmm, hmm) if p['mode'] == 'box' else to_svg(layers, wmm, hmm)).encode('utf-8'), [wmm, hmm, 0.0]
         else:
@@ -1321,13 +1468,15 @@ def api_color_layers_convert():
             allv = np.vstack([m[1] for m in meshes])
             size = (allv.max(axis=0) - allv.min(axis=0)).tolist()
             faces = int(sum(len(m[2]) for m in meshes))
-            if fmt == 'bambu':
+            if fmt == 'plates':
+                blob = to_3mf_plates(meshes, name)
+            elif fmt == 'bambu':
                 if p['mode'] != 'hue':
                     raise LayerError("Le format Bambu / Orca demande le mode HueForge")
                 blob = to_3mf_bambu(meshes, name, p['hue'], wmm, hmm)
             else:
                 blob = to_stl(meshes) if fmt == 'stl' else to_3mf(meshes, name)
-        out_path = _out_path(folder, name, '.3mf' if fmt == 'bambu' else '.' + fmt)
+        out_path = _out_path(folder, name, '.3mf' if fmt in ('bambu', 'plates') else '.' + fmt)
         _write_bytes(out_path, blob)
     except (ValueError, LayerError) as e:
         return jsonify({"error": str(e)}), 400

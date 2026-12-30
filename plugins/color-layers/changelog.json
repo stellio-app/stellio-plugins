@@ -1,5 +1,74 @@
 [
  {
+  "version": "1.0.2",
+  "items": {
+   "fr": [
+    "Mode « Boîte lumineuse » : nouveau format « 3MF multi-plateaux (Bambu / Orca) » (choisi par défaut) — chaque pièce (feuilles, entretoises, boîtier LED) est centrée sur son propre plateau, avec son filament assigné.",
+    "Mode « Boîte lumineuse » : le boîtier est désormais une vraie boîte à rainures — fenêtre à l'avant, une rainure par feuille (3 mm d'écart par défaut, réglable) où les feuilles se glissent par le haut, rebord d'appui, puis chambre LED fermée avec passage de câble. La boîte s'adapte au nombre de feuilles et remplace les entretoises séparées ; imprimée face arrière sur le plateau. Aperçu 3D et export multi-plateaux mis à jour.",
+    "Export Bambu / Orca : correction des deux erreurs affichées à l'ouverture (expansion du radeau et extrusion relative).",
+    "Correction : le bandeau « Création… » ne reste plus affiché après la fin de l'export.",
+    "Correction du 3MF multi-plateaux : chaque plateau contient bien sa propre pièce (feuilles et boîte), au lieu de répéter la première feuille.",
+    "Mode « Boîte lumineuse » : nouvelles options — couvercle coulissant sur le dessus (rainures dans le boîtier, pièce « Couvercle » sur son plateau) et passage de câble au choix en dessous ou derrière."
+   ],
+   "en": [
+    "Light box mode: new \"Multi-plate 3MF (Bambu / Orca)\" format (selected by default) — each part (sheets, spacers, LED housing) is centered on its own plate, with its filament assigned.",
+    "Light box mode: the housing is now a real grooved box — front window, one groove per sheet (3 mm apart by default, adjustable) where the sheets slide in from the top, support ledge, then a closed LED chamber with a cable slot. The box adapts to the number of sheets and replaces the separate spacers; printed back-down. 3D preview and multi-plate export updated.",
+    "Bambu / Orca export: fixed the two errors shown on opening (raft expansion and relative extrusion).",
+    "Fix: the \"Creating…\" banner no longer stays on screen once the export has finished.",
+    "Multi-plate 3MF fix: each plate now holds its own part (sheets and box) instead of repeating the first sheet.",
+    "Light box mode: new options — sliding lid on top (grooves in the box, \"Lid\" part on its own plate) and cable passage underneath or at the back."
+   ],
+   "de": [
+    "Leuchtkasten-Modus: neues Format „Mehrplatten-3MF (Bambu / Orca)“ (standardmäßig gewählt) — jedes Teil (Blätter, Abstandshalter, LED-Gehäuse) wird auf einer eigenen Platte zentriert, mit zugewiesenem Filament.",
+    "Leuchtkasten-Modus: Das Gehäuse ist jetzt ein echter Kasten mit Nuten — Fenster vorne, eine Nut pro Blatt (standardmäßig 3 mm Abstand, einstellbar), in die die Blätter von oben eingeschoben werden, Auflagerand, dann eine geschlossene LED-Kammer mit Kabeldurchlass. Der Kasten passt sich der Blattzahl an und ersetzt die separaten Abstandshalter; Rückseite unten gedruckt. 3D-Vorschau und Mehrplatten-Export aktualisiert.",
+    "Bambu-/Orca-Export: die beiden Fehlermeldungen beim Öffnen behoben (Raft-Erweiterung und relative Extrusion).",
+    "Korrektur: Das Banner „Erstellen…“ bleibt nach Abschluss des Exports nicht mehr stehen.",
+    "Korrektur des Mehrplatten-3MF: Jede Platte enthält jetzt ihr eigenes Teil (Blätter und Kasten) statt das erste Blatt zu wiederholen.",
+    "Leuchtkasten-Modus: neue Optionen — Schiebedeckel oben (Nuten im Kasten, Teil „Deckel“ auf eigener Platte) und Kabeldurchlass wahlweise unten oder hinten."
+   ],
+   "es": [
+    "Modo caja de luz: nuevo formato «3MF multiplaca (Bambu / Orca)» (elegido por defecto) — cada pieza (hojas, separadores, caja para LED) se centra en su propia placa, con su filamento asignado.",
+    "Modo caja de luz: la caja es ahora una caja con ranuras — ventana delantera, una ranura por hoja (3 mm de separación por defecto, ajustable) donde las hojas se deslizan por arriba, reborde de apoyo y cámara LED cerrada con paso de cable. La caja se adapta al número de hojas y sustituye a los separadores; impresa con la parte trasera abajo. Vista previa 3D y exportación multiplaca actualizadas.",
+    "Exportación Bambu / Orca: corregidos los dos errores al abrir (expansión de la balsa y extrusión relativa).",
+    "Corrección: el aviso «Creando…» ya no se queda en pantalla al terminar la exportación.",
+    "Corrección del 3MF multiplaca: cada placa contiene ahora su propia pieza (hojas y caja) en lugar de repetir la primera hoja.",
+    "Modo caja de luz: nuevas opciones — tapa deslizante en la parte superior (ranuras en la caja, pieza «Tapa» en su propia placa) y paso de cable debajo o detrás."
+   ],
+   "pt": [
+    "Modo caixa de luz: novo formato «3MF multiplaca (Bambu / Orca)» (escolhido por defeito) — cada peça (folhas, espaçadores, caixa para LED) fica centrada na sua própria placa, com o filamento atribuído.",
+    "Modo caixa de luz: a caixa é agora uma caixa com ranhuras — janela frontal, uma ranhura por folha (3 mm de intervalo por defeito, ajustável) onde as folhas deslizam por cima, ressalto de apoio e câmara LED fechada com passagem de cabo. A caixa adapta-se ao número de folhas e substitui os espaçadores; impressa com a traseira para baixo. Pré-visualização 3D e exportação multiplaca atualizadas.",
+    "Exportação Bambu / Orca: corrigidos os dois erros ao abrir (expansão da jangada e extrusão relativa).",
+    "Correção: o aviso «A criar…» já não fica no ecrã depois de a exportação terminar.",
+    "Correção do 3MF multiplaca: cada placa contém agora a sua própria peça (folhas e caixa) em vez de repetir a primeira folha.",
+    "Modo caixa de luz: novas opções — tampa deslizante em cima (ranhuras na caixa, peça «Tampa» na sua própria placa) e passagem de cabo por baixo ou atrás."
+   ],
+   "it": [
+    "Modalità scatola luminosa: nuovo formato «3MF multipiatto (Bambu / Orca)» (scelto di default) — ogni pezzo (fogli, distanziali, vano LED) è centrato sul proprio piatto, con il filamento assegnato.",
+    "Modalità scatola luminosa: il vano è ora una vera scatola a scanalature — finestra frontale, una scanalatura per foglio (3 mm di distanza di default, regolabile) dove i fogli si inseriscono dall'alto, bordo d'appoggio e camera LED chiusa con passaggio cavo. La scatola si adatta al numero di fogli e sostituisce i distanziali; stampata col retro in basso. Anteprima 3D ed esportazione multipiatto aggiornate.",
+    "Esportazione Bambu / Orca: corretti i due errori all'apertura (espansione del raft ed estrusione relativa).",
+    "Correzione: il banner «Creazione…» non resta più sullo schermo al termine dell'esportazione.",
+    "Correzione del 3MF multipiatto: ogni piatto contiene ora il proprio pezzo (fogli e scatola) invece di ripetere il primo foglio.",
+    "Modalità scatola luminosa: nuove opzioni — coperchio scorrevole sopra (scanalature nella scatola, pezzo «Coperchio» sul proprio piatto) e passaggio cavo sotto o dietro."
+   ],
+   "zh": [
+    "灯箱模式：新增「多盘 3MF（Bambu / Orca）」格式（默认选中）——每个零件（叠片、垫片、LED 底座）单独居中放在自己的盘上，并分配对应耗材。",
+    "灯箱模式：外壳现为带凹槽的盒子——正面开窗，每张叠片一个凹槽（默认间距 3 mm，可调），叠片从顶部滑入，带支撑台阶，后部为封闭的 LED 腔并留有线缆口。盒子会随叠片数量自动调整，并取代单独的垫片；背面朝下打印。已更新 3D 预览和多盘导出。",
+    "Bambu / Orca 导出：修复打开时出现的两个错误（筏层扩展和相对挤出）。",
+    "修复：导出完成后，“正在创建…”提示条不再一直显示。",
+    "修复多盘 3MF：每个盘现在包含各自的零件（叠片和盒子），而不是重复第一张叠片。",
+    "灯箱模式：新增选项——顶部滑动盖（盒子上有导轨，「盖子」零件单独一盘）以及可选择底部或后部的线缆口。"
+   ],
+   "ja": [
+    "ライトボックスモード：新形式「マルチプレート 3MF（Bambu / Orca）」を追加（初期選択）— 各パーツ（板・スペーサー・LEDケース）を専用プレートの中央に配置し、フィラメントも割り当てます。",
+    "ライトボックスモード：ケースを溝付きボックスに変更 — 前面に窓、板1枚ごとに溝（初期間隔3 mm、変更可）があり上から差し込み、受け段の後ろに配線口付きの閉じたLEDチャンバー。板の枚数に自動で合わせ、別体のスペーサーは不要に。背面を下にして印刷。3Dプレビューとマルチプレート出力も更新。",
+    "Bambu / Orca 出力：開いたときの2つのエラー（ラフト拡張と相対押出）を修正。",
+    "修正：書き出し完了後も「作成中…」バナーが表示されたままになる問題を修正。",
+    "マルチプレート 3MF の修正：各プレートに固有のパーツ（板とボックス）が入るようになり、最初の板の繰り返しにならなくなりました。",
+    "ライトボックスモード：新オプション — 上面のスライド式フタ（ボックスに溝、「フタ」は専用プレート）と、配線口を下側または背面から選択。"
+   ]
+  }
+ },
+ {
   "version": "1.0.1",
   "items": {
    "fr": [
