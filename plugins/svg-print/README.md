@@ -7,6 +7,7 @@
 
 Turns an SVG drawing into a printable 3D part. Opens from the **Plugins** menu in the left bar.
 
+- Lamp mode: silhouette lamp (black one-piece front face + hollow wall with foot and cable slot + white rear box or flat diffuser), multi-object 3MF; depth, wall, frame, foot, clearance and box adjustable; bridges adapt to each part's size (1 or 2 per part)
 - Three part types: extrusion (logos, letters, shapes), plate + relief (plate shape: rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline; optional fixed plate size and hanging hole for keychains) and stencil (drawing cut through the plate)
 - The part keeps the size of the SVG: you only choose the thickness
 - Mirror (stamp), strokes converted to shapes, white background ignored, simplification and minimum detail
@@ -35,6 +36,7 @@ License: GNU AGPL v3.
 
 Transforme un dessin SVG en pièce 3D imprimable. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
+- Mode Lampe : lampe à silhouette (face avant noire d'un seul tenant + paroi creuse avec pied et passage de câble + boîte arrière ou diffuseur plat blanc), 3MF multi-objets ; profondeur, paroi, cadre, pied, jeu et boîte réglables ; ponts adaptés à la taille de chaque pièce (1 ou 2 par pièce)
 - Trois types de pièce : extrusion (logos, lettres, formes), plaque + relief (forme de plaque : rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour ; dimensions de plaque imposées facultatives ; trou de suspension facultatif pour porte-clés) et pochoir (dessin découpé dans la plaque)
 - La pièce garde la taille du SVG : vous ne choisissez que l'épaisseur
 - Miroir (tampon), traits convertis en formes, fond blanc ignoré, simplification et détail minimal
