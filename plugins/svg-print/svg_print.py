@@ -652,6 +652,170 @@ def _hang_hole(plate, g, hd):
     raise SvgError('Le trou de suspension ne tient pas dans la plaque : augmentez la marge')
 
 
+def _bridge_line(a, b, width):
+    return LineString([a, b]).buffer(width / 2.0, cap_style=3)
+
+
+def _join_islands(geom, width, count=2):
+    """Relie chaque morceau isolé au plus gros par 1 ou 2 ponts droits, dont la largeur s'adapte à la taille du morceau (au plus `width`)."""
+    from shapely.geometry import Point
+    from shapely.ops import nearest_points
+    pg = _polys_only(geom)
+    polys = sorted(pg.geoms if hasattr(pg, 'geoms') else [pg], key=lambda q: -q.area)
+    if len(polys) < 2:
+        return geom
+    main = polys[0]
+    rest = polys[1:]
+    width = max(0.4, min(3.0, float(width)))
+    while rest:
+        k = min(range(len(rest)), key=lambda i: main.distance(rest[i]))
+        q = rest.pop(k)
+        x0, y0, x1, y1 = q.bounds
+        small, large = min(x1 - x0, y1 - y0), max(x1 - x0, y1 - y0)
+        bw = max(min(0.6, width), min(width, 0.3 * small))
+        parts = [main, q]
+        links = []
+        if int(count) >= 2 and large >= 12.0 * bw:
+            horiz = (x1 - x0) >= (y1 - y0)
+            for d in (((-1.0, 0.0), (1.0, 0.0)) if horiz else ((0.0, -1.0), (0.0, 1.0))):
+                o = max(q.exterior.coords, key=lambda c: c[0] * d[0] + c[1] * d[1])
+                span = max(x1 - x0, y1 - y0) + 1.0e4
+                hit = LineString([o, (o[0] + d[0] * span, o[1] + d[1] * span)]).intersection(main)
+                if not hit.is_empty:
+                    links.append(nearest_points(Point(o), hit))
+        if len(links) < 2:
+            links = [nearest_points(q, main)]
+        for a, b in links:
+            if a.distance(b) > 1e-6:
+                parts.append(_bridge_line(a, b, bw))
+        main = unary_union(parts)
+    return main
+
+
+def _keyholes(area, opts):
+    """Trous d'accrochage en serrure (grand trou en bas, fente étroite au-dessus) placés dans le haut de la zone `area`."""
+    from shapely.geometry import Point
+    d = float(opts['lamp_hang_d'])
+    x0, y0, x1, y1 = area.bounds
+    slot = d * 1.1
+    top = y1 - 6.0
+    cy = top - slot
+    xs = [(x0 + x1) / 2.0] if int(opts.get('lamp_hang_n') or 1) < 2 else [x0 + (x1 - x0) * 0.25, x0 + (x1 - x0) * 0.75]
+    parts = []
+    for x in xs:
+        parts.append(Point(x, cy).buffer(d / 2.0, 24))
+        parts.append(box(x - d * 0.2, cy, x + d * 0.2, top))
+    return unary_union(parts).intersection(area.buffer(-1.0))
+
+
+def lamp_parts(shapes, opts, assembled):
+    """Lampe : face avant (cadre + silhouette + paroi + pied, d'un seul tenant) et diffuseur arrière ; renvoie [(nom, couleur, [(géométrie, z0, z1)])]."""
+    outer, front = shapes['outer'], shapes['plate']
+    depth = float(opts['lamp_depth'])
+    wall = float(opts['lamp_wall'])
+    ft = float(opts['lamp_front'])
+    bt = float(opts['lamp_back'])
+    inner = outer.buffer(-wall, join_style=1)
+    if inner.is_empty:
+        raise SvgError('Paroi trop épaisse pour cette taille de lampe')
+    minx, miny, maxx, maxy = outer.bounds
+    cx, cy = (minx + maxx) / 2.0, (miny + maxy) / 2.0
+    body = outer.difference(inner)
+    if opts.get('lamp_foot'):
+        fw = (maxx - minx) * 0.45
+        foot = box(cx - fw / 2.0, miny - float(opts['lamp_foot_h']), cx + fw / 2.0, cy).difference(inner)
+        body = unary_union([body, foot])
+    nh = max(1.0, min(6.0, depth - ft - 1.0))
+    upper = body
+    if opts.get('lamp_notch'):
+        nw = min(14.0, (maxx - minx) * 0.2)
+        upper = body.difference(box(cx - nw / 2.0, miny - float(opts['lamp_foot_h']) - 1.0, cx + nw / 2.0, miny + wall * 2.0))
+    face = unary_union([front, body])
+    items = [(face, 0.0, ft), (body, ft, depth - nh), (upper, depth - nh, depth)]
+    diff = inner.buffer(-float(opts['lamp_clear']), join_style=1)
+    if diff.is_empty:
+        raise SvgError('Jeu trop grand pour cette taille de lampe')
+    shift = (maxx - minx) + 12.0
+    hang = None
+    if opts.get('lamp_hang'):
+        hang = _keyholes(diff.buffer(-float(opts['lamp_box_wall']) if opts.get('lamp_box') else 0.0, join_style=1), opts)
+    floor = diff.difference(hang) if hang is not None and not hang.is_empty else diff
+    if opts.get('lamp_box'):
+        bh = max(bt + 2.0, min(float(opts['lamp_box_h']), depth - ft - 1.0))
+        bw = float(opts['lamp_box_wall'])
+        cav = diff.buffer(-bw, join_style=1)
+        walls = diff.difference(cav) if not cav.is_empty else diff
+        if opts.get('lamp_notch'):
+            nw = min(14.0, (maxx - minx) * 0.2)
+            walls = walls.difference(box(cx - nw / 2.0, miny - float(opts['lamp_foot_h']) - 1.0, cx + nw / 2.0, miny + wall * 2.0 + float(opts['lamp_clear'])))
+        if assembled:
+            bitems = [(floor, depth - bt, depth), (walls, depth - bh, depth - bt)]
+        else:
+            bitems = [(affinity.translate(floor, shift, 0.0), 0.0, bt), (affinity.translate(walls, shift, 0.0), bt, bh)]
+        return [('Face avant', '#1a1a1a', items), ('Boîte arrière', '#fff4d6', bitems)]
+    z0 = depth - bt if assembled else 0.0
+    if not assembled:
+        floor = affinity.translate(floor, shift, 0.0)
+    return [('Face avant', '#1a1a1a', items), ('Diffuseur', '#fff4d6', [(floor, z0, z0 + bt)])]
+
+
+def lamp_meshes(shapes, opts, assembled):
+    out = []
+    for name, hx, items in lamp_parts(shapes, opts, assembled):
+        subs = []
+        for g, z0, z1 in items:
+            for q in (g.geoms if hasattr(g, 'geoms') else [g]):
+                if q.is_empty or q.area < 1e-6 or z1 - z0 < 1e-6:
+                    continue
+                subs.append(_tri_poly(q, z0, z1))
+        if not subs:
+            continue
+        v = np.vstack([a for a, _b in subs])
+        offs = np.cumsum([0] + [len(a) for a, _b in subs[:-1]])
+        f = np.vstack([b + o for (_a, b), o in zip(subs, offs)])
+        if len(subs) > 1:
+            try:
+                import trimesh
+                from trimesh.boolean import union
+                u = union([trimesh.Trimesh(a, b, process=True) for a, b in subs], engine='manifold')
+                if len(u.faces):
+                    v, f = np.asarray(u.vertices, dtype=float), np.asarray(u.faces, dtype=np.int64)
+            except Exception:
+                pass
+        out.append((name, hx, v, f))
+    if not out:
+        raise SvgError('Rien à imprimer avec ces réglages')
+    lo = np.vstack([m[2] for m in out]).min(axis=0)
+    return [(n, h, v - np.array([lo[0], lo[1], 0.0]), f) for n, h, v, f in out]
+
+
+def to_3mf_parts(parts, name):
+    import io
+    import zipfile
+    from xml.sax.saxutils import quoteattr
+    mats = ''.join('<base name=%s displaycolor="%sFF"/>' % (quoteattr(n), h.upper()) for n, h, _v, _f in parts)
+    objs, items = [], []
+    for k, (n, h, v, f) in enumerate(parts):
+        verts = ''.join('<vertex x="%.5f" y="%.5f" z="%.5f"/>' % (x, y, z) for x, y, z in v.tolist())
+        tris = ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % (a, b, c) for a, b, c in f.tolist())
+        objs.append('<object id="%d" type="model" name=%s pid="1" pindex="%d"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>' % (k + 2, quoteattr(n), k, verts, tris))
+        items.append('<item objectid="%d"/>' % (k + 2))
+    model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
+             '<metadata name="Title">' + quoteattr(name)[1:-1] + '</metadata><resources><basematerials id="1">' + mats + '</basematerials>' + ''.join(objs) +
+             '</resources><build>' + ''.join(items) + '</build></model>')
+    ct = ('<?xml version="1.0" encoding="UTF-8"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">'
+          '<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>'
+          '<Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml"/></Types>')
+    rels = ('<?xml version="1.0" encoding="UTF-8"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">'
+            '<Relationship Target="/3D/3dmodel.model" Id="rel0" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel"/></Relationships>')
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('[Content_Types].xml', ct)
+        z.writestr('_rels/.rels', rels)
+        z.writestr('3D/3dmodel.model', model)
+    return buf.getvalue()
+
+
 def build_shapes(geom, opts):
     """Applique taille, miroir, simplification et plaque ; renvoie dict(relief, plate, holes, size)."""
     minx, miny, maxx, maxy = geom.bounds
@@ -675,6 +839,25 @@ def build_shapes(geom, opts):
             raise SvgError('Les détails sont plus petits que la taille minimale choisie')
     mode = opts.get('mode', 'extrude')
     res = {'relief': g, 'plate': None, 'hole': None}
+    if mode == 'lamp':
+        ring = float(opts.get('lamp_ring') or 8)
+        o2 = dict(opts)
+        o2['margin'] = float(opts.get('margin') or 0) + ring
+        o2['hole_mm'] = 0
+        outer = _plate_geom(g, o2)
+        window = outer.buffer(-ring, join_style=1)
+        if window.is_empty or not window.buffer(1e-4).contains(g):
+            raise SvgError('Le dessin dépasse la fenêtre de la lampe : augmentez la marge ou la taille')
+        if opts.get('lamp_stencil'):
+            front = outer.difference(g.intersection(window))
+        else:
+            front = unary_union([outer.difference(window), g.intersection(window)])
+        if opts.get('lamp_stencil'):
+            res['plate'] = front
+        else:
+            res['plate'] = _join_islands(front, float(opts.get('lamp_bridge') or 1.0), int(opts.get('lamp_bridge_n') or 2))
+        res['relief'] = None
+        res['outer'] = outer
     if mode in ('plate', 'stencil'):
         plate = _plate_geom(g, opts)
         hd = float(opts.get('hole_mm') or 0)
@@ -819,6 +1002,14 @@ def build_mesh(shapes, opts):
             if p.is_empty or p.area < 1e-6:
                 continue
             parts.append(_tri_poly(p, z0, z1))
+    if mode == 'lamp':
+        ms = lamp_meshes(shapes, opts, True)
+        vs, fs, off = [], [], 0
+        for _n, _h, v, f in ms:
+            vs.append(v)
+            fs.append(f + off)
+            off += len(v)
+        return np.vstack(vs), np.vstack(fs)
     if mode == 'extrude':
         add(shapes['relief'], 0.0, height)
     elif mode == 'plate':
@@ -1162,7 +1353,7 @@ def _out_path(folder, name, ext):
 
 def _options(data):
     mode = str(data.get('mode') or 'extrude')
-    if mode not in ('extrude', 'plate', 'stencil'):
+    if mode not in ('extrude', 'plate', 'stencil', 'lamp'):
         raise ValueError("Mode inconnu")
     shape = str(data.get('plate_shape') or 'rect')
     if shape not in PLATE_SHAPES:
@@ -1184,6 +1375,11 @@ def _options(data):
         'corner': _num(data, 'corner', 0, 0, 100), 'plate_w': _num(data, 'plate_w', 0, 0, 2000), 'plate_h': _num(data, 'plate_h', 0, 0, 2000), 'hole_mm': _num(data, 'hole_mm', 0, 0, 50),
         'simplify': _num(data, 'simplify', 0.05, 0, 5), 'min_feature': _num(data, 'min_feature', 0, 0, 10),
         'bridge_mm': _num(data, 'bridge_mm', 1.0, 0, 10),
+        'lamp_depth': _num(data, 'lamp_depth', 35, 10, 120), 'lamp_wall': _num(data, 'lamp_wall', 2.0, 1.2, 6), 'lamp_front': _num(data, 'lamp_front', 2.0, 1, 6),
+        'lamp_back': _num(data, 'lamp_back', 1.2, 0.8, 4), 'lamp_ring': _num(data, 'lamp_ring', 8, 2, 40), 'lamp_foot': data.get('lamp_foot', True) is not False,
+        'lamp_foot_h': _num(data, 'lamp_foot_h', 12, 4, 60), 'lamp_clear': _num(data, 'lamp_clear', 0.25, 0, 1), 'lamp_notch': data.get('lamp_notch', True) is not False,
+        'lamp_bridge': _num(data, 'lamp_bridge', 1.0, 0.6, 3), 'lamp_bridge_n': int(_num(data, 'lamp_bridge_n', 2, 1, 2)),
+        'lamp_box': data.get('lamp_box', True) is not False, 'lamp_stencil': data.get('lamp_stencil') is True, 'lamp_hang': data.get('lamp_hang') is True, 'lamp_hang_d': _num(data, 'lamp_hang_d', 9.0, 4, 20), 'lamp_hang_n': int(_num(data, 'lamp_hang_n', 1, 1, 2)), 'lamp_box_h': _num(data, 'lamp_box_h', 20, 4, 100), 'lamp_box_wall': _num(data, 'lamp_box_wall', 1.6, 0.8, 5),
         'mirror': bool(data.get('mirror')), 'strokes': data.get('strokes', True) is not False, 'skip_white': data.get('skip_white', True) is not False,
     }
 
@@ -1374,6 +1570,12 @@ def api_svg_print_convert():
             blob, fw, fh = (to_laser_svg if fmt == 'svg' else to_laser_dxf)(cut, engrave)
             name = name + '_laser'
             size, faces = [fw, fh, 0.0], 0
+        elif opts['mode'] == 'lamp':
+            ms = lamp_meshes(shapes, opts, False)
+            v = np.vstack([m[2] for m in ms])
+            f = np.vstack([m[3] + sum(len(x[2]) for x in ms[:i]) for i, m in enumerate(ms)])
+            blob = to_stl(v, f) if fmt == 'stl' else to_3mf_parts([(n, h, vv, ff) for n, h, vv, ff in ms], name)
+            size, faces = (v.max(axis=0) - v.min(axis=0)).tolist(), int(len(f))
         else:
             v, f = build_mesh(shapes, opts)
             blob = to_stl(v, f) if fmt == 'stl' else to_3mf(v, f, name)

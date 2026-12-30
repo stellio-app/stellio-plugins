@@ -861,13 +861,13 @@ def to_stl(meshes):
 
 def to_3mf(meshes, name):
     from xml.sax.saxutils import quoteattr
-    mats = ''.join('<base name="%s" displaycolor="%s"/>' % ('Couche %d' % (k + 1), L['hex'].upper() + 'FF') for k, (L, _v, _f) in enumerate(meshes))
+    mats = ''.join('<base name="%s" displaycolor="%s"/>' % (L.get('label') or 'Couche %d' % (k + 1), L['hex'].upper() + 'FF') for k, (L, _v, _f) in enumerate(meshes))
     objs, items = [], []
     for k, (L, v, f) in enumerate(meshes):
         verts = ''.join('<vertex x="%.5f" y="%.5f" z="%.5f"/>' % (x, y, z) for x, y, z in v.tolist())
         tris = ''.join('<triangle v1="%d" v2="%d" v3="%d"/>' % (a, b, c) for a, b, c in f.tolist())
-        objs.append('<object id="%d" type="model" name="Couche %d %s" pid="1" pindex="%d"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>'
-                    % (k + 2, k + 1, L['hex'], k, verts, tris))
+        objs.append('<object id="%d" type="model" name="%s%s" pid="1" pindex="%d"><mesh><vertices>%s</vertices><triangles>%s</triangles></mesh></object>'
+                    % (k + 2, L.get('label') or 'Couche %d' % (k + 1), '' if L.get('label') else ' ' + L['hex'], k, verts, tris))
         items.append('<item objectid="%d"/>' % (k + 2))
     model = ('<?xml version="1.0" encoding="UTF-8"?>\n<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">'
              '<metadata name="Title">' + quoteattr(name)[1:-1] + '</metadata><resources><basematerials id="1">' + mats + '</basematerials>' + ''.join(objs) +
@@ -971,6 +971,227 @@ def to_3mf_bambu(meshes, name, info, wmm, hmm):
     return buf.getvalue()
 
 
+def box_levels(img, n, side, smooth, speck, poster, order):
+    """Étiquettes de tons (0 = le plus sombre) pour la boîte lumineuse : n + 1 tons, donc n feuilles ; renvoie (labels, palette, size)."""
+    labels, palette, size, _d = quantize(img, n + 1, smooth, speck, False, 'dark_first', max_layers=n + 1, work_side=side, poster=poster)
+    m = len(palette)
+    if order == 'light_first':
+        valid = labels >= 0
+        labels = np.where(valid, (m - 1) - labels, labels)
+        palette = palette[::-1]
+    return labels, palette, size
+
+
+def box_masks(labels, width_mm, border_mm, bridge_mm):
+    """Un masque plein par feuille : la feuille j garde les tons <= j ; une bordure pleine tient la feuille et les îlots flottants sont reliés à la bordure par des ponts."""
+    from PIL import Image, ImageDraw
+    from scipy import ndimage
+    h, w = labels.shape
+    px = float(w) / float(width_mm)
+    bw = max(2, int(round(border_mm * px)))
+    ring = np.ones((h, w), dtype=bool)
+    ring[bw:h - bw, bw:w - bw] = False
+    bar = max(2, int(round(bridge_mm * px)))
+    min_area = max(12, int(round((2.0 * px) ** 2)))
+    m = int(labels.max()) + 1
+    out = []
+    stats = {'bridged': 0, 'dropped': 0}
+    for j in range(max(1, m - 1)):
+        solid = ((labels >= 0) & (labels <= j)) | ring
+        lab, cnt = ndimage.label(solid)
+        main = lab == lab[0, 0] if lab[0, 0] else np.zeros_like(solid)
+        rest = solid & ~main
+        if rest.any():
+            rl, rn = ndimage.label(rest)
+            sizes = ndimage.sum(rest, rl, index=np.arange(1, rn + 1))
+            dist, (iy, ix) = ndimage.distance_transform_edt(~main, return_indices=True)
+            canvas = Image.new('L', (w, h), 0)
+            draw = ImageDraw.Draw(canvas)
+            keep = np.zeros_like(solid)
+            for k in range(1, rn + 1):
+                if sizes[k - 1] < min_area:
+                    stats['dropped'] += 1
+                    continue
+                comp = rl == k
+                ys, xs = np.nonzero(comp)
+                a = int(np.argmin(dist[ys, xs]))
+                y0, x0 = int(ys[a]), int(xs[a])
+                y1, x1 = int(iy[y0, x0]), int(ix[y0, x0])
+                keep |= comp
+                draw.line([(x0, y0), (x1, y1)], fill=1, width=bar)
+                stats['bridged'] += 1
+            solid = main | keep | (np.asarray(canvas) > 0)
+        else:
+            solid = main
+        out.append(solid)
+    return out, stats
+
+
+def box_sheet_geoms(masks, size, width_mm, simplify, blur):
+    from shapely import affinity
+    w, h = size
+    s = float(width_mm) / float(w)
+    res = []
+    for j, mk in enumerate(masks):
+        g = _mask_geom(mk, simplify, blur)
+        if g is None:
+            continue
+        g = affinity.scale(g, s, -s, origin=(0, 0))
+        g = affinity.translate(g, 0, h * s)
+        res.append({'index': j, 'hex': '#f2f2f2', 'label': 'Feuille %d' % (j + 1), 'geom': g})
+    if not res:
+        raise LayerError("Aucune feuille générée avec ces réglages")
+    return res, w * s, h * s
+
+
+def box_simulation(labels, size, wmm, hmm):
+    """Image SVG de la boîte allumée : plus un pixel est masqué par des feuilles, plus il est sombre."""
+    from PIL import Image
+    m = int(labels.max()) + 1
+    t = np.where(labels >= 0, 0.78 ** np.clip(m - 1 - labels, 0, None), 1.0)
+    t = np.clip(t, 0.12, 1.0)
+    base = np.array([255.0, 205.0, 120.0])
+    arr = (t[:, :, None] * base[None, None, :]).clip(0, 255).astype(np.uint8)
+    im = Image.fromarray(arr)
+    side = 640
+    k = side / float(max(im.size))
+    if k < 1:
+        im = im.resize((max(1, int(im.size[0] * k)), max(1, int(im.size[1] * k))), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, 'PNG')
+    uri = 'data:image/png;base64,' + base64.b64encode(buf.getvalue()).decode('ascii')
+    return ('<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 %.3f %.3f"><rect width="100%%" height="100%%" fill="#14110d"/>'
+            '<image width="%.3f" height="%.3f" xlink:href="%s" href="%s"/></svg>') % (wmm, hmm, wmm, hmm, uri, uri)
+
+
+def _rect(x0, y0, x1, y1):
+    from shapely.geometry import box as _box
+    return _box(x0, y0, x1, y1)
+
+
+def build_box_meshes(sheets, wmm, hmm, p):
+    """Feuilles, entretoises et boîtier de LED, rangés en grille à plat : une pièce par objet 3MF."""
+    from shapely import affinity
+    t, gap, bd = float(p['box_t']), float(p['box_gap']), float(p['box_border'])
+    full = _rect(0, 0, wmm, hmm)
+    objs = [(L['label'], L['hex'], [(L['geom'], 0.0, t)]) for L in sheets]
+    if gap > 0:
+        ring = full.difference(_rect(bd, bd, wmm - bd, hmm - bd))
+        for k in range(max(0, len(sheets) - 1)):
+            objs.append(('Entretoise %d' % (k + 1), '#3c3c3c', [(ring, 0.0, gap)]))
+    if p['box_tray']:
+        wall = 2.4
+        th = float(p['box_tray_h'])
+        nh = max(1.0, min(7.0, th - 3.0))
+        nw = min(16.0, wmm * 0.3)
+        wr = full.difference(_rect(wall, wall, wmm - wall, hmm - wall))
+        notch = _rect(wmm / 2 - nw / 2, -1.0, wmm / 2 + nw / 2, wall + 1.0)
+        objs.append(('Boîtier LED', '#242424', [(full, 0.0, 2.0), (wr.difference(notch), 2.0, 2.0 + nh), (wr, 2.0 + nh, th)]))
+    cols = max(1, int(250.0 // (wmm + 8.0)))
+    out = []
+    total = 0
+    for slot, (label, hx, items) in enumerate(objs):
+        cx, cy = (slot % cols) * (wmm + 8.0), (slot // cols) * (hmm + 8.0)
+        vs, fs, off = [], [], 0
+        for g, z0, z1 in items:
+            for pl in _polys(affinity.translate(g, cx, cy)):
+                if pl.area < 1e-6:
+                    continue
+                v, f = _tri_poly(pl, z0, z1)
+                vs.append(v)
+                fs.append(f + off)
+                off += len(v)
+        if not vs:
+            continue
+        f = np.vstack(fs)
+        total += len(f)
+        if total > MAX_FACES:
+            raise LayerError("Modèle trop détaillé : réduisez le nombre de feuilles ou augmentez la simplification")
+        out.append(({'hex': hx, 'label': label}, np.vstack(vs), f))
+    return out
+
+
+def build_box_preview(sheets, wmm, hmm, p):
+    """Lampe assemblée (feuilles, entretoises, boîtier) en coordonnées d'assemblage, pour l'aperçu 3D coloré."""
+    t, gap, bd = float(p['box_t']), float(p['box_gap']), float(p['box_border'])
+    full = _rect(0, 0, wmm, hmm)
+    step = t + gap
+    parts = []
+    for k, L in enumerate(sheets):
+        parts.append((float(k), L['label'], L['hex'], [(L['geom'], k * step, k * step + t)]))
+    if gap > 0:
+        ring = full.difference(_rect(bd, bd, wmm - bd, hmm - bd))
+        for k in range(max(0, len(sheets) - 1)):
+            parts.append((k + 0.5, 'Entretoise %d' % (k + 1), '#3c3c3c', [(ring, k * step + t, (k + 1) * step)]))
+    if p['box_tray']:
+        th = float(p['box_tray_h'])
+        wall = 2.4
+        z0 = len(sheets) * step - gap if gap > 0 else len(sheets) * t
+        wr = full.difference(_rect(wall, wall, wmm - wall, hmm - wall))
+        parts.append((float(len(sheets)), 'Boîtier LED', '#242424', [(wr, z0, z0 + th - 2.0), (full, z0 + th - 2.0, z0 + th)]))
+    out = []
+    total = 0
+    for idx, label, hx, items in parts:
+        vs, fs, off = [], [], 0
+        for g, z0, z1 in items:
+            for pl in _polys(g):
+                if pl.area < 1e-6:
+                    continue
+                v, f = _tri_poly(pl, z0, z1)
+                vs.append(v)
+                fs.append(f + off)
+                off += len(v)
+        if not vs:
+            continue
+        f = np.vstack(fs)
+        total += len(f)
+        if total > MAX_FACES:
+            raise LayerError("Modèle trop détaillé : réduisez le nombre de feuilles ou augmentez la simplification")
+        out.append({'idx': idx, 'name': label, 'hex': hx, 'v': np.round(np.vstack(vs), 2).ravel().tolist(), 'f': f.ravel().tolist()})
+    return out
+
+
+_LAST = {}
+
+
+def _process_cached(data):
+    if data.get('quick') is True or data.get('mode') != 'box':
+        return _process(data)
+    key = repr(sorted(data.items()))
+    if _LAST.get('key') == key:
+        return _LAST['res']
+    res = _process(data)
+    _LAST.clear()
+    _LAST.update(key=key, res=res)
+    return res
+
+
+def api_color_layers_box3d():
+    try:
+        data = request.get_json(silent=True) or {}
+        data['mode'] = 'box'
+        p, palette, sheets, wmm, hmm = _process_cached(data)
+        return jsonify({"parts": build_box_preview(sheets, wmm, hmm, p), "size": [round(wmm, 2), round(hmm, 2)], "depth": p['box']['depth']})
+    except (ValueError, LayerError) as e:
+        return jsonify({"error": str(e)}), 400
+    except Exception as e:
+        app_logger.warning(f"[Couches de couleur] aperçu 3D impossible : {e}")
+        return jsonify({"error": f"Aperçu 3D impossible : {e}"}), 500
+
+
+def to_svg_box(sheets, wmm, hmm):
+    rows = []
+    for k, L in enumerate(sheets):
+        d = geom_path(L['geom'], flip_h=hmm)
+        if d:
+            y = k * (hmm + 10.0)
+            rows.append(f'<g id="feuille-{k + 1}" transform="translate(0 {y:.3f})"><path d="{d}" fill="none" stroke="#ff0000" stroke-width="0.1" fill-rule="evenodd"/></g>')
+    total = len(sheets) * (hmm + 10.0) - 10.0
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" '
+            f'width="{wmm:.2f}mm" height="{total:.2f}mm" viewBox="0 0 {wmm:.3f} {total:.3f}">' + ''.join(rows) + '</svg>')
+
+
+
 def _clean_name(name, ext=''):
     name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', (name or '').strip()).strip('. ')
     for e in ('.stl', '.3mf', '.svg'):
@@ -981,7 +1202,7 @@ def _clean_name(name, ext=''):
 
 def _params(data):
     mode = str(data.get('mode') or 'stacked')
-    if mode not in ('stacked', 'flat', 'hue'):
+    if mode not in ('stacked', 'flat', 'hue', 'box'):
         raise LayerError("Mode inconnu")
     order = str(data.get('order') or 'dark_first')
     if order not in ('dark_first', 'light_first'):
@@ -1003,6 +1224,14 @@ def _params(data):
         'mode': mode,
         'order': order,
         'max_h': _num(data, 'max_h', 2.24, 0.5, 8),
+        'box_n': int(_num(data, 'box_n', 6, 2, 9)),
+        'box_t': _num(data, 'box_t', 2.0, 0.4, 6),
+        'box_gap': _num(data, 'box_gap', 4.0, 0, 20),
+        'box_border': _num(data, 'box_border', 6.0, 2, 30),
+        'box_bridge': _num(data, 'box_bridge', 1.6, 0.8, 5),
+        'box_colors': data.get('box_colors', True) is not False,
+        'box_tray': data.get('box_tray', True) is not False,
+        'box_tray_h': _num(data, 'box_tray_h', 15.0, 6, 50),
         'tds': {str(k)[:9].lower(): float(v) for k, v in (data.get('tds') or {}).items() if re.match(r'^#[0-9a-fA-F]{6}$', str(k)) and isinstance(v, (int, float)) and 0.1 <= float(v) <= 20} if isinstance(data.get('tds'), dict) else {},
     }
 
@@ -1024,6 +1253,21 @@ def _process_hue(data, p, img, side, smooth, simp):
     return p, palette, layers, wmm, hmm
 
 
+def _process_box(data, p, img, side, smooth, speck, simp):
+    labels, palette, size = box_levels(img, p['box_n'], side, smooth, speck, p['poster'], p['order'])
+    masks, stats = box_masks(labels, p['width_mm'], p['box_border'], p['box_bridge'])
+    sheets, wmm, hmm = box_sheet_geoms(masks, size, p['width_mm'], simp, max(0.4, smooth * 0.4))
+    if p['box_colors']:
+        for L in sheets:
+            if L['index'] < len(palette):
+                L['hex'] = palette[L['index']][0]
+    n = len(sheets)
+    depth = n * p['box_t'] + max(0, n - 1) * p['box_gap'] + (p['box_tray_h'] if p['box_tray'] else 0.0)
+    p['box'] = {'n': n, 'bridged': stats['bridged'], 'dropped': stats['dropped'], 'depth': round(depth, 1), 'sim': box_simulation(labels, size, wmm, hmm)}
+    p['dropped'] = []
+    return p, [(h, c, h) for h, c in palette], sheets, wmm, hmm
+
+
 def _process(data):
     p = _params(data)
     img = _decode_image(data)
@@ -1034,6 +1278,8 @@ def _process(data):
         side, smooth, speck, simp = QUICK_SIDE, smooth * f, speck * f * f, simp * f
     if p['mode'] == 'hue':
         return _process_hue(data, p, img, side, smooth, simp)
+    if p['mode'] == 'box':
+        return _process_box(data, p, img, side, smooth, speck, simp)
     labels, palette, size, dropped = quantize(img, max(p['detect'], p['colors']), smooth, speck, p['drop_bg'], p['order'], actions=p['actions'], max_layers=p['colors'], work_side=side, poster=p['poster'])
     palette = [(h, c, p['cmap'].get(h, h)) for h, c in palette]
     layers, wmm, hmm = build_layers(labels, [(m, c) for h, c, m in palette], size, p['width_mm'], p['mode'], simp, max(0.5 if p['detail'] == 0 and side == WORK_SIDES[0] else 0.3, smooth * (0.55 if p['poster'] else 0.4)))
@@ -1043,10 +1289,11 @@ def _process(data):
 
 def api_color_layers_preview():
     try:
-        p, palette, layers, wmm, hmm = _process(request.get_json(silent=True) or {})
-        svg = to_svg(layers, wmm, hmm)
-        return jsonify({"svg": svg, "palette": [{"src": h, "hex": m, "pct": c} for h, c, m in palette], "dropped": p['dropped'], "size": [round(wmm, 2), round(hmm, 2)],
-                        "height": p['hue']['max_h'] if p['mode'] == 'hue' else (round(p['base_mm'] + len(layers) * p['layer_h'], 2) if p['mode'] == 'stacked' else round(p['layer_h'], 2)),
+        p, palette, layers, wmm, hmm = _process_cached(request.get_json(silent=True) or {})
+        svg = p['box']['sim'] if p['mode'] == 'box' else to_svg(layers, wmm, hmm)
+        box = {k: v for k, v in p['box'].items() if k != 'sim'} if p['mode'] == 'box' else None
+        return jsonify({"box": box, "svg": svg, "palette": [{"src": h, "hex": m, "pct": c} for h, c, m in palette], "dropped": p['dropped'], "size": [round(wmm, 2), round(hmm, 2)],
+                        "height": p['box']['depth'] if p['mode'] == 'box' else p['hue']['max_h'] if p['mode'] == 'hue' else (round(p['base_mm'] + len(layers) * p['layer_h'], 2) if p['mode'] == 'stacked' else round(p['layer_h'], 2)),
                         "hue": p.get('hue')})
     except (ValueError, LayerError) as e:
         return jsonify({"error": str(e)}), 400
@@ -1065,10 +1312,12 @@ def api_color_layers_convert():
         folder = _dest_dir(str(data.get('source_id') or '').strip() or None, data.get('target_subfolder'))
         name = _clean_name(data.get('filename') or 'couches')
         faces = 0
+        if fmt == 'bambu' and p['mode'] != 'hue':
+            raise LayerError("Le format Bambu / Orca demande le mode HueForge")
         if fmt == 'svg':
-            blob, size = to_svg(layers, wmm, hmm).encode('utf-8'), [wmm, hmm, 0.0]
+            blob, size = (to_svg_box(layers, wmm, hmm) if p['mode'] == 'box' else to_svg(layers, wmm, hmm)).encode('utf-8'), [wmm, hmm, 0.0]
         else:
-            meshes = build_meshes(layers, p['mode'], p['layer_h'], p['base_mm'])
+            meshes = build_box_meshes(layers, wmm, hmm, p) if p['mode'] == 'box' else build_meshes(layers, p['mode'], p['layer_h'], p['base_mm'])
             allv = np.vstack([m[1] for m in meshes])
             size = (allv.max(axis=0) - allv.min(axis=0)).tolist()
             faces = int(sum(len(m[2]) for m in meshes))
@@ -1098,6 +1347,7 @@ _ROUTES = (
     ('/api/x/color-layers/browse', ['POST'], 'api_color_layers_browse', ('login_required', '_owner_post')),
     ('/api/x/color-layers/mkdir', ['POST'], 'api_color_layers_mkdir', ('login_required', '_owner_post')),
     ('/api/x/color-layers/preview', ['POST'], 'api_color_layers_preview', ('login_required', '_owner_post')),
+    ('/api/x/color-layers/box3d', ['POST'], 'api_color_layers_box3d', ('login_required', '_owner_post')),
     ('/api/x/color-layers/convert', ['POST'], 'api_color_layers_convert', ('login_required', '_owner_post', '_asyncable')),
 )
 

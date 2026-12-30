@@ -1,7 +1,7 @@
 {
   "id": "svg-print",
   "name": "SVG to 3D",
-  "version": "1.0.7",
+  "version": "1.0.9",
   "api": 1,
   "author": "Stellio",
   "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/svg-print",

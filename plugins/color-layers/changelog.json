@@ -1,5 +1,50 @@
 [
  {
+  "version": "1.0.1",
+  "items": {
+   "fr": [
+    "Mode « Boîte lumineuse » : génère N feuilles empilables (la feuille j laisse passer la lumière sauf là où l'image est plus sombre que le niveau j), un cadre extérieur plein et des ponts pour les îlots, des entretoises et un boîtier LED ; export 3MF (un objet par pièce), STL ou SVG, avec simulation éclairée.",
+    "Correction : le mode Boîte lumineuse ne nécessite plus le module cv2 (erreur « No module named 'cv2' » à l'aperçu).",
+    "Mode Boîte lumineuse : nouveau bouton « Aperçu 3D » qui montre la lampe assemblée (feuilles colorées, entretoises, boîtier LED) avec rotation, zoom et curseur pour écarter les pièces ; les feuilles prennent la couleur de la palette (case « Feuilles colorées selon la palette », aussi appliquée à l'export 3MF)."
+   ],
+   "en": [
+    "\"Light box\" mode: generates N stackable sheets (sheet j lets light through except where the image is darker than level j), a solid outer border with bridges for islands, spacers and an LED tray; exports 3MF (one object per part), STL or SVG, with a lit simulation.",
+    "Fix: Light box mode no longer needs the cv2 module (\"No module named 'cv2'\" error in the preview).",
+    "Light box mode: new \"3D preview\" button showing the assembled lamp (coloured sheets, spacers, LED tray) with rotation, zoom and a slider to spread the parts; sheets take the palette colours (\"Sheets coloured from the palette\" option, also applied to the 3MF export)."
+   ],
+   "de": [
+    "Modus „Leuchtbox“: erzeugt N stapelbare Platten (Platte j lässt Licht durch, außer wo das Bild dunkler als Stufe j ist), einen massiven Außenrand mit Stegen für Inseln, Abstandshalter und eine LED-Wanne; Export als 3MF (ein Objekt pro Teil), STL oder SVG, mit beleuchteter Simulation.",
+    "Korrektur: Der Leuchtbox-Modus benötigt das Modul cv2 nicht mehr (Fehler „No module named 'cv2'“ in der Vorschau).",
+    "Leuchtkasten-Modus: neue Schaltfläche „3D-Vorschau“ mit der zusammengebauten Lampe (farbige Blätter, Abstandshalter, LED-Wanne), Drehen, Zoom und Regler zum Auseinanderziehen; die Blätter übernehmen die Palettenfarben (Option „Blätter nach Palette eingefärbt“, auch im 3MF-Export)."
+   ],
+   "es": [
+    "Modo «Caja de luz»: genera N hojas apilables (la hoja j deja pasar la luz salvo donde la imagen es más oscura que el nivel j), un borde exterior macizo con puentes para las islas, separadores y una bandeja LED; exporta 3MF (un objeto por pieza), STL o SVG, con simulación iluminada.",
+    "Corrección: el modo Caja de luz ya no necesita el módulo cv2 (error «No module named 'cv2'» en la vista previa).",
+    "Modo Caja de luz: nuevo botón «Vista previa 3D» que muestra la lámpara montada (hojas coloreadas, separadores, bandeja LED) con rotación, zoom y control para separar las piezas; las hojas toman los colores de la paleta (opción «Hojas coloreadas según la paleta», también aplicada a la exportación 3MF)."
+   ],
+   "pt": [
+    "Modo «Caixa de luz»: gera N folhas empilháveis (a folha j deixa passar a luz exceto onde a imagem é mais escura que o nível j), uma borda exterior maciça com pontes para as ilhas, espaçadores e uma bandeja LED; exporta 3MF (um objeto por peça), STL ou SVG, com simulação iluminada.",
+    "Correção: o modo Caixa de luz já não precisa do módulo cv2 (erro «No module named 'cv2'» na pré-visualização).",
+    "Modo Caixa de luz: novo botão «Pré-visualização 3D» que mostra a lâmpada montada (folhas coloridas, espaçadores, bandeja LED) com rotação, zoom e controlo para afastar as peças; as folhas assumem as cores da paleta (opção «Folhas coloridas segundo a paleta», também aplicada à exportação 3MF)."
+   ],
+   "it": [
+    "Modalità «Light box»: genera N fogli impilabili (il foglio j lascia passare la luce tranne dove l'immagine è più scura del livello j), un bordo esterno pieno con ponti per le isole, distanziali e un vano LED; esporta 3MF (un oggetto per pezzo), STL o SVG, con simulazione illuminata.",
+    "Correzione: la modalità Light box non richiede più il modulo cv2 (errore «No module named 'cv2'» nell'anteprima).",
+    "Modalità Light box: nuovo pulsante «Anteprima 3D» che mostra la lampada assemblata (fogli colorati, distanziali, vano LED) con rotazione, zoom e cursore per allontanare i pezzi; i fogli assumono i colori della palette (opzione «Fogli colorati secondo la palette», applicata anche all'esportazione 3MF)."
+   ],
+   "zh": [
+    "「灯箱」模式：生成 N 张可叠放的薄片（第 j 张在图像比第 j 级更暗处遮光，其余透光）、带连接桥的实心外框、垫圈和 LED 托盘；可导出 3MF（每个零件一个对象）、STL 或 SVG，并提供点亮效果模拟。",
+    "修复：灯箱模式不再需要 cv2 模块（预览时出现「No module named 'cv2'」错误）。",
+    "灯箱模式：新增「3D 预览」按钮，显示组装好的灯（彩色薄片、垫圈、LED 托盘），支持旋转、缩放和拉开零件的滑块；薄片采用调色板颜色（选项「按调色板为薄片着色」，同样应用于 3MF 导出）。"
+   ],
+   "ja": [
+    "「ライトボックス」モード：積み重ねる N 枚のシート（j 枚目は画像がレベル j より暗い部分だけ光を遮る）、島をつなぐブリッジ付きの外枠、スペーサー、LED トレイを生成。3MF（パーツごとに 1 オブジェクト）、STL、SVG で書き出し、点灯シミュレーション付き。",
+    "修正：ライトボックスモードで cv2 モジュールが不要になりました（プレビューの「No module named 'cv2'」エラー）。",
+    "ライトボックスモード：組み立て済みランプ（着色シート、スペーサー、LED トレイ）を表示する「3D プレビュー」ボタンを追加。回転、ズーム、パーツを離すスライダー付き。シートはパレットの色になります（「パレットに合わせてシートに着色」オプション、3MF 出力にも反映）。"
+   ]
+  }
+ },
+ {
   "version": "1.0.0",
   "items": {
    "fr": [

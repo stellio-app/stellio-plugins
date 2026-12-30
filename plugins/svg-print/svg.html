@@ -7,7 +7,7 @@ p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
 label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;margin:10px 0 0}label.chk input{width:auto}
 label{display:block;font-size:12px;color:var(--st-muted,#999);margin:8px 0 3px}
 input,select{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit}
-.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
+.lgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.lgrid>div{min-width:0}.lgrid select{width:100%}.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:140px}
 button{padding:8px 14px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit;cursor:pointer}
 button.primary{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
 button:disabled{opacity:.5;cursor:default}
@@ -162,6 +162,28 @@ button{min-height:38px}
     <div id="brw2"><label id="t_br"></label><input id="br" type="number" min="0.2" max="10" step="0.1" value="1"></div>
    </div>
    </div>
+   <div id="lampopts" style="display:none">
+    <div class="lgrid">
+     <div><label id="t_lpd"></label><input id="lpd" type="number" min="10" max="120" step="1" value="35"></div>
+     <div><label id="t_lpw"></label><input id="lpw" type="number" min="1.2" max="6" step="0.2" value="2"></div>
+     <div><label id="t_lpf"></label><input id="lpf" type="number" min="1" max="6" step="0.2" value="2"></div>
+     <div><label id="t_lpr"></label><input id="lpr" type="number" min="2" max="40" step="1" value="8"></div>
+     <div><label id="t_lpfh"></label><input id="lpfh" type="number" min="4" max="60" step="1" value="12"></div>
+     <div><label id="t_lpbr"></label><input id="lpbr" type="number" min="0.6" max="3" step="0.1" value="1"></div>
+     <div><label id="t_lpbn"></label><select id="lpbn"><option value="1">1</option><option value="2" selected>2</option></select></div>
+     <div><label id="t_lpcl"></label><input id="lpcl" type="number" min="0" max="1" step="0.05" value="0.25"></div>
+    </div>
+    <div class="tg"><label class="chk"><input type="checkbox" id="lpfoot" checked><span id="t_lpfoot"></span></label><label class="chk"><input type="checkbox" id="lpnotch" checked><span id="t_lpnotch"></span></label><label class="chk"><input type="checkbox" id="lpbox" checked><span id="t_lpbox"></span></label><label class="chk"><input type="checkbox" id="lphang"><span id="t_lphang"></span></label><label class="chk"><input type="checkbox" id="lpsten"><span id="t_lpsten"></span></label></div>
+    <div class="lgrid" id="lpboxrow" style="margin-top:6px">
+     <div><label id="t_lpbh"></label><input id="lpbh" type="number" min="4" max="100" step="1" value="20"></div>
+     <div><label id="t_lpbw"></label><input id="lpbw" type="number" min="0.8" max="5" step="0.2" value="1.6"></div>
+     <div><label id="t_lpbk"></label><input id="lpbk" type="number" min="0.8" max="4" step="0.2" value="1.2"></div>
+    </div>
+    <div class="lgrid" id="lphangrow" style="margin-top:6px;display:none">
+     <div><label id="t_lphd"></label><input id="lphd" type="number" min="4" max="20" step="0.5" value="9"></div>
+     <div><label id="t_lphn"></label><select id="lphn"><option value="1" selected>1</option><option value="2">2</option></select></div>
+    </div>
+   </div>
    <div class="row">
     <div><label id="t_simp"></label><input id="simp" type="number" min="0" max="5" step="0.01" value="0.05"></div>
     <div><label id="t_minf"></label><input id="minf" type="number" min="0" max="10" step="0.1" value="0"></div>
@@ -190,7 +212,7 @@ button{min-height:38px}
 </div>
 <script>
 const T={
-fr:{bron:'Relier les morceaux du pochoir par des ponts',br:'Largeur maximale des ponts (mm, réduite sur les petits morceaux)',title:'SVG vers 3D',intro:'Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir. Le fichier est lu localement et enregistré en STL ou 3MF dans ta bibliothèque.',
+fr:{m_lamp:'Lampe',h_lamp:'Lampe à silhouette façon boîtier rond : une face avant (cadre + silhouette, d\'un seul tenant, en noir), une paroi creuse avec pied et un diffuseur arrière blanc. Colle une bande LED à l\'intérieur de la paroi et glisse la boîte arrière (ou le diffuseur plat) par l\'arrière. Les morceaux flottants du dessin sont reliés par des ponts.',lp_d:'Profondeur (mm)',lp_w:'Paroi (mm)',lp_f:'Face avant (mm)',lp_r:'Largeur du cadre (mm)',lp_fh:'Hauteur du pied (mm)',lp_sten:'Version pochoir (le dessin laisse passer la lumière)',lp_hang:'Trous d\'accrochage mural',lp_hd:'Diamètre de la tête de vis (mm)',lp_hn:'Nombre de trous',lp_br:'Largeur max des ponts (mm)',lp_bn:'Ponts par pièce',lp_cl:'Jeu (mm)',lp_box:'Boîte arrière',lp_bh:'Hauteur de la boîte (mm)',lp_bw:'Paroi de la boîte (mm)',lp_bk:'Fond de la boîte (mm)',lp_foot:'Ajouter un pied (à décocher pour une boîte)',lp_notch:'Passage de câble',bron:'Relier les morceaux du pochoir par des ponts',br:'Largeur maximale des ponts (mm, réduite sur les petits morceaux)',title:'SVG vers 3D',intro:'Transforme un dessin SVG en pièce imprimable : extrusion, plaque avec relief ou pochoir. Le fichier est lu localement et enregistré en STL ou 3MF dans ta bibliothèque.',
  drop:'Glisse un fichier SVG ou une image ici, ou clique pour le choisir',lib:'Choisir dans la bibliothèque SVG',libsearch:'Rechercher un SVG…',libempty:'Aucun SVG.',libclose:'Fermer',libfail:'Impossible de lire ce SVG.',mode:'Type de pièce',m_extrude:'Extrusion',m_plate:'Plaque + relief',m_stencil:'Pochoir',
  h_extrude:'Le dessin est simplement épaissi (idéal pour logos, lettres, formes).',h_plate:'Une plaque (rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour) avec le dessin en relief par-dessus : plaque, badge, porte-clés.',h_stencil:'Une plaque avec le dessin découpé à travers : pochoir, gabarit.',
  hh:'Hauteur / relief (mm)',b:'Épaisseur de la plaque (mm)',ps:'Forme de la plaque',rect:'Rectangle',square:'Carré',round:'Rond (cercle)',ellipse:'Ovale',stadium:'Capsule (bouts ronds)',hexagon:'Hexagone',octagon:'Octogone',diamond:'Losange',outline:'Contour par pièce',pw:'Largeur de la plaque (mm, 0 = auto)',ph:'Hauteur de la plaque (mm, 0 = auto)',m:'Marge autour (mm)',c:'Coins arrondis (mm)',hole:'Trou de suspension (mm)',
@@ -202,7 +224,7 @@ fr:{bron:'Relier les morceaux du pochoir par des ponts',br:'Largeur maximale des
  v3:'Voir en 3D',v3close:'Fermer',v3hint:'Clic gauche : tourner librement · clic droit : déplacer · molette : zoomer · double-clic : recentrer',v3_iso:'3D',v3_top:'Dessus',v3_front:'Face',v3_back:'Dos',v3_left:'Gauche',v3_right:'Droite',v3_bottom:'Dessous',v3load:'Calcul de la vue 3D…',
  trh:'Image détectée : conversion en SVG',trhint:'L\'image est vectorisée localement (noir = matière). Règle le seuil jusqu\'à ce que l\'aperçu soit propre.',tth:'Seuil (0 = automatique)',tsm:'Lissage',tsp:'Supprimer les taches (px)',twd:'Largeur finale (mm)',tin:'Inverser (le clair devient la matière)',tauto:'automatique',notimg:'Fichier non pris en charge : choisis un SVG ou une image (PNG, JPG, WebP, BMP, GIF).',
  w_text:'Ce SVG contient du texte : il est ignoré. Convertis-le en chemins (Inkscape : Chemin › Objet en chemin).',w_image:'Les images incluses dans le SVG sont ignorées.',notsvg:'Ce fichier n\'est pas un SVG.'},
-en:{bron:'Join stencil pieces with bridges',br:'Maximum bridge width (mm, reduced on small pieces)',title:'SVG to 3D',intro:'Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil. The file is read locally and saved as STL or 3MF in your library.',
+en:{m_lamp:'Lamp',h_lamp:'Silhouette lamp in a round housing: a front face (frame + silhouette in one piece, printed black), a hollow wall with a foot, and a white rear diffuser. Glue an LED strip inside the wall and slide the rear box (or the flat diffuser) in from behind. Floating parts of the drawing are joined with bridges.',lp_d:'Depth (mm)',lp_w:'Wall (mm)',lp_f:'Front face (mm)',lp_r:'Frame width (mm)',lp_fh:'Foot height (mm)',lp_sten:'Stencil version (the drawing lets the light through)',lp_hang:'Wall-hanging holes',lp_hd:'Screw head diameter (mm)',lp_hn:'Number of holes',lp_br:'Max bridge width (mm)',lp_bn:'Bridges per part',lp_cl:'Clearance (mm)',lp_box:'Rear box',lp_bh:'Box height (mm)',lp_bw:'Box wall (mm)',lp_bk:'Box floor (mm)',lp_foot:'Add a foot (untick for a box)',lp_notch:'Cable slot',bron:'Join stencil pieces with bridges',br:'Maximum bridge width (mm, reduced on small pieces)',title:'SVG to 3D',intro:'Turns an SVG drawing into a printable part: extrusion, plate with relief or stencil. The file is read locally and saved as STL or 3MF in your library.',
  drop:'Drop an SVG file or an image here, or click to choose one',lib:'Choose from the SVG library',libsearch:'Search an SVG…',libempty:'No SVG.',libclose:'Close',libfail:'This SVG cannot be read.',mode:'Part type',m_extrude:'Extrusion',m_plate:'Plate + relief',m_stencil:'Stencil',
  h_extrude:'The drawing is simply thickened (ideal for logos, letters, shapes).',h_plate:'A plate (rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline) with the drawing raised on top: plaque, badge, keychain.',h_stencil:'A plate with the drawing cut through: stencil, template.',
  hh:'Height / relief (mm)',b:'Plate thickness (mm)',ps:'Plate shape',rect:'Rectangle',square:'Square',round:'Round (circle)',ellipse:'Oval',stadium:'Capsule (round ends)',hexagon:'Hexagon',octagon:'Octagon',diamond:'Diamond',outline:'Outline per piece',pw:'Plate width (mm, 0 = auto)',ph:'Plate height (mm, 0 = auto)',m:'Margin around (mm)',c:'Rounded corners (mm)',hole:'Hanging hole (mm)',
@@ -219,14 +241,14 @@ let L='fr',svgText='',svgName='',mode='extrude',pvTimer=0,pvSeq=0;
 const $=id=>document.getElementById(id),t=k=>(T[L]||T.en)[k]||T.en[k]||k;
 function esc(x){return String(x).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 function labels(){
-  const m={t_title:'title',t_intro:'intro',t_drop:'drop',t_mode:'mode',t_h:'hh',t_b:'b',t_ps:'ps',t_m:'m',t_c:'c',t_hole:'hole',t_pw:'pw',t_ph:'ph',t_mir:'mir',t_str:'str',t_wht:'wht',t_simp:'simp',t_minf:'minf',t_br:'br',t_bron:'bron',t_name:'name',t_fmt:'fmt',t_src:'src',t_bk:'bk',t_eg:'eg',t_egmm:'egmm',t_bkmm:'bkmm',t_rg:'rg',t_rga:'rga',t_rghint:'rghint',t_rod:'rod',t_rid:'rid',t_rx:'rx',t_ry:'ry',t_trh:'trh',t_trhint:'trhint',t_tth:'tth',t_tsm:'tsm',t_tsp:'tsp',t_twd:'twd',t_tin:'tin'};
+  const m={t_lpsten:'lp_sten',t_lphang:'lp_hang',t_lphd:'lp_hd',t_lphn:'lp_hn',t_lpbn:'lp_bn',t_lpcl:'lp_cl',t_lpbox:'lp_box',t_lpbh:'lp_bh',t_lpbw:'lp_bw',t_lpbk:'lp_bk',t_lpd:'lp_d',t_lpw:'lp_w',t_lpf:'lp_f',t_lpr:'lp_r',t_lpfh:'lp_fh',t_lpbr:'lp_br',t_lpfoot:'lp_foot',t_lpnotch:'lp_notch',t_title:'title',t_intro:'intro',t_drop:'drop',t_mode:'mode',t_h:'hh',t_b:'b',t_ps:'ps',t_m:'m',t_c:'c',t_hole:'hole',t_pw:'pw',t_ph:'ph',t_mir:'mir',t_str:'str',t_wht:'wht',t_simp:'simp',t_minf:'minf',t_br:'br',t_bron:'bron',t_name:'name',t_fmt:'fmt',t_src:'src',t_bk:'bk',t_eg:'eg',t_egmm:'egmm',t_bkmm:'bkmm',t_rg:'rg',t_rga:'rga',t_rghint:'rghint',t_rod:'rod',t_rid:'rid',t_rx:'rx',t_ry:'ry',t_trh:'trh',t_trhint:'trhint',t_tth:'tth',t_tsm:'tsm',t_tsp:'tsp',t_twd:'twd',t_tin:'tin'};
   $('libbtn').textContent=t('lib');
   for(const k in m)$(k).textContent=t(m[k]);
   [...$('ps').options].forEach(o=>o.textContent=t(o.value));
   $('run').textContent=t('run');$('v3btn').textContent=t('v3');$('t_savehint').textContent=t('savehint');
-  $('modes').innerHTML=['extrude','plate','stencil'].map(k=>`<button type="button" data-m="${k}" class="${k===mode?'on':''}">${esc(t('m_'+k))}</button>`).join('');
+  $('modes').innerHTML=['extrude','plate','stencil','lamp'].map(k=>`<button type="button" data-m="${k}" class="${k===mode?'on':''}">${esc(t('m_'+k))}</button>`).join('');
   $('modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;labels();preview()});
-  $('modehint').textContent=t('h_'+mode);$('brw').style.display=mode==='stencil'?'':'none';$('brw2').style.display=(mode==='stencil'&&$('bron').checked)?'':'none';$('t_h').textContent=mode==='stencil'?t('b'):t('hh');
+  $('modehint').textContent=t('h_'+mode);const lm=mode==='lamp';$('lampopts').style.display=lm?'':'none';$('lpboxrow').style.display=$('lpbox').checked?'':'none';$('lphangrow').style.display=$('lphang').checked?'':'none';$('h').parentElement.style.display=lm?'none':'';$('hole').parentElement.style.display=lm?'none':'';$('brw').style.display=mode==='stencil'?'':'none';$('brw2').style.display=(mode==='stencil'&&$('bron').checked)?'':'none';$('t_h').textContent=mode==='stencil'?t('b'):t('hh');
   $('bw').style.display=mode==='plate'?'':'none';$('bkwrap').style.display=mode==='extrude'?'':'none';$('bkrow').style.display=$('bk').checked?'':'none';$('egw').style.display=($('bk').checked&&mode==='extrude')?'':'none';$('egrow').style.display=($('bk').checked&&$('eg').checked&&mode==='extrude')?'':'none';$('plateopts').style.display=(mode==='extrude'&&!$('bk').checked)?'none':'contents';$('rgopts').style.display=$('rg').checked?'':'none';$('pv').classList.toggle('pick',$('rg').checked);
   $('rgpre').innerHTML=['top','bot','left','right'].map(k=>`<button type="button" data-p="${k}">${esc(t('r'+k))}</button>`).join('');$('rgpre').querySelectorAll('button').forEach(b=>b.onclick=()=>ringPreset(b.dataset.p));
   $('cw').style.display=['rect','square'].includes($('ps').value)?'':'none';$('pwrow').style.display=$('ps').value==='outline'?'none':'contents';
@@ -234,6 +256,7 @@ function labels(){
   $('here').textContent=hereTxt()}
 function params(){return{svg:svgText,mode,height_mm:mode==='stencil'?+$('b').value:+$('h').value,base_mm:mode==='stencil'?+$('h').value:+$('b').value,plate_shape:$('ps').value,plate_w:$('ps').value==='outline'?0:+$('pw').value,plate_h:$('ps').value==='outline'?0:+$('ph').value,margin:+$('m').value,corner:+$('c').value,hole_mm:+$('hole').value,
   backing_mm:(mode==='extrude'&&$('bk').checked)?+$('bkmm').value:0,engrave_mm:(mode==='extrude'&&$('bk').checked&&$('eg').checked)?Math.min(+$('egmm').value,Math.max(0,+$('bkmm').value-0.2)):0,ring:$('rg').checked,ring_all:$('rga').checked,ring_od:+$('rod').value,ring_id:+$('rid').value,ring_x:+$('rx').value,ring_y:+$('ry').value,
+  lamp_depth:+$('lpd').value,lamp_wall:+$('lpw').value,lamp_front:+$('lpf').value,lamp_ring:+$('lpr').value,lamp_foot_h:+$('lpfh').value,lamp_bridge:+$('lpbr').value,lamp_bridge_n:+$('lpbn').value,lamp_stencil:$('lpsten').checked,lamp_hang:$('lphang').checked,lamp_hang_d:+$('lphd').value,lamp_hang_n:+$('lphn').value,lamp_clear:+$('lpcl').value,lamp_box:$('lpbox').checked,lamp_box_h:+$('lpbh').value,lamp_box_wall:+$('lpbw').value,lamp_back:+$('lpbk').value,lamp_foot:$('lpfoot').checked,lamp_notch:$('lpnotch').checked,
   mirror:$('mir').checked,strokes:$('str').checked,skip_white:$('wht').checked,simplify:+$('simp').value,min_feature:+$('minf').value,bridge_mm:(mode==='stencil'&&$('bron').checked)?+$('br').value:0}}
 function msg(txt,cls){const m=$('msg');m.textContent=cls==='busy'?String(txt).replace(/[….]+$/,''):txt;m.className=cls||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
 function preview(){clearTimeout(pvTimer);if(!svgText)return;pvTimer=setTimeout(async()=>{const my=++pvSeq;
@@ -358,7 +381,7 @@ $('dz').onclick=()=>$('file').click();$('file').onchange=e=>loadFile(e.target.fi
 $('dz').ondragover=e=>{e.preventDefault();$('dz').classList.add('over')};$('dz').ondragleave=()=>$('dz').classList.remove('over');
 $('dz').ondrop=e=>{e.preventDefault();$('dz').classList.remove('over');loadFile(e.dataTransfer.files[0])};
 $('name').oninput=()=>{$('name').dataset.touched='1'};
-['h','b','m','c','hole','pw','ph','simp','minf','mir','str','wht'].forEach(i=>$(i).addEventListener('input',preview));['bkmm','egmm','rod','rid','rx','ry'].forEach(i=>$(i).addEventListener('input',preview));$('br').addEventListener('input',preview);$('bron').onchange=()=>{labels();preview()};$('eg').onchange=()=>{labels();preview()};$('rga').onchange=preview;$('bk').onchange=()=>{if($('bk').checked&&$('ps').value==='rect'){$('ps').value='outline'}labels();preview()};$('v3btn').onclick=open3d;$('rg').onchange=()=>{labels();if($('rg').checked&&+$('rx').value===0&&+$('ry').value===0)ringPreset('top');else preview()};
+['h','b','m','c','hole','pw','ph','simp','minf','mir','str','wht'].forEach(i=>$(i).addEventListener('input',preview));['lpbox','lphang'].forEach(i=>$(i).addEventListener('change',()=>{$('lpboxrow').style.display=$('lpbox').checked?'':'none';$('lphangrow').style.display=$('lphang').checked?'':'none'}));['lpsten','lphd','lphn','lphang','lpd','lpw','lpf','lpr','lpfh','lpbr','lpbn','lpcl','lpbox','lpbh','lpbw','lpbk','lpfoot','lpnotch'].forEach(i=>$(i).addEventListener('input',preview));['bkmm','egmm','rod','rid','rx','ry'].forEach(i=>$(i).addEventListener('input',preview));$('br').addEventListener('input',preview);$('bron').onchange=()=>{labels();preview()};$('eg').onchange=()=>{labels();preview()};$('rga').onchange=preview;$('bk').onchange=()=>{if($('bk').checked&&$('ps').value==='rect'){$('ps').value='outline'}labels();preview()};$('v3btn').onclick=open3d;$('rg').onchange=()=>{labels();if($('rg').checked&&+$('rx').value===0&&+$('ry').value===0)ringPreset('top');else preview()};
 ['tth','tsm','tsp','twd','tin'].forEach(i=>$(i).addEventListener('input',traceNow));$('ps').onchange=()=>{labels();preview()};
 let cur='',curSid='';   // dossier choisi : source + sous-dossier relatif
 function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}

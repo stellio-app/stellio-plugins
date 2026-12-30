@@ -1,5 +1,95 @@
 [
  {
+  "version": "1.0.9",
+  "items": {
+   "fr": [
+    "Mode Lampe : nouvelle option « Version pochoir » — le dessin est découpé dans la face avant et laisse passer la lumière (au lieu d'être une silhouette pleine), exactement comme le pochoir simple, sans ponts ajoutés."
+   ],
+   "en": [
+    "Lamp mode: new \"Stencil version\" option — the drawing is cut out of the front face and lets the light through (instead of being a solid silhouette), exactly like the plain stencil, with no added bridges."
+   ],
+   "de": [
+    "Lampenmodus: neue Option „Schablonenversion“ — die Zeichnung wird aus der Frontplatte ausgeschnitten und lässt das Licht durch (statt einer massiven Silhouette), genau wie die einfache Schablone, ohne zusätzliche Stege."
+   ],
+   "es": [
+    "Modo lámpara: nueva opción «Versión plantilla» — el dibujo se recorta en el frente y deja pasar la luz (en lugar de ser una silueta sólida), exactamente como la plantilla simple, sin puentes añadidos."
+   ],
+   "pt": [
+    "Modo lâmpada: nova opção «Versão estêncil» — o desenho é recortado na frente e deixa passar a luz (em vez de ser uma silhueta sólida), exatamente como o estêncil simples, sem pontes adicionadas."
+   ],
+   "it": [
+    "Modalità lampada: nuova opzione «Versione stencil» — il disegno viene ritagliato nel fronte e lascia passare la luce (invece di essere una silhouette piena), esattamente come lo stencil semplice, senza ponti aggiunti."
+   ],
+   "zh": [
+    "灯模式：新增「镂空版」选项——图案从前面板上镂空并透光（而不是实心剪影），与普通镂空模式完全一致，不会额外添加连接桥。"
+   ],
+   "ja": [
+    "ランプモード：新オプション「ステンシル版」— 図柄を前面から切り抜いて光を通します（塗りつぶしのシルエットの代わり）。通常のステンシルと同一で、ブリッジは追加されません。"
+   ]
+  }
+ },
+ {
+  "version": "1.0.8",
+  "items": {
+   "fr": [
+    "Nouveau mode « Lampe » : à partir d'un SVG, génère une lampe à silhouette (face avant noire d'un seul tenant avec cadre, paroi creuse, pied et passage de câble, plus un diffuseur blanc à glisser à l'arrière) exportée en 3MF multi-objets ou STL ; les morceaux flottants du dessin sont reliés par des ponts.",
+    "Mode Lampe : ponts beaucoup plus fins (1 mm par défaut, réglable de 0,6 à 3 mm) qui s'adaptent à la taille de chaque pièce (minimum 0,6 mm) ; seules les grosses pièces reçoivent 2 ponts.",
+    "Mode Lampe : nouvelle « boîte arrière » (fond + parois, passage de câble) réglable en hauteur, paroi et fond, avec jeu réglable ; sans elle, le diffuseur plat reste disponible.",
+    "Mode Lampe : réglages réorganisés et alignés en grille.",
+    "Mode Lampe : nouvelle option « Trous d'accrochage mural » (1 ou 2 trous en serrure dans le fond de la boîte arrière ou du diffuseur, diamètre de tête de vis réglable) ; la case du pied est précisée pour les boîtes (à décocher pour supprimer le pied)."
+   ],
+   "en": [
+    "New \"Lamp\" mode: from an SVG, builds a silhouette lamp (one-piece black front face with frame, hollow wall, foot and cable slot, plus a white diffuser that slides in from behind) exported as a multi-object 3MF or STL; floating parts of the drawing are joined with bridges.",
+    "Lamp mode: much thinner bridges (1 mm by default, adjustable from 0.6 to 3 mm) that adapt to each part's size (minimum 0.6 mm); only large parts get 2 bridges.",
+    "Lamp mode: new \"rear box\" (floor + walls, cable slot) with adjustable height, wall and floor, plus adjustable clearance; without it the flat diffuser is still available.",
+    "Lamp mode: settings reorganized and aligned in a grid.",
+    "Lamp mode: new \"Wall-hanging holes\" option (1 or 2 keyhole slots in the floor of the rear box or diffuser, adjustable screw-head diameter); the foot checkbox is clarified for boxes (untick to remove the foot)."
+   ],
+   "de": [
+    "Neuer Modus „Lampe“: erzeugt aus einem SVG eine Silhouettenlampe (schwarze Frontplatte aus einem Stück mit Rahmen, hohle Wand, Fuß und Kabelschlitz sowie ein weißer Diffusor zum Einschieben von hinten), exportiert als 3MF mit mehreren Objekten oder STL; frei schwebende Teile der Zeichnung werden durch Stege verbunden.",
+    "Lampenmodus: deutlich dünnere Stege (standardmäßig 1 mm, einstellbar von 0,6 bis 3 mm), die sich der Größe jedes Teils anpassen (mindestens 0,6 mm); nur große Teile erhalten 2 Stege.",
+    "Lampenmodus: neue „Rückbox“ (Boden + Wände, Kabelschlitz) mit einstellbarer Höhe, Wand und Boden sowie einstellbarem Spiel; ohne sie bleibt der flache Diffusor verfügbar.",
+    "Lampenmodus: Einstellungen neu geordnet und im Raster ausgerichtet.",
+    "Lampenmodus: neue Option „Aufhängelöcher für die Wand“ (1 oder 2 Schlüssellöcher im Boden der Rückbox oder des Diffusors, einstellbarer Schraubenkopf-Durchmesser); das Fuß-Kästchen ist für Boxen präzisiert (abwählen, um den Fuß zu entfernen)."
+   ],
+   "es": [
+    "Nuevo modo «Lámpara»: a partir de un SVG genera una lámpara de silueta (frente negro de una pieza con marco, pared hueca, pie y paso de cable, más un difusor blanco que se desliza por detrás) exportada como 3MF multiobjeto o STL; las partes sueltas del dibujo se unen con puentes.",
+    "Modo lámpara: puentes mucho más finos (1 mm por defecto, ajustables de 0,6 a 3 mm) que se adaptan al tamaño de cada pieza (mínimo 0,6 mm); solo las piezas grandes reciben 2 puentes.",
+    "Modo lámpara: nueva «caja trasera» (fondo + paredes, paso de cable) con altura, pared y fondo ajustables, y holgura ajustable; sin ella sigue disponible el difusor plano.",
+    "Modo lámpara: ajustes reorganizados y alineados en cuadrícula.",
+    "Modo lámpara: nueva opción «Agujeros para colgar en la pared» (1 o 2 ojos de cerradura en el fondo de la caja trasera o del difusor, diámetro de cabeza de tornillo ajustable); la casilla del pie se aclara para las cajas (desmárcala para quitar el pie)."
+   ],
+   "pt": [
+    "Novo modo «Lâmpada»: a partir de um SVG gera uma lâmpada de silhueta (frente preta de uma peça com moldura, parede oca, pé e passagem de cabo, mais um difusor branco que desliza por trás) exportada como 3MF multiobjeto ou STL; as partes soltas do desenho são ligadas por pontes.",
+    "Modo lâmpada: pontes muito mais finas (1 mm por omissão, ajustáveis de 0,6 a 3 mm) que se adaptam ao tamanho de cada peça (mínimo 0,6 mm); só as peças grandes recebem 2 pontes.",
+    "Modo lâmpada: nova «caixa traseira» (fundo + paredes, passagem de cabo) com altura, parede e fundo ajustáveis, e folga ajustável; sem ela o difusor plano continua disponível.",
+    "Modo lâmpada: ajustes reorganizados e alinhados em grelha.",
+    "Modo lâmpada: nova opção «Furos para pendurar na parede» (1 ou 2 furos em fechadura no fundo da caixa traseira ou do difusor, diâmetro da cabeça do parafuso ajustável); a caixa do pé foi clarificada para caixas (desmarque para retirar o pé)."
+   ],
+   "it": [
+    "Nuova modalità «Lampada»: da un SVG genera una lampada a silhouette (fronte nero in un solo pezzo con cornice, parete cava, piede e passaggio cavo, più un diffusore bianco da inserire da dietro) esportata come 3MF multi-oggetto o STL; le parti isolate del disegno vengono unite con ponti.",
+    "Modalità lampada: ponti molto più sottili (1 mm di default, regolabili da 0,6 a 3 mm) che si adattano alla dimensione di ogni pezzo (minimo 0,6 mm); solo i pezzi grandi ricevono 2 ponti.",
+    "Modalità lampada: nuova «scatola posteriore» (fondo + pareti, passaggio cavo) con altezza, parete e fondo regolabili e gioco regolabile; senza di essa il diffusore piatto resta disponibile.",
+    "Modalità lampada: impostazioni riorganizzate e allineate in griglia.",
+    "Modalità lampada: nuova opzione «Fori per appendere a parete» (1 o 2 fori a serratura nel fondo della scatola posteriore o del diffusore, diametro della testa della vite regolabile); la casella del piede è precisata per le scatole (deselezionala per eliminare il piede)."
+   ],
+   "zh": [
+    "新增「灯」模式：由 SVG 生成剪影灯（带边框的一体式黑色前面板、中空侧壁、底座和走线口，另有可从后方推入的白色扩散片），导出为多对象 3MF 或 STL；图案中悬空的部分用连接桥相连。",
+    "灯模式：连接桥大幅变细（默认 1 毫米，可在 0.6 至 3 毫米间调整），并随各零件大小自适应（最小 0.6 毫米）；只有大型零件才使用 2 个连接桥。",
+    "灯模式：新增可调的「后盒」（底 + 侧壁，带走线口），高度、壁厚和底厚均可设置，间隙可调；不使用时仍可选平板扩散片。",
+    "灯模式：设置项重新整理并按网格对齐。",
+    "灯模式：新增「墙面悬挂孔」选项（在后盒或扩散片底部开 1 个或 2 个锁孔形孔，螺丝头直径可调）；底座复选框对灯盒做了说明（取消勾选即可去掉底座）。"
+   ],
+   "ja": [
+    "新モード「ランプ」：SVG からシルエットランプを生成（枠付きの一体型黒い前面、中空の壁、スタンド、ケーブル用の切り欠き、後ろから差し込む白い拡散板）。複数オブジェクトの 3MF または STL で書き出し。図の孤立部分はブリッジで接続されます。",
+    "ランプモード：ブリッジを大幅に細くしました（既定 1 mm、0.6〜3 mm で調整可能）。各パーツの大きさに合わせて変わり（最小 0.6 mm）、2 本使うのは大きなパーツだけです。",
+    "ランプモード：高さ・壁・底を調整できる新しい「リアボックス」（底＋壁、ケーブル用切り欠き）と調整可能なクリアランス。使わない場合は平らな拡散板も選べます。",
+    "ランプモード：設定を整理してグリッドに整列。",
+    "ランプモード：新オプション「壁掛け用の穴」（リアボックスまたは拡散板の底に鍵穴型の穴を 1 つまたは 2 つ、ネジ頭の直径は調整可能）。スタンドのチェックボックスはボックス向けに説明を明確化（外すとスタンドなし）。"
+   ]
+  }
+ },
+ {
   "version": "1.0.7",
   "items": {
    "fr": [
