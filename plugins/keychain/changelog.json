@@ -1,68 +1,190 @@
 [
- {
-  "version": "1.0.1",
-  "items": {
-   "fr": [
-    "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour.",
-    "Nettoyage interne du code (imports et variables inutilisés), sans changement de comportement."
-   ],
-   "en": [
-    "Added the change log: the changes of each version will be listed here after every update.",
-    "Internal code clean-up (unused imports and variables), with no change in behavior."
-   ],
-   "de": [
-    "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt.",
-    "Interne Code-Bereinigung (ungenutzte Importe und Variablen), ohne Verhaltensänderung."
-   ],
-   "es": [
-    "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización.",
-    "Limpieza interna del código (importaciones y variables sin usar), sin cambios de comportamiento."
-   ],
-   "pt": [
-    "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização.",
-    "Limpeza interna do código (importações e variáveis não utilizadas), sem alteração de comportamento."
-   ],
-   "it": [
-    "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento.",
-    "Pulizia interna del codice (importazioni e variabili inutilizzate), senza cambiamenti di comportamento."
-   ],
-   "zh": [
-    "新增更改日志：每次更新后，这里会列出各版本的更改内容。",
-    "内部代码清理（移除未使用的导入和变量），行为不变。"
-   ],
-   "ja": [
-    "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。",
-    "内部コードの整理（未使用のインポートと変数を削除）。動作に変更はありません。"
-   ]
+  {
+    "version": "1.0.3",
+    "items": {
+      "fr": [
+        "Images PNG/JPG nettement plus précises : résolution de vectorisation portée à 1400 px, contours lissés au sous-pixel à partir de la transparence (plus d’effet d’escalier) et simplification adaptée à la taille réelle en mm.",
+        "Le liseré coloré autour des lettres/images fonctionne maintenant aussi en modes Incrusté et Gravé (bande de couleur affleurante ou creusée autour du motif), et plus seulement en Lettres en relief.",
+        "Mode « Incrusté » : le motif n’apparaît plus que sur la face supérieure (enfoncé de la profondeur réglable, le dessous reste uni) au lieu de traverser toute l’épaisseur ; les réglages du liseré (taille, hauteur, couleur) restent affichés en Incrusté et en Gravé, et ne disparaissent plus quand on change de mode."
+      ],
+      "en": [
+        "PNG/JPG images are much more accurate: tracing resolution raised to 1400 px, sub-pixel smoothed contours from the transparency (no more stair-stepping) and simplification matched to the real size in mm.",
+        "The colored outline around letters/images now also works in Inlay and Engrave modes (a flush or recessed colored band around the design), not only in Raised letters.",
+        "“Inlay” mode: the design now appears only on the top face (sunk to the adjustable depth, the underside stays plain) instead of going through the whole thickness; the outline settings (size, height, color) stay visible in Inlay and Engrave and no longer disappear when switching modes."
+      ],
+      "de": [
+        "PNG/JPG-Bilder sind deutlich genauer: Vektorisierungsauflösung auf 1400 px erhöht, subpixelgenau geglättete Konturen aus der Transparenz (keine Treppeneffekte mehr) und Vereinfachung passend zur realen Größe in mm.",
+        "Der farbige Rand um Buchstaben/Bilder funktioniert jetzt auch in den Modi Eingelegt und Gravur (bündiges oder vertieftes Farbband um das Motiv), nicht nur bei erhabenen Buchstaben.",
+        "Modus „Eingelegt“: Das Motiv erscheint nur noch auf der Oberseite (in der einstellbaren Tiefe versenkt, die Unterseite bleibt glatt) statt durch die ganze Dicke zu gehen; die Rand-Einstellungen (Größe, Höhe, Farbe) bleiben in Eingelegt und Gravur sichtbar und verschwinden beim Moduswechsel nicht mehr."
+      ],
+      "es": [
+        "Imágenes PNG/JPG mucho más precisas: resolución de vectorización elevada a 1400 px, contornos suavizados a nivel de subpíxel a partir de la transparencia (sin efecto escalera) y simplificación adaptada al tamaño real en mm.",
+        "El contorno de color alrededor de letras/imágenes funciona ahora también en los modos Incrustado y Grabado (banda de color a ras o rehundida alrededor del motivo), y no solo en Letras en relieve.",
+        "Modo «Incrustado»: el motivo aparece ahora solo en la cara superior (hundido a la profundidad ajustable, la parte inferior queda lisa) en lugar de atravesar todo el grosor; los ajustes del contorno (tamaño, altura, color) siguen visibles en Incrustado y Grabado y ya no desaparecen al cambiar de modo."
+      ],
+      "pt": [
+        "Imagens PNG/JPG muito mais precisas: resolução de vetorização elevada para 1400 px, contornos suavizados ao nível do subpixel a partir da transparência (sem efeito de escada) e simplificação adaptada ao tamanho real em mm.",
+        "O contorno colorido à volta das letras/imagens funciona agora também nos modos Incrustado e Gravado (faixa de cor rente ou rebaixada à volta do motivo), e não só em Letras em relevo.",
+        "Modo «Incrustado»: o motivo aparece agora só na face superior (rebaixado à profundidade ajustável, a parte de baixo fica lisa) em vez de atravessar toda a espessura; as definições do contorno (tamanho, altura, cor) continuam visíveis em Incrustado e Gravado e já não desaparecem ao mudar de modo."
+      ],
+      "it": [
+        "Immagini PNG/JPG molto più precise: risoluzione di vettorializzazione portata a 1400 px, contorni levigati a livello di sub-pixel dalla trasparenza (niente più effetto scala) e semplificazione adattata alla dimensione reale in mm.",
+        "Il bordo colorato attorno a lettere/immagini funziona ora anche nelle modalità Incastonato e Inciso (fascia di colore a filo o incavata attorno al motivo), e non solo in Lettere in rilievo.",
+        "Modalità «Incastonato»: il motivo compare ora solo sulla faccia superiore (incassato alla profondità regolabile, il lato inferiore resta liscio) invece di attraversare tutto lo spessore; le impostazioni del bordo (dimensione, altezza, colore) restano visibili in Incastonato e Inciso e non scompaiono più cambiando modalità."
+      ],
+      "zh": [
+        "PNG/JPG 图片精度大幅提升:矢量化分辨率提高到 1400 px,根据透明度进行亚像素平滑轮廓(不再有阶梯状锯齿),并按实际毫米尺寸进行简化。",
+        "字母/图片周围的彩色描边现在也适用于“嵌入”和“雕刻”模式(在图案周围形成齐平或凹陷的彩色带),不再仅限于浮雕字母。",
+        "“嵌入”模式:图案现在只出现在上表面(按可调深度下沉,底面保持平整),不再贯穿整个厚度;描边设置(大小、高度、颜色)在“嵌入”和“雕刻”模式下保持显示,切换模式时不再消失。"
+      ],
+      "ja": [
+        "PNG/JPG 画像の精度を大幅に向上:ベクター化解像度を 1400 px に引き上げ、透明度からサブピクセルで滑らかな輪郭を生成(階段状のギザギザを解消)、実寸(mm)に合わせた簡略化を適用。",
+        "文字・画像の周囲のカラー縁取りが、「象嵌」と「彫刻」モードでも使えるようになりました(模様の周りに面一または凹みのカラー帯)。浮き文字だけではありません。",
+        "「象嵌」モード:模様は上面のみに表示され(調整可能な深さまで沈め、下面は無地のまま)、厚み全体を貫通しなくなりました。縁取りの設定(サイズ・高さ・色)は「象嵌」「彫刻」でも表示されたままになり、モード切替で消えません。"
+      ]
+    }
+  },
+  {
+    "version": "1.0.2",
+    "items": {
+      "fr": [
+        "Nouveau : liseré coloré autour des lettres (style « Liseré ») : fond, liseré et lettres en relief, avec largeur et hauteur du liseré réglables et sa propre couleur (3 couleurs).",
+        "Nouveaux styles : Bulle (lettres arrondies par étages), Nuage (double contour en escalier), Plaque d’immatriculation (bordure, bande de couleur et code), Initiale (grande lettre en fond avec le prénom dessus), Tuiles modulaires (une tuile par lettre) et Texte + icône.",
+        "Nouveau : 8 icônes à placer à côté du texte (cœur, étoile, fleur, patte, éclair, lune, goutte) avec côté et taille réglables.",
+        "Nouveau : modèle « 3 SVG » — importe un SVG à gauche, un au milieu et un à droite (hauteur et espacement réglables) ; le texte devient facultatif et se place sous la rangée si le SVG du milieu est utilisé.",
+        "Nouveau : les zones du modèle « 3 SVG » acceptent aussi les images PNG, JPG, WebP, BMP et GIF : la transparence d’un PNG donne la forme, sinon les zones sombres sont vectorisées (trous conservés).",
+        "Modèle « 3 SVG » : l’image du milieu remplace désormais automatiquement l’espace du nom (« Tiger [image] Tag », sur une seule ligne) ; sans espace, elle se place au milieu du mot.",
+        "Modèle « 3 SVG » : chaque image (gauche, milieu, droite) a sa propre barre de taille (20 à 300 %), réglable indépendamment."
+      ],
+      "en": [
+        "New: colored outline around the letters (\"Outline\" style): backing, outline and raised letters, with adjustable outline width and height and its own color (3 colors).",
+        "New styles: Bubble (letters rounded in steps), Cloud (double stepped outline), License plate (border, colored band and code), Initial (big letter as backing with the name on top), Modular tiles (one tile per letter) and Text + icon.",
+        "New: 8 icons to place next to the text (heart, star, flower, paw, bolt, moon, drop) with adjustable side and size.",
+        "New: “3 SVG” template — import one SVG on the left, one in the middle and one on the right (adjustable height and spacing); the text becomes optional and goes below the row when the middle SVG is used.",
+        "New: the “3 SVG” template slots also accept PNG, JPG, WebP, BMP and GIF images: a PNG’s transparency defines the shape, otherwise dark areas are vectorized (holes kept).",
+        "“3 SVG” template: the middle image now automatically replaces the space in the name (“Tiger [image] Tag”, on a single line); with no space it sits in the middle of the word.",
+        "“3 SVG” template: each image (left, middle, right) has its own size slider (20 to 300%), adjustable independently."
+      ],
+      "de": [
+        "Neu: farbiger Rand um die Buchstaben (Stil „Rand“): Platte, Rand und erhabene Buchstaben, mit einstellbarer Randbreite und -höhe und eigener Farbe (3 Farben).",
+        "Neue Stile: Blase (Buchstaben stufenweise abgerundet), Wolke (doppelter gestufter Rand), Kennzeichen (Rahmen, farbiger Streifen und Code), Initiale (große Buchstabe als Platte mit dem Namen darauf), Modulare Kacheln (eine Kachel pro Buchstabe) und Text + Symbol.",
+        "Neu: 8 Symbole neben dem Text (Herz, Stern, Blume, Pfote, Blitz, Mond, Tropfen) mit einstellbarer Seite und Größe.",
+        "Neu: Vorlage „3 SVG“ — je ein SVG links, in der Mitte und rechts importieren (Höhe und Abstand einstellbar); der Text ist optional und steht unter der Reihe, wenn das mittlere SVG genutzt wird.",
+        "Neu: Die Felder der „3 SVG“-Vorlage akzeptieren auch PNG-, JPG-, WebP-, BMP- und GIF-Bilder: die Transparenz eines PNG bildet die Form, sonst werden dunkle Bereiche vektorisiert (Löcher bleiben erhalten).",
+        "Vorlage „3 SVG“: Das mittlere Bild ersetzt nun automatisch das Leerzeichen im Namen („Tiger [Bild] Tag“, einzeilig); ohne Leerzeichen steht es mitten im Wort.",
+        "Vorlage „3 SVG“: Jedes Bild (links, Mitte, rechts) hat einen eigenen Größenregler (20 bis 300 %), unabhängig einstellbar."
+      ],
+      "es": [
+        "Nuevo: contorno de color alrededor de las letras (estilo «Contorno»): base, contorno y letras en relieve, con anchura y altura del contorno ajustables y su propio color (3 colores).",
+        "Nuevos estilos: Burbuja (letras redondeadas por niveles), Nube (doble contorno escalonado), Matrícula (borde, banda de color y código), Inicial (letra grande de fondo con el nombre encima), Teselas modulares (una tesela por letra) y Texto + icono.",
+        "Nuevo: 8 iconos junto al texto (corazón, estrella, flor, huella, rayo, luna, gota) con lado y tamaño ajustables.",
+        "Nuevo: modelo «3 SVG» — importa un SVG a la izquierda, uno en el centro y uno a la derecha (altura y espacio ajustables); el texto pasa a ser opcional y va bajo la fila si se usa el SVG central.",
+        "Nuevo: las zonas del modelo «3 SVG» también aceptan imágenes PNG, JPG, WebP, BMP y GIF: la transparencia de un PNG define la forma; si no, se vectorizan las zonas oscuras (se conservan los huecos).",
+        "Modelo «3 SVG»: la imagen central sustituye ahora automáticamente el espacio del nombre («Tiger [imagen] Tag», en una sola línea); sin espacio, va en medio de la palabra.",
+        "Modelo «3 SVG»: cada imagen (izquierda, centro, derecha) tiene su propia barra de tamaño (20 a 300 %), ajustable de forma independiente."
+      ],
+      "pt": [
+        "Novo: contorno colorido à volta das letras (estilo «Contorno»): base, contorno e letras em relevo, com largura e altura do contorno ajustáveis e cor própria (3 cores).",
+        "Novos estilos: Bolha (letras arredondadas por níveis), Nuvem (duplo contorno em degraus), Matrícula (borda, faixa colorida e código), Inicial (letra grande como fundo com o nome por cima), Peças modulares (uma peça por letra) e Texto + ícone.",
+        "Novo: 8 ícones ao lado do texto (coração, estrela, flor, pata, raio, lua, gota) com lado e tamanho ajustáveis.",
+        "Novo: modelo «3 SVG» — importe um SVG à esquerda, um no meio e um à direita (altura e espaço ajustáveis); o texto passa a ser opcional e fica por baixo da linha quando o SVG do meio é usado.",
+        "Novo: as zonas do modelo «3 SVG» também aceitam imagens PNG, JPG, WebP, BMP e GIF: a transparência de um PNG define a forma; caso contrário, as áreas escuras são vetorizadas (furos mantidos).",
+        "Modelo «3 SVG»: a imagem do meio substitui agora automaticamente o espaço do nome («Tiger [imagem] Tag», numa só linha); sem espaço, fica a meio da palavra.",
+        "Modelo «3 SVG»: cada imagem (esquerda, meio, direita) tem a sua própria barra de tamanho (20 a 300 %), ajustável de forma independente."
+      ],
+      "it": [
+        "Novità: bordo colorato attorno alle lettere (stile «Bordo»): base, bordo e lettere in rilievo, con larghezza e altezza del bordo regolabili e colore proprio (3 colori).",
+        "Nuovi stili: Bolla (lettere arrotondate a livelli), Nuvola (doppio bordo a gradini), Targa (bordo, banda colorata e codice), Iniziale (lettera grande come fondo con il nome sopra), Tessere modulari (una tessera per lettera) e Testo + icona.",
+        "Novità: 8 icone accanto al testo (cuore, stella, fiore, zampa, fulmine, luna, goccia) con lato e dimensione regolabili.",
+        "Novità: modello «3 SVG» — importa un SVG a sinistra, uno al centro e uno a destra (altezza e spazio regolabili); il testo diventa facoltativo e va sotto la riga se si usa l’SVG centrale.",
+        "Novità: le aree del modello «3 SVG» accettano anche immagini PNG, JPG, WebP, BMP e GIF: la trasparenza di un PNG definisce la forma, altrimenti le zone scure vengono vettorializzate (fori mantenuti).",
+        "Modello «3 SVG»: l’immagine centrale sostituisce ora automaticamente lo spazio del nome («Tiger [immagine] Tag», su una sola riga); senza spazio va a metà parola.",
+        "Modello «3 SVG»: ogni immagine (sinistra, centro, destra) ha il proprio cursore di dimensione (da 20 a 300 %), regolabile in modo indipendente."
+      ],
+      "zh": [
+        "新增:字母周围的彩色描边(“描边”样式):底板、描边和浮雕字母,描边宽度和高度可调并有独立颜色(3 色)。",
+        "新样式:气泡(字母分层圆润)、云朵(双层阶梯描边)、车牌(边框、彩色色带和代码)、首字母(大字母作底并叠加名字)、模块化方块(每个字母一块)以及文字 + 图标。",
+        "新增:文字旁可放置 8 种图标(爱心、星星、花朵、爪印、闪电、月亮、水滴),位置和大小可调。",
+        "新增:“3 SVG”模板 —— 左、中、右各导入一个 SVG(高度和间距可调);文字变为可选,使用中间 SVG 时文字位于该行下方。",
+        "新增:“3 SVG”模板的各个位置也支持 PNG、JPG、WebP、BMP 和 GIF 图片:PNG 的透明度决定形状,否则对深色区域进行矢量化(保留孔洞)。",
+        "“3 SVG”模板:中间图片现在会自动替换名字中的空格(“Tiger [图片] Tag”,单行显示);没有空格时位于单词中间。",
+        "“3 SVG”模板:左、中、右每张图片都有独立的大小滑块(20% 至 300%)。"
+      ],
+      "ja": [
+        "新機能:文字まわりのカラー縁取り(「縁取り」スタイル):土台・縁取り・浮き出し文字の3色構成。縁取りの幅と高さ、色を調整可能。",
+        "新スタイル:バブル(文字を段階的に丸める)、雲(二重の階段状縁取り)、ナンバープレート(枠、カラー帯、コード)、イニシャル(大きな文字を土台に名前を重ねる)、モジュラータイル(1文字ごとにタイル)、テキスト + アイコン。",
+        "新機能:テキストの横に置ける8種のアイコン(ハート、星、花、肉球、稲妻、月、しずく)。位置とサイズを調整可能。",
+        "新機能:「3 SVG」テンプレート — 左・中央・右に SVG を1つずつ読み込み(高さと間隔を調整可能)。テキストは任意で、中央の SVG を使う場合は行の下に配置されます。",
+        "新機能:「3 SVG」テンプレートの各枠で PNG・JPG・WebP・BMP・GIF 画像も使用可能。PNG は透明部分が形になり、それ以外は暗い領域をベクター化します(穴も保持)。",
+        "「3 SVG」テンプレート:中央の画像が名前のスペースを自動的に置き換えます(「Tiger [画像] Tag」、1行)。スペースがない場合は単語の中央に入ります。",
+        "「3 SVG」テンプレート:左・中央・右の各画像に独立したサイズスライダー(20〜300%)を追加。"
+      ]
+    }
+  },
+  {
+    "version": "1.0.1",
+    "items": {
+      "fr": [
+        "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour.",
+        "Nettoyage interne du code (imports et variables inutilisés), sans changement de comportement."
+      ],
+      "en": [
+        "Added the change log: the changes of each version will be listed here after every update.",
+        "Internal code clean-up (unused imports and variables), with no change in behavior."
+      ],
+      "de": [
+        "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt.",
+        "Interne Code-Bereinigung (ungenutzte Importe und Variablen), ohne Verhaltensänderung."
+      ],
+      "es": [
+        "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización.",
+        "Limpieza interna del código (importaciones y variables sin usar), sin cambios de comportamiento."
+      ],
+      "pt": [
+        "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização.",
+        "Limpeza interna do código (importações e variáveis não utilizadas), sem alteração de comportamento."
+      ],
+      "it": [
+        "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento.",
+        "Pulizia interna del codice (importazioni e variabili inutilizzate), senza cambiamenti di comportamento."
+      ],
+      "zh": [
+        "新增更改日志：每次更新后，这里会列出各版本的更改内容。",
+        "内部代码清理（移除未使用的导入和变量），行为不变。"
+      ],
+      "ja": [
+        "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。",
+        "内部コードの整理（未使用のインポートと変数を削除）。動作に変更はありません。"
+      ]
+    }
+  },
+  {
+    "version": "1.0.0",
+    "items": {
+      "fr": [
+        "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour."
+      ],
+      "en": [
+        "Added the change log: the changes of each version will be listed here after every update."
+      ],
+      "de": [
+        "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt."
+      ],
+      "es": [
+        "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización."
+      ],
+      "pt": [
+        "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização."
+      ],
+      "it": [
+        "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento."
+      ],
+      "zh": [
+        "新增更改日志：每次更新后，这里会列出各版本的更改内容。"
+      ],
+      "ja": [
+        "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。"
+      ]
+    }
   }
- },
- {
-  "version": "1.0.0",
-  "items": {
-   "fr": [
-    "Ajout du journal des modifications : les changements de chaque version seront détaillés ici après chaque mise à jour."
-   ],
-   "en": [
-    "Added the change log: the changes of each version will be listed here after every update."
-   ],
-   "de": [
-    "Änderungsverlauf hinzugefügt: Die Änderungen jeder Version werden hier nach jedem Update aufgeführt."
-   ],
-   "es": [
-    "Se añade el historial de cambios: los cambios de cada versión se detallarán aquí tras cada actualización."
-   ],
-   "pt": [
-    "Adicionado o histórico de alterações: as alterações de cada versão serão detalhadas aqui após cada atualização."
-   ],
-   "it": [
-    "Aggiunta la cronologia delle modifiche: le novità di ogni versione saranno elencate qui dopo ogni aggiornamento."
-   ],
-   "zh": [
-    "新增更改日志：每次更新后，这里会列出各版本的更改内容。"
-   ],
-   "ja": [
-    "変更履歴を追加しました。更新のたびに、各バージョンの変更点がここに表示されます。"
-   ]
-  }
- }
 ]
