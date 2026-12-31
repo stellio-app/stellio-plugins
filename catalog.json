@@ -236,11 +236,11 @@
     {
       "id": "keychain",
       "name": "Keychain",
-      "version": "1.0.2",
+      "version": "1.0.3",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.2/keychain-1.0.2.zip",
-      "sha256": "b1dd2ffdd56b800a49404dbef4eb7467592ac8167d9421cf9afe6839299f334e",
-      "signature": "92847a561fdc730db61bd32ea560cee3c870d5a5960144a5c2f90a737922bc0691dc29dec5e280463fbdff4b560d450090b57c86e9ac52e6599c1245c3f8d80e",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.3/keychain-1.0.3.zip",
+      "sha256": "4b09ba929797db5dda874ba4a8ca1ba3eeaf536a60be4752dc368498c1ad0bac",
+      "signature": "350f02e8dc970de01c202b8f0a874efb565f91bc6fbe7e8a0e16f147e5a750d344a30b2dfd0e6b2b043bda81a1f895523117c0ff6daf6faa8a333f16da606b01",
       "permissions": [
         "ui",
         "api:read",
