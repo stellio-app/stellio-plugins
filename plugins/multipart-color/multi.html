@@ -1,0 +1,319 @@
+<style>
+html,body{background:transparent}
+body{margin:0;padding:16px;color:var(--st-text,#eee);font:14px/1.5 system-ui,sans-serif}
+h1{font-size:18px;margin:0 0 4px}
+p.sub{margin:0 0 14px;color:var(--st-muted,#999)}
+.card{background:var(--st-card,#1b1b1b);border:1px solid var(--st-border,#333);border-radius:8px;padding:14px;margin-bottom:12px}
+label.chk{display:flex;gap:8px;align-items:center;font-size:13px;color:inherit;margin:10px 0 0}label.chk input{width:auto}
+label{display:block;font-size:12px;color:var(--st-muted,#999);margin:8px 0 3px}
+input,select{width:100%;box-sizing:border-box;padding:7px 9px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit}
+input[type=color]{padding:1px;height:30px;width:42px;cursor:pointer}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:130px}
+button{padding:8px 14px;border-radius:6px;border:1px solid var(--st-border,#333);background:var(--st-panel,#161616);color:inherit;font:inherit;cursor:pointer}
+button.primary{background:var(--st-accent,#4ea1d3);border-color:transparent;color:#fff}
+button:disabled{opacity:.5;cursor:default}
+h2{font-size:14px;margin:0 0 6px}
+.hint{font-size:12px;opacity:.75}
+.work{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap}.wl{flex:1 1 440px;min-width:0}.wr{flex:1 1 400px;min-width:280px}
+#dz{border:2px dashed var(--st-border,#444);border-radius:10px;padding:22px;text-align:center;cursor:pointer;background:rgba(127,127,127,.06)}
+#dz.over{border-color:var(--st-accent,#4ea1d3);background:color-mix(in srgb,var(--st-accent,#4ea1d3) 14%,transparent)}
+#fileinfo{margin-top:8px;font-size:12px;opacity:.85}
+.tbl{width:100%;border-collapse:collapse;font-size:13px}.tbl th{font-size:11px;text-align:left;font-weight:600;opacity:.7;padding:4px 6px;border-bottom:1px solid var(--st-border,#333)}
+.tbl td{padding:4px 6px;border-bottom:1px solid var(--st-border,#333);vertical-align:middle}.tbl tr:hover td{background:color-mix(in srgb,var(--st-accent,#4ea1d3) 10%,transparent)}
+.tbl input[type=text]{padding:3px 6px}.tbl select{padding:3px 6px}.tbl input[type=checkbox]{width:auto}
+.sw{display:inline-block;width:18px;height:18px;border-radius:4px;border:1px solid rgba(127,127,127,.6);vertical-align:middle}
+.tblw{max-height:430px;overflow:auto;border:1px solid var(--st-border,#333);border-radius:6px}
+#stage{position:relative;border:1px solid var(--st-border,#333);border-radius:8px;background:radial-gradient(circle at 50% 40%,rgba(127,127,127,.18),rgba(127,127,127,.05));overflow:hidden;touch-action:none}
+#cv{display:block;width:100%;height:auto;aspect-ratio:4/3;cursor:grab}
+.vb{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.vb button{padding:4px 10px;font-size:12px}
+.fils{display:flex;flex-direction:column;gap:6px}.fil{display:flex;align-items:center;gap:8px;padding:4px 6px;border:1px solid var(--st-border,#333);border-radius:6px;background:var(--st-panel,#161616)}
+.fil b{min-width:54px;font-weight:600}.fil span{flex:1;min-width:0;opacity:.8;font-size:12px}
+#msg{margin-top:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--st-border,#333);display:none}
+#msg.err{border-color:var(--st-danger,#e5484d)}#msg.ok{border-color:var(--st-success,#30a46c)}
+#msg.finished{display:flex!important;align-items:center;gap:14px;padding:14px 16px;border:2px solid var(--st-success,#30a46c);background:color-mix(in srgb,var(--st-success,#30a46c) 14%,transparent)}
+#msg .tick{flex:none;width:34px;height:34px;border-radius:50%;background:var(--st-success,#30a46c);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700}
+#msg small{display:block;opacity:.8;word-break:break-all}
+#msg.busy{display:block}
+.crumb{display:flex;flex-wrap:wrap;gap:4px;align-items:center;margin:2px 0 6px;font-size:13px}
+.srcrow{display:flex;gap:8px;align-items:center}.srcrow select{flex:1 1 0;width:auto;min-width:0}.srcrow .dsel{margin-top:0;flex:none}
+.dsel{display:flex;gap:8px;align-items:center;margin-top:8px}.dsel button{background:transparent;border-color:transparent;padding:6px 12px;font-size:13px;display:inline-flex;align-items:center;justify-content:center;gap:8px}.dsel button:hover{background:color-mix(in srgb,var(--st-text,#eee) 8%,transparent)}.dsel #mkopen{flex:1}.mi{display:inline-flex;color:var(--st-accent,#4ea1d3)}.mo{position:fixed;inset:0;background:rgba(0,0,0,.75);backdrop-filter:blur(5px);display:flex;align-items:center;justify-content:center;z-index:50}.mo .md{background:var(--st-panel,#1e2129);border:1px solid var(--st-border,#2a2f3a);border-radius:16px;padding:28px;max-width:450px;width:90%;box-shadow:0 12px 40px rgba(0,0,0,.6)}.mo h3{margin:0 0 14px;font-size:18px;display:flex;gap:12px;align-items:center}.mo h3 .mi svg{width:24px;height:24px}.mo p{margin:0 0 14px;opacity:.75;line-height:1.5}.mo input{padding:12px 16px;border:2px solid var(--st-border,#2a2f3a);border-radius:10px;margin-bottom:20px;background:var(--st-bg,#161a22)}.mo input:focus{outline:none;border-color:var(--st-accent,#4ea1d3);box-shadow:0 0 0 3px color-mix(in srgb,var(--st-accent,#4ea1d3) 35%,transparent)}.mo .bt button:not(.primary){background:var(--st-hover,#2a2f3a)}.mo .bt{display:flex;gap:12px;justify-content:flex-end}.mo .bt button{padding:11px 24px;border-radius:10px;border:none}.mo .bt .primary{font-weight:600}.mk{display:flex;gap:8px;margin-top:8px}.mk input{flex:1}
+.here{margin-top:6px;font-size:12px;opacity:.85}
+.dots{display:inline-flex;gap:4px;margin-left:8px;vertical-align:middle}.dots i{width:6px;height:6px;border-radius:50%;background:currentColor;animation:dotb 1.2s infinite ease-in-out both}.dots i:nth-child(2){animation-delay:.18s}.dots i:nth-child(3){animation-delay:.36s}@keyframes dotb{0%,80%,100%{transform:translateY(0);opacity:.35}40%{transform:translateY(-5px);opacity:1}}
+.cuts .cut,.prow,.srcrow,.btns,.dsel{flex-wrap:wrap}
+.cols>.r .oc .srcrow{flex-wrap:nowrap}.cols>.r .oc .srcrow select{flex:1 1 0}
+.cols>.r .oc .here{margin-top:2px}
+.srcrow{flex-wrap:wrap}.srcrow select{flex:1 1 100%}
+.oc .dsel{margin-top:4px}
+</style>
+<h1 id="t_title"></h1>
+<p class="sub" id="t_sub"></p>
+<div class="work">
+ <div class="wl">
+  <div class="card">
+   <div id="dz"><div id="t_drop"></div><div class="hint" id="t_drop2" style="margin-top:4px"></div><input type="file" id="file" accept=".3mf,.stl,.obj" style="display:none"></div>
+   <div class="btns" style="margin-top:8px"><button type="button" id="pickbtn" style="display:none"></button></div>
+   <div id="fileinfo"></div>
+  </div>
+  <div class="card" id="pj_card" style="display:none"></div>
+  <div class="card" id="partsCard" style="display:none">
+   <h2 id="t_parts"></h2>
+   <div class="hint" id="t_partshint" style="margin-bottom:6px"></div>
+   <div class="tblw"><table class="tbl"><thead><tr><th></th><th id="th_name"></th><th id="th_src"></th><th id="th_fil"></th><th id="th_faces"></th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+ </div>
+ <div class="wr">
+  <div class="card">
+   <div id="stage"><canvas id="cv" width="640" height="480"></canvas></div>
+   <div class="vb"><button type="button" id="vf"></button><button type="button" id="vi"></button><button type="button" id="vs"></button><button type="button" id="vt"></button></div>
+   <div class="hint" id="t_vhint" style="margin-top:6px"></div>
+  </div>
+  <div class="card" id="filCard" style="display:none">
+   <h2 id="t_fils"></h2>
+   <div class="row">
+    <div><label id="t_tol"></label><input id="tol" type="number" min="0" max="120" step="1" value="12"></div>
+    <div><label id="t_max"></label><input id="max" type="number" min="0" max="32" step="1" value="0"></div>
+   </div>
+   <div class="btns" style="margin:8px 0"><button type="button" id="regroup"></button> <button type="button" id="autocol"></button></div>
+   <div class="hint" id="t_filhint" style="margin-bottom:6px"></div>
+   <div class="fils" id="fils"></div>
+  </div>
+  <div class="card" id="outCard" style="display:none">
+   <div class="row"><div><label id="t_name"></label><input id="name" maxlength="120"></div>
+    <div><label id="t_fmt"></label><select id="fmt"><option value="bambu" id="ofb"></option><option value="3mf" id="ofs"></option></select></div></div>
+   <div id="layBox" style="display:none"><label id="t_lay"></label><select id="lay"><option value="assemble" id="ola" hidden></option><option value="pack" id="olp"></option><option value="keep" id="olk"></option></select><div class="hint" id="t_layhint"></div></div>
+   <label class="chk"><input type="checkbox" id="center" checked><span id="t_center"></span></label>
+   <label class="chk"><input type="checkbox" id="merge"><span id="t_merge"></span></label>
+   <div>
+    <label id="t_src"></label>
+    <div class="srcrow"><select id="src"></select><div class="dsel"><button type="button" id="mkopen"></button><button type="button" id="browse" class="ico"></button></div></div>
+    <div class="here" id="here"></div>
+   </div>
+   <div class="btns"><button id="run" class="primary" disabled></button></div>
+   <div class="hint" id="t_limits" style="margin-top:8px"></div>
+  </div>
+  <div id="msg"></div>
+ </div>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const T={
+fr:{title:'Multi-parts → Multicolore',sub:'Assemble un modèle multi-pièces (3MF, STL, OBJ) en un seul fichier multicolore, prêt à imprimer en une fois.',
+ drop:'Glisse un fichier 3MF, STL ou OBJ ici, ou clique pour le choisir',drop2:'Les couleurs sont lues dans le fichier (matériaux 3MF, extrudeurs Bambu / Orca / Prusa). Aucun filament du stock n\'est utilisé.',pick:'Parcourir…',
+ parts:'Pièces détectées',partshint:'Décoche une pièce pour l\'exclure. Survole une ligne pour la repérer dans l\'aperçu.',thname:'Pièce',thsrc:'Couleur d\'origine',thfil:'Filament',thfaces:'Triangles',
+ fils:'Filaments',tol:'Tolérance de fusion des couleurs (0–120)',max:'Filaments maximum (0 = illimité)',regroup:'Regrouper les couleurs',autocol:'Une couleur par pièce',
+ filhint:'Chaque filament correspond à une couleur du fichier ; change la couleur à droite pour l\'adapter à ta bobine. Les pièces sans couleur reçoivent un filament gris.',
+ name:'Nom du fichier',fmt:'Format',lay:'Disposition des pièces',ola:'Assembler automatiquement (faces de contact)',asmfound:'Assemblage trouvé : chaque pièce est recalée sur son logement ({n} liaisons).',asmfile:'Assemblage du fichier repris pour {n} pièces{m}.',asmmerge:' ; {k} sous-ensemble(s) recalé(s) par leurs faces de contact',asmnone:'Aucun assemblage trouvé : les pièces ne portent pas de logements plats correspondants.',asmwait:'Recherche de l\'assemblage…',olp:'Les ranger côte à côte, à plat',olk:'Garder les positions du fichier',layhint:'Ce fichier range ses pièces sur des plateaux séparés, sans position d\'assemblage. Si les pièces ont des logements plats correspondants, elles sont assemblées automatiquement ; sinon elles sont rangées côte à côte.',fb:'3MF Bambu Studio / OrcaSlicer (un objet, parties colorées)',fs:'3MF standard (couleur par triangle)',center:'Centrer sur le plateau et poser à plat',merge:'Fusionner les pièces de même filament en une seule partie',
+ src:'Enregistrer dans (source)',selfold:'— Choisir un dossier —',here:'Enregistrement dans : ',same:'(choisis un dossier)',run:'Créer le fichier multicolore',
+ vf:'Face',vi:'3D',vs:'Côté',vt:'Dessus',vhint:'Glisse pour tourner, molette pour zoomer, Maj + glisser pour déplacer.',
+ outside:'Ce dossier n\'est dans aucune de tes sources : ajoute-le d\'abord comme source, ou choisis un dossier d\'une source.',mkopen:'Créer un dossier',mkenter:'Nom du nouveau dossier',mkph:'Nom du dossier',cancel:'Annuler',create:'Créer',
+ loading:'Lecture du fichier',busy:'Création',fin:'Terminé',done:'{f} — {x} × {y} × {z} mm, {p} parties, {l} filaments, {n} triangles',savedin:'Enregistré dans : ',nofolder:'Choisis d\'abord un dossier d\'enregistrement',
+ info:'{n} — {p} pièces, {x} × {y} × {z} mm, {f} triangles',nocolor:'sans couleur',shells:'Fichier d\'un seul tenant : les pièces ont été séparées automatiquement (morceaux non reliés).',
+ limits:'Les filaments listés sont ceux à charger dans l\'AMS (ou à changer manuellement). Vérifie les couleurs et le placement dans le slicer avant d\'imprimer.',
+ pickfail:'Fichier illisible'},
+en:{title:'Multi-part → Multicolor',sub:'Assembles a multi-part model (3MF, STL, OBJ) into one multicolor file, ready to print in a single go.',
+ drop:'Drop a 3MF, STL or OBJ file here, or click to choose one',drop2:'Colors are read from the file (3MF materials, Bambu / Orca / Prusa extruders). No stock filament is used.',pick:'Browse…',
+ parts:'Detected parts',partshint:'Untick a part to exclude it. Hover a row to locate it in the preview.',thname:'Part',thsrc:'Original color',thfil:'Filament',thfaces:'Triangles',
+ fils:'Filaments',tol:'Color merge tolerance (0–120)',max:'Maximum filaments (0 = unlimited)',regroup:'Group colors',autocol:'One color per part',
+ filhint:'Each filament matches a color of the file; change its color to fit your spool. Parts without color get a gray filament.',
+ name:'File name',fmt:'Format',lay:'Part layout',ola:'Assemble automatically (contact faces)',asmfound:'Assembly found: each part is fitted onto its pocket ({n} links).',asmfile:'Assembly taken from the file for {n} parts{m}.',asmmerge:'; {k} sub-assembl(ies) fitted by their contact faces',asmnone:'No assembly found: the parts have no matching flat pockets.',asmwait:'Looking for the assembly…',olp:'Place side by side, laid flat',olk:'Keep the file positions',layhint:'This file stores its parts on separate plates with no assembly position. If the parts have matching flat pockets they are assembled automatically; otherwise they are placed side by side.',fb:'Bambu Studio / OrcaSlicer 3MF (one object, colored parts)',fs:'Standard 3MF (color per triangle)',center:'Center on the bed and lay on the plate',merge:'Merge parts of the same filament into one part',
+ src:'Save in (source)',selfold:'— Choose a folder —',here:'Saving in: ',same:'(choose a folder)',run:'Create the multicolor file',
+ vf:'Front',vi:'3D',vs:'Side',vt:'Top',vhint:'Drag to rotate, wheel to zoom, Shift + drag to pan.',
+ outside:'This folder is not in any of your sources: add it as a source first, or pick a folder from a source.',mkopen:'Create a folder',mkenter:'Name of the new folder',mkph:'Folder name',cancel:'Cancel',create:'Create',
+ loading:'Reading the file',busy:'Creating',fin:'Done',done:'{f} — {x} × {y} × {z} mm, {p} parts, {l} filaments, {n} triangles',savedin:'Saved in: ',nofolder:'Choose a destination folder first',
+ info:'{n} — {p} parts, {x} × {y} × {z} mm, {f} triangles',nocolor:'no color',shells:'Single-piece file: the parts were split automatically (unconnected shells).',
+ limits:'The listed filaments are the ones to load in the AMS (or swap by hand). Check the colors and placement in the slicer before printing.',
+ pickfail:'Unreadable file'}};
+let L='fr';const t=k=>(T[L]||T.en)[k]||T.en[k]||k;
+function msg(txt,cls){const m=$('msg');m.className=cls||'';m.textContent=txt||'';if(cls==='busy'){const d=document.createElement('span');d.className='dots';d.innerHTML='<i></i><i></i><i></i>';m.appendChild(d)}m.style.display=txt?'block':'none'}
+let SRC=null,TOKEN=null,PARTS=[],FIL=[],MESH=null,HOVER=-1,INFO=null;
+function labels(){const m={t_title:'title',t_sub:'sub',t_drop:'drop',t_drop2:'drop2',t_parts:'parts',t_partshint:'partshint',th_name:'thname',th_src:'thsrc',th_fil:'thfil',th_faces:'thfaces',t_fils:'fils',t_tol:'tol',t_max:'max',t_filhint:'filhint',t_name:'name',t_fmt:'fmt',t_center:'center',t_merge:'merge',t_lay:'lay',ola:'ola',olp:'olp',olk:'olk',t_layhint:'layhint',t_src:'src',t_vhint:'vhint',t_limits:'limits',ofb:'fb',ofs:'fs'};
+ for(const k in m)$(k).textContent=t(m[k]);$('pickbtn').textContent=t('pick');$('regroup').textContent=t('regroup');$('autocol').textContent=t('autocol');$('run').textContent=t('run');
+ $('vf').textContent=t('vf');$('vi').textContent=t('vi');$('vs').textContent=t('vs');$('vt').textContent=t('vt');$('mkopen').innerHTML=ICO_PLUS+' '+esc(t('mkopen'));$('browse').innerHTML=ICO_OPEN;
+ if($('src').options[0]&&!$('src').options[0].dataset.sid)$('src').options[0].textContent=t('selfold');$('here').textContent=hereTxt()}
+const hexRgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1],a[2]-b[2]);
+function groupColors(){
+  const tol=Math.max(0,+$('tol').value||0),mx=Math.max(0,Math.floor(+$('max').value||0));
+  const cl=[];const withC=PARTS.filter(p=>p.hex).sort((a,b)=>b.faces-a.faces);
+  withC.forEach(p=>{const rgb=hexRgb(p.hex);let best=null,bd=1e9;cl.forEach(c=>{const d=dist(rgb,c.rgb);if(d<bd){bd=d;best=c}});
+    if(best&&bd<=tol){best.m.push(p);best.w+=p.faces}else cl.push({hex:p.hex,rgb,m:[p],w:p.faces})});
+  const none=PARTS.filter(p=>!p.hex);if(none.length)cl.push({hex:'#9E9E9E',rgb:hexRgb('#9E9E9E'),m:none,w:none.reduce((a,p)=>a+p.faces,0)});
+  while(mx>0&&cl.length>mx){let bi=0,bj=1,bd=1e9;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const d=dist(cl[i].rgb,cl[j].rgb);if(d<bd){bd=d;bi=i;bj=j}}
+    const a=cl[bi],b=cl[bj],k=a.w>=b.w?[a,b]:[b,a];k[0].m=k[0].m.concat(k[1].m);k[0].w+=k[1].w;cl.splice(cl.indexOf(k[1]),1)}
+  cl.sort((a,b)=>b.w-a.w);FIL=cl.map(c=>c.hex);cl.forEach((c,i)=>c.m.forEach(p=>p.fil=i));renderAll()}
+function autoColors(){
+  const pal=['#E6194B','#3CB44B','#4363D8','#F58231','#911EB4','#42D4F4','#F032E6','#BFEF45','#FABED4','#469990','#DCBEFF','#9A6324','#FFE119','#800000','#AAFFC3','#808000'];
+  FIL=[];PARTS.forEach((p,i)=>{if(FIL.length<32){FIL.push(p.hex||pal[i%pal.length]);p.fil=FIL.length-1}else p.fil=FIL.length-1});renderAll()}
+function renderRows(){
+  $('rows').innerHTML='';
+  PARTS.forEach((p,i)=>{const tr=document.createElement('tr');
+    tr.innerHTML='<td><input type="checkbox" '+(p.include?'checked':'')+'></td><td><input type="text" maxlength="120"></td><td><span class="sw" style="background:'+(p.hex||'transparent')+'"></span> <small>'+esc(p.hex||t('nocolor'))+'</small></td><td><select></select></td><td><small>'+p.faces+'</small></td>';
+    const nm=tr.querySelector('input[type=text]');nm.value=p.name;nm.oninput=()=>{p.name=nm.value};
+    tr.querySelector('input[type=checkbox]').onchange=e=>{p.include=e.target.checked;draw()};
+    const sel=tr.querySelector('select');FIL.forEach((h,k)=>{const o=document.createElement('option');o.value=k;o.textContent=(k+1)+' · '+h;sel.appendChild(o)});sel.value=p.fil;
+    sel.onchange=()=>{p.fil=+sel.value;renderFils();draw()};
+    tr.onmouseenter=()=>{HOVER=i;draw()};tr.onmouseleave=()=>{HOVER=-1;draw()};$('rows').appendChild(tr)})}
+function renderFils(){
+  const f=$('fils');f.innerHTML='';
+  FIL.forEach((h,k)=>{const n=PARTS.filter(p=>p.include&&p.fil===k).length;const d=document.createElement('div');d.className='fil';
+    d.innerHTML='<input type="color" value="'+h.toLowerCase()+'"><b>F'+(k+1)+'</b><span>'+n+' / '+PARTS.length+'</span>';
+    d.querySelector('input').oninput=e=>{FIL[k]=e.target.value.toUpperCase();draw()};
+    d.querySelector('input').onchange=()=>{renderRows()};f.appendChild(d)})}
+function renderAll(){renderRows();renderFils();draw();$('run').disabled=!PARTS.length}
+let V=null,ROT={yaw:0.6,pitch:0.55},ZOOM=1,PAN=[0,0];
+function buildView(){
+  if(!MESH)return;let nv=0,nf=0;MESH.parts.forEach(p=>{nv+=p.v.length/3;nf+=p.f.length/3});
+  const X=new Float32Array(nv*3),F=new Int32Array(nf*3),P=new Int32Array(nf);let vo=0,fo=0;
+  MESH.parts.forEach(p=>{X.set(p.v,vo*3);for(let i=0;i<p.f.length;i++)F[fo*3+i]=p.f[i]+vo;for(let i=0;i<p.f.length/3;i++)P[fo+i]=p.id;vo+=p.v.length/3;fo+=p.f.length/3});
+  const sz=MESH.size;V={X,F,P,nf,nv,R:Math.max(1,Math.hypot(sz[0],sz[1],sz[2])/2),Y:new Float32Array(nv*3),D:new Float32Array(nf),S:new Float32Array(nf),O:new Int32Array(nf)};draw()}
+function setView(y,p){ROT={yaw:y,pitch:p};draw()}
+function draw(){
+  const cv=$('cv'),c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);if(!V)return;
+  const cy=Math.cos(ROT.yaw),sy=Math.sin(ROT.yaw),cp=Math.cos(ROT.pitch),sp=Math.sin(ROT.pitch);
+  const sc=Math.min(cv.width,cv.height)/(V.R*2.6)*ZOOM,ox=cv.width/2+PAN[0],oy=cv.height/2+PAN[1];
+  const X=V.X,Y=V.Y;for(let i=0;i<V.nv;i++){const x=X[i*3],y=X[i*3+1],z=X[i*3+2];const x1=x*cy-y*sy,y1=x*sy+y*cy;Y[i*3]=ox+x1*sc;Y[i*3+1]=oy-(z*cp+y1*sp)*sc;Y[i*3+2]=y1*cp-z*sp}
+  const F=V.F;let cnt=0;
+  for(let i=0;i<V.nf;i++){const a=F[i*3]*3,b=F[i*3+1]*3,d=F[i*3+2]*3;
+    const ux=X[b]-X[a],uy=X[b+1]-X[a+1],uz=X[b+2]-X[a+2],vx=X[d]-X[a],vy=X[d+1]-X[a+1],vz=X[d+2]-X[a+2];
+    let nx=uy*vz-uz*vy,ny=uz*vx-ux*vz,nz=ux*vy-uy*vx;const l=Math.hypot(nx,ny,nz)||1;nx/=l;ny/=l;nz/=l;
+    const rx=nx*cy-ny*sy,ry=nx*sy+ny*cy,rz=nz;const facing=rz*sp-ry*cp,up=rz*cp+ry*sp;
+    V.S[i]=0.38+0.62*Math.min(1,0.72*Math.abs(facing)+0.3*Math.max(0,up));
+    V.D[i]=(Y[a+2]+Y[b+2]+Y[d+2])/3;V.O[cnt++]=i}
+  const ord=Array.prototype.slice.call(V.O,0,cnt).sort((p,q)=>V.D[q]-V.D[p]);
+  const cols=PARTS.map(p=>FIL[p.fil]||'#999999');const rgb=cols.map(h=>hexRgb(h));
+  for(const i of ord){const pid=V.P[i];const part=PARTS[pid];if(!part||!part.include)continue;
+    const a=F[i*3]*3,b=F[i*3+1]*3,d=F[i*3+2]*3;const s=V.S[i],r=rgb[pid];
+    c.globalAlpha=(HOVER>=0&&HOVER!==pid)?0.18:1;
+    c.fillStyle='rgb('+Math.round(r[0]*s)+','+Math.round(r[1]*s)+','+Math.round(r[2]*s)+')';c.strokeStyle=c.fillStyle;c.lineWidth=0.6;
+    c.beginPath();c.moveTo(Y[a],Y[a+1]);c.lineTo(Y[b],Y[b+1]);c.lineTo(Y[d],Y[d+1]);c.closePath();c.fill();c.stroke()}
+  c.globalAlpha=1}
+(function(){const cv=$('cv');let drag=null;
+  cv.onpointerdown=e=>{drag={x:e.clientX,y:e.clientY,pan:e.shiftKey||e.button===2};cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'};
+  cv.onpointermove=e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;drag.x=e.clientX;drag.y=e.clientY;
+    if(drag.pan){PAN[0]+=dx*(cv.width/cv.clientWidth);PAN[1]+=dy*(cv.height/cv.clientHeight)}else{ROT.yaw+=dx*0.01;ROT.pitch=Math.max(-0.3,Math.min(Math.PI/2,ROT.pitch-dy*0.01))}draw()};
+  cv.onpointerup=()=>{drag=null;cv.style.cursor='grab'};cv.oncontextmenu=e=>e.preventDefault();
+  cv.onwheel=e=>{e.preventDefault();ZOOM=Math.max(0.3,Math.min(8,ZOOM*(e.deltaY<0?1.12:0.89)));draw()};
+  $('vf').onclick=()=>{PAN=[0,0];ZOOM=1;setView(0,0)};$('vi').onclick=()=>{PAN=[0,0];ZOOM=1;setView(0.6,0.55)};$('vs').onclick=()=>{PAN=[0,0];ZOOM=1;setView(Math.PI/2,0)};$('vt').onclick=()=>{PAN=[0,0];ZOOM=1;setView(0,Math.PI/2)}})();
+function fileBase(n){return String(n||'').replace(/\.[^.]+$/,'')}
+async function onAnalysis(d){
+  TOKEN=d.token;INFO=d;PARTS=d.parts.map(p=>({id:p.id,name:p.name,hex:p.hex,faces:p.faces,include:true,fil:0}));
+  $('fileinfo').textContent=t('info').replace('{n}',d.name).replace('{p}',d.parts.length).replace('{x}',d.size[0]).replace('{y}',d.size[1]).replace('{z}',d.size[2]).replace('{f}',d.faces)+(d.shells?' — '+t('shells'):'');
+  ['partsCard','filCard','outCard'].forEach(i=>$(i).style.display='block');
+  if(!$('name').dataset.touched)$('name').value=fileBase(d.name)+'_multicolore';
+  $('layBox').style.display=d.spread?'block':'none';$('lay').value=d.spread?'pack':'keep';$('ola').hidden=true;ASM=false;
+  groupColors();msg('');
+  try{MESH=await window.stellio.api('/api/x/multipart-color/mesh','json',{method:'POST',body:{token:TOKEN}});if(d.spread&&d.parts.length>1&&d.parts.length<=64){msg(t('asmwait'),'busy');try{const a=await window.stellio.api('/api/x/multipart-color/assemble','json',{method:'POST',body:{token:TOKEN}});if(a.ok){ASM=true;$('ola').hidden=false;$('lay').value='assemble';msg(a.source==='file'?t('asmfile').replace('{n}',a.links.length).replace('{m}',a.merged?t('asmmerge').replace('{k}',a.merged):''):t('asmfound').replace('{n}',a.links.length),'ok')}else msg(t('asmnone'),'ok')}catch(e){msg('')}}await applyLayout()}catch(e){MESH=null;V=null;msg(e.message,'err')}}
+let ASM=false;
+async function applyLayout(){if(!MESH)return;let tr={};const lm=$('lay').value;if(lm!=='keep'){try{tr=(await window.stellio.api('/api/x/multipart-color/layout','json',{method:'POST',body:{token:TOKEN,layout:lm,bed:256}})).transforms||{}}catch(e){tr={}}}
+  let lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];MESH.parts.forEach(p=>{if(!p.v0)p.v0=p.v.slice();const m=tr[p.id]||[1,0,0,0,1,0,0,0,1,0,0,0];for(let i=0;i<p.v0.length;i+=3){const x=p.v0[i],y=p.v0[i+1],z=p.v0[i+2];p.v[i]=m[0]*x+m[1]*y+m[2]*z+m[9];p.v[i+1]=m[3]*x+m[4]*y+m[5]*z+m[10];p.v[i+2]=m[6]*x+m[7]*y+m[8]*z+m[11];for(let k=0;k<3;k++){lo[k]=Math.min(lo[k],p.v[i+k]);hi[k]=Math.max(hi[k],p.v[i+k])}}});
+  const c=[0,1,2].map(k=>(lo[k]+hi[k])/2);MESH.parts.forEach(p=>{for(let i=0;i<p.v.length;i++)p.v[i]-=c[i%3]});MESH.size=[0,1,2].map(k=>hi[k]-lo[k]);buildView()}
+$('lay').onchange=applyLayout;
+function b64(buf){let s='';const u=new Uint8Array(buf),k=0x8000;for(let i=0;i<u.length;i+=k)s+=String.fromCharCode.apply(null,u.subarray(i,i+k));return btoa(s)}
+async function loadFile(f){if(!f)return;msg(t('loading'),'busy');
+  try{const buf=await f.arrayBuffer();const bb=b64(buf);const d=await window.stellio.api('/api/x/multipart-color/analyze','json',{method:'POST',body:{name:f.name,data:bb}});SRC={b64:bb,name:f.name};await onAnalysis(d)}
+  catch(e){msg(e.message||t('pickfail'),'err')}}
+async function loadPath(path){msg(t('loading'),'busy');
+  try{const d=await window.stellio.api('/api/x/multipart-color/analyze','json',{method:'POST',body:{path}});SRC={path};await onAnalysis(d)}catch(e){msg(e.message||t('pickfail'),'err')}}
+$('dz').onclick=()=>$('file').click();$('file').onchange=e=>loadFile(e.target.files[0]);
+$('dz').ondragover=e=>{e.preventDefault();$('dz').classList.add('over')};$('dz').ondragleave=()=>$('dz').classList.remove('over');
+$('dz').ondrop=e=>{e.preventDefault();$('dz').classList.remove('over');loadFile(e.dataTransfer.files[0])};
+$('pickbtn').onclick=async()=>{msg(t('loading'),'busy');try{const d=await window.stellio.api('/api/x/multipart-color/pick','json',{method:'POST',body:{}});SRC=d.path?{path:d.path}:null;await onAnalysis(d)}catch(e){const m=String(e&&e.message||'');if(/annul|cancel/i.test(m)){msg('');return}msg(m,'err')}};
+$('name').oninput=()=>{$('name').dataset.touched='1'};
+$('regroup').onclick=groupColors;$('autocol').onclick=autoColors;$('tol').onchange=groupColors;$('max').onchange=groupColors;
+let cur='',curSid='';
+function hereTxt(){const o=$('src').selectedOptions[0];return curSid?t('here')+(o?o.dataset.label:'')+(cur?' / '+cur.split('/').join(' / '):''):t('here')+t('same')}
+const opened=new Set();
+function addOpt(sid,sub,label,depth,after,path){const o=document.createElement('option');o.value=sid+'|'+sub;o.dataset.sid=sid;o.dataset.sub=sub;o.dataset.label=label;
+  const full=(path||after.dataset.path||'')+(depth&&sub?'/'+sub.split('/').pop():'');o.dataset.path=depth?full:(path||'');
+  o.textContent=(depth?'\uD83D\uDCC2 '+label+' / '+sub.split('/').join(' / '):'\uD83D\uDCC1 '+label)+(o.dataset.path?' ('+o.dataset.path+')':'');after.after(o);return o}
+async function expand(opt){const sid=opt.dataset.sid,sub=opt.dataset.sub,key=sid+'|'+sub;if(!sid||opened.has(key))return;opened.add(key);
+  try{const d=await window.stellio.api('/api/x/multipart-color/folders?source_id='+encodeURIComponent(sid)+'&sub='+encodeURIComponent(sub));
+    const depth=sub?sub.split('/').length:0;let prev=opt;
+    (d.folders||[]).forEach(f=>{prev=addOpt(sid,(sub?sub+'/':'')+f,opt.dataset.label,depth+1,prev,opt.dataset.path)})}catch(e){opened.delete(key)}}
+async function pickDest(){const o=$('src').selectedOptions[0];
+  if(!o||!o.dataset.sid){cur='';curSid='';$('here').textContent=hereTxt();return}
+  curSid=o.dataset.sid;cur=o.dataset.sub||'';$('here').textContent=hereTxt();await expand(o)}
+async function createIn(name){
+  const d=await window.stellio.api('/api/x/multipart-color/mkdir','json',{method:'POST',body:{source_id:curSid,sub:cur,name}});
+  const o=$('src').selectedOptions[0];await expand(o);
+  let n=[...$('src').options].find(x=>x.value===curSid+'|'+d.sub);
+  if(!n){let prev=o,i=$('src').selectedIndex+1;const dp=cur?cur.split('/').length:0;const pre=cur?cur+'/':'';
+    while($('src').options[i]&&$('src').options[i].dataset.sid===curSid&&$('src').options[i].dataset.sub.startsWith(pre)&&$('src').options[i].dataset.sub!==cur){prev=$('src').options[i];i++}
+    n=addOpt(curSid,d.sub,o.dataset.label,dp+1,prev,o.dataset.path)}
+  $('src').value=n.value;await pickDest();
+}
+async function selectPath(sid,sub){
+  let o=[...$('src').options].find(x=>x.value===sid+'|');if(!o)return false;
+  await expand(o);const parts=sub?sub.split('/'):[];let acc='';
+  for(const p of parts){acc=acc?acc+'/'+p:p;const n=[...$('src').options].find(x=>x.value===sid+'|'+acc);if(!n)break;o=n;await expand(o)}
+  $('src').value=o.value;await pickDest();return true}
+async function browse(){
+  try{const d=await window.stellio.api('/api/x/multipart-color/browse','json',{method:'POST',body:{}});
+    if(!(await selectPath(String(d.source_id),d.sub||'')))msg(t('outside'),'err');else msg('')}
+  catch(e){const m=String(e&&e.message||'');if(/annul|cancel/i.test(m))return false;
+    msg(/n'est dans aucune|aucune de tes sources|outside/i.test(m)?t('outside'):m,'err');return false}
+  return true}
+const ICO_PLUS='<svg viewBox="0 0 512 512" width="18" height="18" fill="currentColor"><path d="M512 416c0 35.3-28.7 64-64 64H64c-35.3 0-64-28.7-64-64V96c0-35.3 28.7-64 64-64h128c20.1 0 39.1 9.5 51.2 25.6l19.2 25.6c6 8.1 15.5 12.8 25.6 12.8h160c35.3 0 64 28.7 64 64v256zM232 376c0 13.3 10.7 24 24 24s24-10.7 24-24v-64h64c13.3 0 24-10.7 24-24s-10.7-24-24-24h-64v-64c0-13.3-10.7-24-24-24s-24 10.7-24 24v64h-64c-13.3 0-24 10.7-24 24s10.7 24 24 24h64v64z"/></svg>';
+const ICO_OPEN='<svg viewBox="0 0 576 512" width="18" height="18" fill="currentColor"><path d="M88.7 223.8L0 375.8V96C0 60.7 28.7 32 64 32H181.5c17 0 33.3 6.7 45.3 18.7l26.5 26.5c12 12 28.3 18.7 45.3 18.7H416c35.3 0 64 28.7 64 64v32H144c-22.8 0-43.8 12.1-55.3 31.8zm27.6 16.1C122.1 230 132.6 224 144 224H544c11.5 0 22 6.1 27.7 16.1s5.7 22.2-.1 32.1l-112 192C453.9 474 443.4 480 432 480H32c-11.5 0-22-6.1-27.7-16.1s-5.7-22.2 .1-32.1l112-192z"/></svg>';
+async function openMk(){
+  if(!curSid)await browse();
+  if(!curSid&&$('src').options.length>1){$('src').selectedIndex=1;await pickDest()}
+  if(!curSid)return;
+  const ov=document.createElement('div');ov.className='mo';const md=document.createElement('div');md.className='md';ov.appendChild(md);
+  const h=document.createElement('h3');h.innerHTML='<span class="mi">'+ICO_PLUS+'</span>';const ht=document.createElement('span');ht.textContent=t('mkopen');h.appendChild(ht);md.appendChild(h);
+  const p=document.createElement('p');p.textContent=t('mkenter');md.appendChild(p);
+  const err=document.createElement('p');err.style.cssText='color:var(--st-danger,#ef4444);margin:-8px 0 12px;display:none';md.appendChild(err);
+  const inp=document.createElement('input');inp.maxLength=50;inp.placeholder=t('mkph');md.appendChild(inp);
+  const bt=document.createElement('div');bt.className='bt';const c=document.createElement('button');c.type='button';c.textContent=t('cancel');
+  const ok=document.createElement('button');ok.type='button';ok.className='primary';ok.textContent=t('create');bt.appendChild(c);bt.appendChild(ok);md.appendChild(bt);
+  const close=()=>ov.remove();c.onclick=close;ov.onclick=e=>{if(e.target===ov)close()};
+  const go=async()=>{const name=inp.value.trim();if(!name){inp.style.borderColor='var(--st-danger,#ef4444)';return}
+    ok.disabled=true;try{await createIn(name);close()}catch(e){err.textContent=e.message;err.style.display='block';ok.disabled=false}};
+  ok.onclick=go;inp.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();go()}else if(e.key==='Escape')close()};
+  document.body.appendChild(ov);setTimeout(()=>inp.focus(),50);
+}
+let JOB=null,JOBX=false;
+const CXL={fr:['Annuler','Annulé.'],en:['Cancel','Cancelled.'],de:['Abbrechen','Abgebrochen.'],es:['Cancelar','Cancelado.'],it:['Annulla','Annullato.'],pt:['Cancelar','Cancelado.'],zh:['取消','已取消。'],ja:['キャンセル','キャンセルしました。']};
+function cxl(i){return(CXL[L]||CXL.en)[i]}
+function cxlBtn(on){document.querySelectorAll('.cxl').forEach(b=>b.remove());if(!on)return;
+  const a=['run','r_run'].map(id=>document.getElementById(id)).find(e=>e&&e.offsetParent);if(!a)return;
+  const b=document.createElement('button');b.type='button';b.className='cxl';b.textContent=cxl(0);
+  b.onclick=()=>{if(!JOB)return;JOBX=true;b.disabled=true;window.stellio.api('/api/jobs/'+encodeURIComponent(JOB)+'/cancel','json',{method:'POST'}).catch(()=>{})};
+  a.insertAdjacentElement('afterend',b)}
+async function runJob(path,body){
+  const r=await window.stellio.api(path,'json',{method:'POST',body:Object.assign({async:true},body)});
+  if(!r||!r.job_id)return r;
+  JOB=r.job_id;JOBX=false;cxlBtn(true);
+  try{for(;;){await new Promise(z=>setTimeout(z,JOBX?150:600));
+    const j=await window.stellio.api('/api/jobs/'+encodeURIComponent(r.job_id));
+    if(j.state==='done'){const R=j.result||{};if(R.status>=400)throw new Error((R.body&&R.body.error)||'Erreur');return R.body}
+    if(j.state==='cancelled'||JOBX)throw new Error(cxl(1));
+    if(j.state==='failed')throw new Error(j.error||j.state)}}
+  finally{JOB=null;cxlBtn(false)}}
+
+
+
+$('run').onclick=async()=>{if(!TOKEN)return;if(!curSid){$('src').focus();return msg(t('nofolder'),'err')}msg(t('busy'),'busy');$('run').disabled=true;
+  try{const d=await runJob('/api/x/multipart-color/convert',{token:TOKEN,format:$('fmt').value,filename:$('name').value.trim(),filaments:FIL,center:$('center').checked,layout:$('lay').value,merge:$('merge').checked,
+      parts:PARTS.map(p=>({id:p.id,include:p.include,fil:p.fil,name:p.name})),source_id:curSid,target_subfolder:cur});
+    const m=$('msg');m.className='finished';m.innerHTML='';const k=document.createElement('div');k.className='tick';k.textContent='✓';const w=document.createElement('div');const b=document.createElement('b');
+    b.textContent=t('fin')+' — '+t('done').replace('{f}',d.output_filename).replace('{x}',d.size[0]).replace('{y}',d.size[1]).replace('{z}',d.size[2]).replace('{p}',d.parts).replace('{l}',d.filaments).replace('{n}',d.faces);w.appendChild(b);
+    if(d.output_path){const sm=document.createElement('small');sm.textContent=t('savedin')+d.output_path;w.appendChild(sm)}m.appendChild(k);m.appendChild(w);m.style.display='flex';PROJ.push()}
+  catch(e){msg(e.message,'err')}finally{$('run').disabled=false}};
+const PROJ=(window.stellio&&window.stellio.projects)?window.stellio.projects.mount({skip:['q','src','fname','file'],
+ has:()=>!!TOKEN,
+ extra:()=>({SRC,FIL:FIL.slice(),PARTS:PARTS.map(p=>({id:p.id,include:p.include,fil:p.fil,name:p.name}))}),
+ pre:async x=>{const s0=x.SRC;if(!s0)return;msg(t('loading'),'busy');
+  try{const d=await window.stellio.api('/api/x/multipart-color/analyze','json',{method:'POST',body:s0.b64?{name:s0.name,data:s0.b64}:{path:s0.path}});SRC=s0;await onAnalysis(d)}
+  catch(e){msg(e.message||t('pickfail'),'err')}},
+ apply:x=>{if(!TOKEN)return;if(Array.isArray(x.FIL)&&x.FIL.length)FIL=x.FIL.slice();
+  (x.PARTS||[]).forEach(q=>{const p=PARTS.find(z=>z.id===q.id);if(p){p.include=!!q.include;p.fil=Math.max(0,Math.min(+q.fil||0,FIL.length-1));p.name=q.name}})},
+ after:()=>{if(TOKEN){renderAll();applyLayout()}},
+ summary:()=>INFO?INFO.name:''}):{init(){},push(){}};
+document.addEventListener('stellio-ready',async()=>{L=(window.stellio.lang||'fr').slice(0,2);if(!T[L])L='en';labels();
+  let sources=[];try{sources=await window.stellio.api('/api/sources')}catch(e){sources=[]}
+  $('src').innerHTML=`<option value="">${esc(t('selfold'))}</option>`;let prev=$('src').options[0];sources.filter(s=>!s.type||['folder','smb','nfs'].includes(s.type)).forEach(s=>{prev=addOpt(String(s.id),'',s.name||s.path,0,prev,String(s.path||''))});
+  $('src').onchange=pickDest;$('mkopen').onclick=openMk;$('browse').onclick=browse;$('pickbtn').style.display='inline-block';labels();
+  const o=window.stellio.open;if(o&&o.path)loadPath(o.path)});
+</script>

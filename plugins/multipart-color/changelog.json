@@ -1,0 +1,63 @@
+[
+  {
+    "version": "1.0.0",
+    "items": {
+      "fr": [
+        "Première version : assemble un modèle multi-pièces (3MF avec objets ou parties colorés, STL / OBJ en plusieurs morceaux) en un seul fichier multicolore. Couleurs lues dans le fichier (matériaux 3MF, extrudeurs Bambu / Orca / Prusa), regroupées en filaments (tolérance et nombre maximum réglables), aperçu 3D, export 3MF Bambu Studio / OrcaSlicer (un objet, une partie par pièce) ou 3MF standard.",
+        "Fichiers dont les pièces sont rangées sur plusieurs plateaux (ou très éloignées) : détection automatique et nouvelle option « Disposition des pièces » (ranger côte à côte, à plat, ou garder les positions du fichier), aperçu 3D mis à jour.",
+        "Assemblage automatique : les pièces qui ont des logements plats correspondants (yeux, bec, pupilles posés sur le corps…) sont recalées sur leur logement, même quand le fichier les range sur des plateaux séparés.",
+        "Assemblage repris du fichier : les positions d'assemblage enregistrées par Bambu Studio / OrcaSlicer sont maintenant utilisées. Quand le fichier contient plusieurs sous-ensembles dans des repères différents (par exemple bas et haut du corps), ils sont recalés entre eux par leurs faces de contact planes (position et angle ajustés au dixième de millimètre). Fonctionne au-delà de 16 pièces.",
+        "Modèles et historique : enregistrez vos réglages sous un nom, retrouvez automatiquement les 30 derniers fichiers créés, rouvrez-les et modifiez-les ; fenêtre « Enregistrer ? » à la sortie. Nécessite Stellio 1.5.2."
+      ],
+      "en": [
+        "First release: assembles a multi-part model (3MF with colored objects or parts, STL / OBJ in several pieces) into a single multicolor file. Colors are read from the file (3MF materials, Bambu / Orca / Prusa extruders), grouped into filaments (adjustable tolerance and maximum count), 3D preview, Bambu Studio / OrcaSlicer 3MF export (one object, one part per piece) or standard 3MF.",
+        "Files whose parts are stored on several plates (or far apart): automatic detection and a new \"Part layout\" option (place side by side laid flat, or keep the file positions), 3D preview updated.",
+        "Automatic assembly: parts with matching flat pockets (eyes, beak, pupils fitted onto the body…) are snapped onto their pocket, even when the file stores them on separate plates.",
+        "Assembly taken from the file: the assembly positions stored by Bambu Studio / OrcaSlicer are now used. When the file holds several sub-assemblies in different frames (for example lower and upper body), they are fitted to each other through their flat contact faces (position and angle adjusted to a tenth of a millimetre). Works beyond 16 parts.",
+        "Models and history: save your settings under a name, automatically find the last 30 files created, reopen and edit them; “Save?” dialog on exit. Requires Stellio 1.5.2."
+      ],
+      "de": [
+        "Erste Version: fügt ein mehrteiliges Modell (3MF mit farbigen Objekten oder Teilen, STL / OBJ in mehreren Stücken) zu einer einzigen mehrfarbigen Datei zusammen. Farben werden aus der Datei gelesen (3MF-Materialien, Bambu-/Orca-/Prusa-Extruder), zu Filamenten gruppiert (Toleranz und Höchstzahl einstellbar), 3D-Vorschau, 3MF-Export für Bambu Studio / OrcaSlicer (ein Objekt, ein Teil pro Stück) oder Standard-3MF.",
+        "Dateien, deren Teile auf mehreren Platten (oder weit auseinander) liegen: automatische Erkennung und neue Option „Teile-Anordnung“ (nebeneinander flach platzieren oder Dateipositionen beibehalten), 3D-Vorschau aktualisiert.",
+        "Automatische Montage: Teile mit passenden ebenen Aussparungen (Augen, Schnabel, Pupillen am Körper …) werden auf ihre Aussparung gesetzt, auch wenn die Datei sie auf getrennten Platten ablegt.",
+        "Montage aus der Datei übernommen: die von Bambu Studio / OrcaSlicer gespeicherten Montagepositionen werden jetzt verwendet. Enthält die Datei mehrere Unterbaugruppen in verschiedenen Koordinatensystemen (z. B. Unter- und Oberkörper), werden sie über ihre ebenen Kontaktflächen aneinander ausgerichtet (Position und Winkel auf Zehntelmillimeter genau). Funktioniert auch mit mehr als 16 Teilen.",
+        "Modelle und Verlauf: Einstellungen unter einem Namen speichern, die letzten 30 erstellten Dateien automatisch wiederfinden, erneut öffnen und bearbeiten; Dialog „Speichern?“ beim Verlassen. Erfordert Stellio 1.5.2."
+      ],
+      "es": [
+        "Primera versión: ensambla un modelo de varias piezas (3MF con objetos o partes de color, STL / OBJ en varios trozos) en un único archivo multicolor. Los colores se leen del archivo (materiales 3MF, extrusores Bambu / Orca / Prusa), se agrupan en filamentos (tolerancia y número máximo ajustables), vista previa 3D, exportación 3MF para Bambu Studio / OrcaSlicer (un objeto, una parte por pieza) o 3MF estándar.",
+        "Archivos con las piezas repartidas en varias placas (o muy separadas): detección automática y nueva opción «Disposición de las piezas» (colocarlas una al lado de otra, planas, o mantener las posiciones del archivo), vista 3D actualizada.",
+        "Ensamblado automático: las piezas con huecos planos correspondientes (ojos, pico, pupilas sobre el cuerpo…) se colocan en su hueco, aunque el archivo las guarde en placas separadas.",
+        "Ensamblaje tomado del archivo: ahora se usan las posiciones de ensamblaje guardadas por Bambu Studio / OrcaSlicer. Cuando el archivo contiene varios subconjuntos en sistemas de coordenadas distintos (por ejemplo parte inferior y superior del cuerpo), se ajustan entre sí por sus caras de contacto planas (posición y ángulo al décimo de milímetro). Funciona con más de 16 piezas.",
+        "Modelos e historial: guarde sus ajustes con un nombre, recupere automáticamente los últimos 30 archivos creados, ábralos y modifíquelos; ventana «¿Guardar?» al salir. Requiere Stellio 1.5.2."
+      ],
+      "pt": [
+        "Primeira versão: monta um modelo de várias peças (3MF com objetos ou partes coloridos, STL / OBJ em vários pedaços) num único ficheiro multicolor. As cores são lidas do ficheiro (materiais 3MF, extrusores Bambu / Orca / Prusa), agrupadas em filamentos (tolerância e número máximo ajustáveis), pré-visualização 3D, exportação 3MF para Bambu Studio / OrcaSlicer (um objeto, uma parte por peça) ou 3MF padrão.",
+        "Ficheiros com as peças repartidas por várias placas (ou muito afastadas): deteção automática e nova opção «Disposição das peças» (lado a lado, planas, ou manter as posições do ficheiro), pré-visualização 3D atualizada.",
+        "Montagem automática: as peças com encaixes planos correspondentes (olhos, bico, pupilas no corpo…) são colocadas no seu encaixe, mesmo que o ficheiro as guarde em placas separadas.",
+        "Montagem lida do ficheiro: passam a usar-se as posições de montagem guardadas pelo Bambu Studio / OrcaSlicer. Quando o ficheiro contém vários subconjuntos em referenciais diferentes (por exemplo parte inferior e superior do corpo), são ajustados entre si pelas faces de contacto planas (posição e ângulo ao décimo de milímetro). Funciona com mais de 16 peças.",
+        "Modelos e histórico: guarde as definições com um nome, recupere automaticamente os últimos 30 ficheiros criados, reabra-os e edite-os; janela «Guardar?» à saída. Requer o Stellio 1.5.2."
+      ],
+      "it": [
+        "Prima versione: assembla un modello multi-parte (3MF con oggetti o parti colorati, STL / OBJ in più pezzi) in un unico file multicolore. I colori sono letti dal file (materiali 3MF, estrusori Bambu / Orca / Prusa), raggruppati in filamenti (tolleranza e numero massimo regolabili), anteprima 3D, esportazione 3MF per Bambu Studio / OrcaSlicer (un oggetto, una parte per pezzo) o 3MF standard.",
+        "File con le parti distribuite su più piatti (o molto distanti): rilevamento automatico e nuova opzione «Disposizione dei pezzi» (affiancati, piatti, oppure posizioni del file), anteprima 3D aggiornata.",
+        "Assemblaggio automatico: i pezzi con alloggiamenti piani corrispondenti (occhi, becco, pupille sul corpo…) vengono posizionati nel loro alloggiamento, anche se il file li salva su piatti separati.",
+        "Assemblaggio ripreso dal file: vengono ora usate le posizioni di assemblaggio salvate da Bambu Studio / OrcaSlicer. Quando il file contiene più sottoinsiemi in sistemi di riferimento diversi (ad esempio parte inferiore e superiore del corpo), vengono allineati tra loro tramite le facce di contatto piane (posizione e angolo al decimo di millimetro). Funziona con più di 16 pezzi.",
+        "Modelli e cronologia: salva le impostazioni con un nome, ritrova automaticamente gli ultimi 30 file creati, riaprili e modificali; finestra «Salvare?» all'uscita. Richiede Stellio 1.5.2."
+      ],
+      "zh": [
+        "首个版本：将多零件模型（含彩色对象或部件的 3MF，或由多个碎片组成的 STL / OBJ）合并为单个多色文件。颜色取自文件（3MF 材质、Bambu / Orca / Prusa 挤出机），并归并为耗材（容差和最大数量可调），支持 3D 预览，可导出 Bambu Studio / OrcaSlicer 3MF（一个对象、每个零件一个部件）或标准 3MF。",
+        "零件分布在多个打印板(或相距很远)的文件:自动检测,并新增“零件布局”选项(并排平放,或保留文件中的位置),3D 预览同步更新。",
+        "自动装配:带有对应平面凹槽的零件(眼睛、鸟喙、瞳孔装在身体上等)会自动贴合到各自的凹槽,即使文件把它们放在不同的打印板上。",
+        "从文件读取装配：现在会使用 Bambu Studio / OrcaSlicer 保存的装配位置。当文件包含处于不同坐标系的多个子装配（例如身体的下半部分和上半部分）时，会通过它们的平整接触面相互对齐（位置和角度精确到十分之一毫米）。支持超过 16 个零件。",
+        "模型与历史记录：按名称保存设置，自动保留最近创建的 30 个文件，可重新打开并修改；离开时弹出“是否保存？”窗口。需要 Stellio 1.5.2。"
+      ],
+      "ja": [
+        "初回リリース：複数パーツのモデル（色付きオブジェクト／パーツを含む 3MF、複数片の STL / OBJ）を1つのマルチカラーファイルにまとめます。色はファイルから読み取り（3MF マテリアル、Bambu / Orca / Prusa のエクストルーダー）、フィラメントにグループ化（許容差と最大数は調整可）。3Dプレビュー、Bambu Studio / OrcaSlicer 向け 3MF（1オブジェクト・パーツごと）または標準 3MF を出力します。",
+        "パーツが複数のプレートに分かれている(または大きく離れている)ファイル:自動検出し、新しい「パーツの配置」オプション(平置きで並べる/ファイルの位置を維持)を追加、3Dプレビューも更新。",
+        "自動組み立て:対応する平面の凹みを持つパーツ(体に付く目・くちばし・瞳など)を、ファイルが別々のプレートに置いていても、それぞれの凹みに合わせて配置します。",
+        "ファイルの組み立て情報を使用：Bambu Studio / OrcaSlicer が保存した組み立て位置を利用するようになりました。ファイルに異なる座標系の複数のサブアセンブリ（例：下半身と上半身）が含まれる場合は、平面の接触面で互いに位置合わせします（位置と角度は 0.1 mm 単位）。16 個を超えるパーツでも動作します。",
+        "モデルと履歴：設定を名前を付けて保存し、直近 30 件の作成ファイルを自動保持。再度開いて編集でき、離れるときは「保存しますか？」ウィンドウが表示されます。Stellio 1.5.2 が必要です。"
+      ]
+    }
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "id": "multipart-color",
+  "name": "Multi-parts to Multicolor",
+  "version": "1.0.0",
+  "api": 1,
+  "author": "Stellio",
+  "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/multipart-color",
+  "description": {
+    "fr": "Assemble un modèle multi-pièces (3MF, STL, OBJ) en un seul fichier multicolore pour imprimer toutes les couleurs en une fois : détection des couleurs, regroupement en filaments, export 3MF Bambu Studio / OrcaSlicer.",
+    "en": "Assembles a multi-part model (3MF, STL, OBJ) into a single multicolor file so every color prints in one go: color detection, grouping into filaments, Bambu Studio / OrcaSlicer 3MF export.",
+    "de": "Fügt ein mehrteiliges Modell (3MF, STL, OBJ) zu einer einzigen mehrfarbigen Datei zusammen, damit alle Farben in einem Druck entstehen: Farberkennung, Gruppierung in Filamente, 3MF-Export für Bambu Studio / OrcaSlicer.",
+    "es": "Ensambla un modelo de varias piezas (3MF, STL, OBJ) en un único archivo multicolor para imprimir todos los colores de una vez: detección de colores, agrupación en filamentos, exportación 3MF para Bambu Studio / OrcaSlicer.",
+    "pt": "Monta um modelo de várias peças (3MF, STL, OBJ) num único ficheiro multicolor para imprimir todas as cores de uma só vez: deteção de cores, agrupamento em filamentos, exportação 3MF para Bambu Studio / OrcaSlicer.",
+    "it": "Assembla un modello multi-parte (3MF, STL, OBJ) in un unico file multicolore per stampare tutti i colori in una sola volta: rilevamento dei colori, raggruppamento in filamenti, esportazione 3MF per Bambu Studio / OrcaSlicer.",
+    "zh": "将多零件模型（3MF、STL、OBJ）合并为单个多色文件，一次打印所有颜色：自动识别颜色、归并为耗材、导出适用于 Bambu Studio / OrcaSlicer 的 3MF。",
+    "ja": "複数パーツのモデル（3MF・STL・OBJ）を1つのマルチカラーファイルにまとめ、全色を一度に印刷：色の検出、フィラメントへのグループ化、Bambu Studio / OrcaSlicer 向け 3MF 出力。"
+  },
+  "host": {
+    "modules": [
+      "multipart_color"
+    ]
+  },
+  "permissions": [
+    "ui",
+    "api:read",
+    "api:write"
+  ],
+  "ui": {
+    "title": "Multi-parts → Multicolor",
+    "icon": "fa-palette",
+    "entry": "multi.html"
+  }
+}

@@ -1,0 +1,63 @@
+[
+  {
+    "version": "1.0.0",
+    "items": {
+      "fr": [
+        "Première version : importe une image (PNG, JPG, WebP…) ou un SVG, détoure son contour (transparence ou couleur du fond, tolérance réglable) et l'extrude en médaille.",
+        "Taille réglable (largeur, hauteur ou plus grand côté), épaisseur, marge autour du contour, comblement des écarts, remplissage des trous et arrondi du contour.",
+        "Anneau de suspension placé en 8 positions avec diamètre, paroi et décalage réglables, bordure en relief facultative.",
+        "Option pour reproduire les couleurs de l'image en relief (3MF multicolore, couleurs exactes, sans lien avec ton stock). Export STL ou 3MF, aperçu 2D et vue 3D.",
+        "Le 3MF multicolore est maintenant lu en couleur par Bambu Studio, OrcaSlicer et PrusaSlicer : un objet assemblé, une pièce par couleur et un filament par couleur (les couleurs exactes sont reprises dans les réglages du projet)."
+      ],
+      "en": [
+        "First version: import an image (PNG, JPG, WebP…) or an SVG, cut out its outline (transparency or background color, adjustable tolerance) and extrude it into a medal.",
+        "Adjustable size (width, height or longest side), thickness, margin around the outline, gap bridging, hole filling and outline rounding.",
+        "Hanging ring in 8 positions with adjustable diameter, wall and offset, optional raised border.",
+        "Option to reproduce the image colors in relief (multicolor 3MF, exact colors, no link with your stock). STL or 3MF export, 2D preview and 3D view.",
+        "The multicolor 3MF is now read in color by Bambu Studio, OrcaSlicer and PrusaSlicer: one assembled object, one part per color and one filament per color (the exact colors are carried in the project settings)."
+      ],
+      "de": [
+        "Erste Version: Bild (PNG, JPG, WebP…) oder SVG importieren, Kontur freistellen (Transparenz oder Hintergrundfarbe, einstellbare Toleranz) und zur Medaille extrudieren.",
+        "Einstellbare Größe (Breite, Höhe oder längste Seite), Dicke, Rand um die Kontur, Lückenschluss, Löcher füllen und Konturrundung.",
+        "Aufhängeöse an 8 Positionen mit einstellbarem Durchmesser, Wandstärke und Versatz, optionaler erhabener Rand.",
+        "Option, die Bildfarben als Relief zu übernehmen (mehrfarbiges 3MF, exakte Farben, ohne Bezug zum Bestand). STL- oder 3MF-Export, 2D-Vorschau und 3D-Ansicht.",
+        "Das mehrfarbige 3MF wird jetzt von Bambu Studio, OrcaSlicer und PrusaSlicer farbig gelesen: ein zusammengesetztes Objekt, ein Teil pro Farbe und ein Filament pro Farbe (die exakten Farben stehen in den Projekteinstellungen)."
+      ],
+      "es": [
+        "Primera versión: importa una imagen (PNG, JPG, WebP…) o un SVG, recorta su contorno (transparencia o color de fondo, tolerancia ajustable) y lo extruye en una medalla.",
+        "Tamaño ajustable (ancho, alto o lado más largo), grosor, margen alrededor del contorno, cierre de huecos, relleno de agujeros y redondeo del contorno.",
+        "Anilla para colgar en 8 posiciones con diámetro, pared y desplazamiento ajustables, borde en relieve opcional.",
+        "Opción para reproducir los colores de la imagen en relieve (3MF multicolor, colores exactos, sin relación con tu stock). Exportación STL o 3MF, vista previa 2D y vista 3D.",
+        "El 3MF multicolor ahora se lee en color en Bambu Studio, OrcaSlicer y PrusaSlicer: un objeto ensamblado, una pieza por color y un filamento por color (los colores exactos van en los ajustes del proyecto)."
+      ],
+      "pt": [
+        "Primeira versão: importa uma imagem (PNG, JPG, WebP…) ou um SVG, recorta o contorno (transparência ou cor de fundo, tolerância ajustável) e extruda-o numa medalha.",
+        "Tamanho ajustável (largura, altura ou lado maior), espessura, margem à volta do contorno, fecho de vãos, preenchimento de buracos e arredondamento do contorno.",
+        "Argola de suspensão em 8 posições com diâmetro, parede e deslocamento ajustáveis, borda em relevo opcional.",
+        "Opção para reproduzir as cores da imagem em relevo (3MF multicor, cores exatas, sem ligação ao teu stock). Exportação STL ou 3MF, pré-visualização 2D e vista 3D.",
+        "O 3MF multicor agora é lido a cores no Bambu Studio, OrcaSlicer e PrusaSlicer: um objeto montado, uma peça por cor e um filamento por cor (as cores exatas vão nas definições do projeto)."
+      ],
+      "it": [
+        "Prima versione: importa un'immagine (PNG, JPG, WebP…) o un SVG, ritaglia il contorno (trasparenza o colore di sfondo, tolleranza regolabile) e lo estrude in una medaglia.",
+        "Dimensione regolabile (larghezza, altezza o lato più lungo), spessore, margine attorno al contorno, chiusura degli spazi, riempimento dei fori e arrotondamento del contorno.",
+        "Anello di sospensione in 8 posizioni con diametro, parete e spostamento regolabili, bordo in rilievo facoltativo.",
+        "Opzione per riprodurre i colori dell'immagine in rilievo (3MF multicolore, colori esatti, senza legame con il tuo stock). Esportazione STL o 3MF, anteprima 2D e vista 3D.",
+        "Il 3MF multicolore ora viene letto a colori da Bambu Studio, OrcaSlicer e PrusaSlicer: un oggetto assemblato, un pezzo per colore e un filamento per colore (i colori esatti sono nelle impostazioni del progetto)."
+      ],
+      "zh": [
+        "首个版本：导入图片（PNG、JPG、WebP…）或 SVG，抠出轮廓（透明度或背景色，容差可调）并拉伸成奖章。",
+        "尺寸可调（宽度、高度或最长边），厚度、轮廓外边距、缝隙填补、孔洞填充和轮廓圆角。",
+        "挂环可放在 8 个位置，直径、壁厚和偏移可调，可选浮雕边框。",
+        "可选将图片颜色做成浮雕（多色 3MF，精确颜色，与库存无关）。支持导出 STL 或 3MF，2D 预览和 3D 视图。",
+        "多色 3MF 现在可在 Bambu Studio、OrcaSlicer 和 PrusaSlicer 中以彩色读取：一个组合对象，每种颜色一个部件、一个耗材（精确颜色写入项目设置）。"
+      ],
+      "ja": [
+        "初版：画像（PNG、JPG、WebP…）またはSVGを読み込み、輪郭を切り抜いて（透明度または背景色、許容値調整可）メダルとして押し出します。",
+        "サイズ（幅・高さ・最長辺）、厚み、輪郭の余白、隙間の埋め、穴埋め、輪郭の丸めを調整できます。",
+        "吊り下げリングは8か所に配置でき、直径・壁・オフセットを調整可能。盛り上がった縁も任意で追加できます。",
+        "画像の色をレリーフで再現するオプション（マルチカラー3MF、正確な色、在庫とは無関係）。STL／3MF出力、2Dプレビュー、3D表示に対応。",
+        "マルチカラー3MFがBambu Studio、OrcaSlicer、PrusaSlicerで色付きで読み込まれるようになりました：組み立てた1オブジェクト、色ごとに1パーツ・1フィラメント（正確な色はプロジェクト設定に保存）。"
+      ]
+    }
+  }
+]

@@ -1,0 +1,33 @@
+{
+  "id": "medal",
+  "name": "Medal",
+  "version": "1.0.0",
+  "api": 1,
+  "author": "Stellio",
+  "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/medal",
+  "description": {
+    "fr": "Transforme une image ou un SVG en médaille : le contour est détouré puis extrudé, taille et épaisseur réglables, anneau de suspension, bordure en relief et couleurs de l'image en relief (STL / 3MF).",
+    "en": "Turns an image or an SVG into a medal: the outline is cut out then extruded, with adjustable size and thickness, hanging ring, raised border and the image colors in relief (STL / 3MF).",
+    "de": "Verwandelt ein Bild oder SVG in eine Medaille: Die Kontur wird freigestellt und extrudiert, mit einstellbarer Größe und Dicke, Aufhängeöse, erhabenem Rand und den Bildfarben als Relief (STL / 3MF).",
+    "es": "Convierte una imagen o un SVG en una medalla: el contorno se recorta y se extruye, con tamaño y grosor ajustables, anilla para colgar, borde en relieve y los colores de la imagen en relieve (STL / 3MF).",
+    "pt": "Transforma uma imagem ou um SVG numa medalha: o contorno é recortado e extrudado, com tamanho e espessura ajustáveis, argola de suspensão, borda em relevo e as cores da imagem em relevo (STL / 3MF).",
+    "it": "Trasforma un'immagine o un SVG in una medaglia: il contorno viene ritagliato ed estruso, con dimensione e spessore regolabili, anello di sospensione, bordo in rilievo e i colori dell'immagine in rilievo (STL / 3MF).",
+    "zh": "将图片或 SVG 变成奖章：抠出轮廓并拉伸，尺寸和厚度可调，带挂环、浮雕边框，并可把图片颜色做成浮雕（STL / 3MF）。",
+    "ja": "画像またはSVGをメダルに変換：輪郭を切り抜いて押し出し、サイズと厚みを調整可能。吊り下げリング、盛り上がった縁、画像の色のレリーフにも対応（STL / 3MF）。"
+  },
+  "host": {
+    "modules": [
+      "medal"
+    ]
+  },
+  "permissions": [
+    "ui",
+    "api:read",
+    "api:write"
+  ],
+  "ui": {
+    "title": "Medal",
+    "icon": "fa-medal",
+    "entry": "medal.html"
+  }
+}
