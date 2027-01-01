@@ -13,6 +13,7 @@ Creates a printable keychain from a name or a word. Opens from the **Plugins** m
 - Backing that follows the letters (adjustable width around the text, outline smoothing, sharp / round / bevelled corners) or a rectangle, rounded rectangle, capsule, oval, hexagon or octagon; optional raised border
 - Key ring hole in 8 positions (left, right, top, bottom and corners) with adjustable diameter, wall, distance to the text and manual offset; the backing is always a single piece
 - Colors picked from your filament stock or from your Color Lab recipes (or any color); the 3MF carries one object and one filament per color for Bambu Studio, OrcaSlicer and PrusaSlicer
+- "Keep the colors of SVGs / images" option (3-SVG template): one part per color of the drawing in its exact color, with no link to your stock; for an image you choose the number of colors (background ignored)
 - Live 2D preview with the final size and the estimated weight per color, and a 3D view
 - Saves an STL or a multi-color 3MF in a folder of your library: you pick the folder (list or Browse button) and can create a new one
 - Ready-made styles to start from; no network needed
@@ -36,6 +37,7 @@ Crée un porte-clés imprimable à partir d'un prénom ou d'un mot. S'ouvre depu
 - Fond qui suit les lettres (largeur réglable autour du texte, lissage du contour, angles arrondis / pointus / biseautés) ou rectangle, rectangle arrondi, capsule, ovale, hexagone, octogone ; bordure en relief facultative
 - Trou d'anneau en 8 positions (gauche, droite, haut, bas et coins) avec diamètre, paroi, distance au texte et décalage manuel réglables ; le fond reste toujours d'un seul tenant
 - Couleurs choisies dans ton stock de filaments ou dans tes recettes du Laboratoire de couleurs (ou n'importe quelle couleur) ; le 3MF contient un objet et un filament par couleur pour Bambu Studio, OrcaSlicer et PrusaSlicer
+- Option « Garder les couleurs des SVG / images » (modèle 3 SVG) : une pièce par couleur du dessin, à sa couleur exacte et sans lien avec ton stock ; pour une image, tu choisis le nombre de couleurs (fond ignoré)
 - Aperçu 2D en direct avec la taille finale et le poids estimé par couleur, et vue 3D
 - Enregistre un STL ou un 3MF multi-couleurs dans un dossier de ta bibliothèque : tu choisis le dossier (liste ou bouton Parcourir) et tu peux en créer un nouveau
 - Styles prêts à l'emploi pour démarrer ; aucun accès réseau
