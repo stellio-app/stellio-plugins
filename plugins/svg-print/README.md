@@ -8,12 +8,13 @@
 Turns an SVG drawing into a printable 3D part. Opens from the **Plugins** menu in the left bar.
 
 - Lamp mode: silhouette lamp (black one-piece front face + hollow wall with foot and cable slot + white rear box or flat diffuser), multi-object 3MF; depth, wall, frame, foot, clearance and box adjustable; bridges adapt to each part's size (1 or 2 per part)
-- Three part types: extrusion (logos, letters, shapes), plate + relief (plate shape: rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline; optional fixed plate size and hanging hole for keychains) and stencil (drawing cut through the plate)
+- Three part types: extrusion (logos, letters, shapes), plate + relief (plate shape: rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline; optional fixed plate size and hanging hole for keychains) stencil (drawing cut through the plate) and inlay (outline of the part extruded as a backing with the drawing inlaid at the same height: flat 2-color surface, optional inlay depth)
 - The part keeps the size of the SVG: you only choose the thickness
 - Mirror (stamp), strokes converted to shapes, white background ignored, simplification and minimum detail
 - Live 2D preview with the final size
 - Saves an STL or 3MF file (or a 2D SVG / DXF for laser cutters: red line = cut, black = engrave) in a folder of your library: you must pick the folder (list or Browse button), and a new folder can be created from the plugin
-- Text, gradients, colors and embedded images in the SVG are not converted (convert text to paths first)
+- Text and embedded images in the SVG are not converted (convert text to paths first); a gradient is replaced by its middle color
+- "Keep the SVG colors" option (Extrusion, Plate + relief and Inlay): one part per color of the drawing in a multicolor 3MF (plus the plate, whose color you choose), using the exact SVG colors with no link to your filament stock; very close colors are merged (16 colors maximum). With an image (PNG, JPG…), it is first reduced to the number of colors you choose (background ignored)
 - With Stellio 1.3.7 or later, SVG files can be picked from the SVG library (button « Choose from the SVG library » or « Open in SVG to 3D » on a library card)
 - Image to SVG: drop a PNG, JPG, WebP, BMP or GIF image and Stellio traces it locally (automatic or manual threshold, invert, smoothing, speck removal, final width) with a live preview; no network
 - Keychains and backing: a ring (adjustable outer diameter and hole) can be placed wherever you want, by clicking the preview or with the Top / Bottom / Left / Right buttons; it merges with the part and its hole goes all the way through. In extrusion mode a backing of the chosen thickness can be added under the drawing
@@ -37,12 +38,13 @@ License: GNU AGPL v3.
 Transforme un dessin SVG en pièce 3D imprimable. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
 - Mode Lampe : lampe à silhouette (face avant noire d'un seul tenant + paroi creuse avec pied et passage de câble + boîte arrière ou diffuseur plat blanc), 3MF multi-objets ; profondeur, paroi, cadre, pied, jeu et boîte réglables ; ponts adaptés à la taille de chaque pièce (1 ou 2 par pièce)
-- Trois types de pièce : extrusion (logos, lettres, formes), plaque + relief (forme de plaque : rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour ; dimensions de plaque imposées facultatives ; trou de suspension facultatif pour porte-clés) et pochoir (dessin découpé dans la plaque)
+- Trois types de pièce : extrusion (logos, lettres, formes), plaque + relief (forme de plaque : rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour ; dimensions de plaque imposées facultatives ; trou de suspension facultatif pour porte-clés) pochoir (dessin découpé dans la plaque) et incrusté (contour de la pièce extrudé en fond, dessin incrusté à la même hauteur : surface plane 2 couleurs, profondeur d'incrustation facultative)
 - La pièce garde la taille du SVG : vous ne choisissez que l'épaisseur
 - Miroir (tampon), traits convertis en formes, fond blanc ignoré, simplification et détail minimal
 - Aperçu 2D en direct avec la taille finale
 - Enregistre un fichier STL ou 3MF (ou un SVG / DXF 2D pour découpeuse laser : trait rouge = découpe, noir = gravure) dans un dossier de votre bibliothèque : le dossier est à choisir (liste ou bouton Parcourir), et un nouveau dossier peut être créé depuis le plugin
-- Le texte, les dégradés, les couleurs et les images intégrées du SVG ne sont pas convertis (convertissez d'abord le texte en chemins)
+- Le texte et les images intégrées du SVG ne sont pas convertis (convertissez d'abord le texte en chemins) ; un dégradé est remplacé par sa couleur médiane
+- Option « Garder les couleurs du SVG » (Extrusion, Plaque + relief et Incrusté) : une pièce par couleur du dessin dans un 3MF multicolore (plus la plaque, dont tu choisis la couleur), avec les couleurs exactes du SVG sans lien avec ton stock de filaments ; les couleurs très proches sont fusionnées (16 couleurs maximum). Avec une image (PNG, JPG…), elle est d'abord réduite au nombre de couleurs choisi (fond ignoré)
 - Avec Stellio 1.3.7 ou plus, les SVG se choisissent dans la bibliothèque SVG (bouton « Choisir dans la bibliothèque SVG » ou « Ouvrir dans SVG to 3D » sur une carte de la bibliothèque)
 - Image vers SVG : déposez une image PNG, JPG, WebP, BMP ou GIF, Stellio la vectorise localement (seuil automatique ou manuel, inversion, lissage, suppression des taches, largeur finale) avec aperçu en direct ; aucun réseau
 - Porte-clés et fond : un anneau (diamètre extérieur et trou réglables) se place où l'on veut, au clic sur l'aperçu ou avec les boutons Haut / Bas / Gauche / Droite ; il se fond dans la pièce et son trou traverse tout. En extrusion, un fond d'épaisseur choisie peut être ajouté sous le dessin
