@@ -31,8 +31,8 @@
       "version": "1.0.9",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/hollow-drain-1.0.9/hollow-drain-1.0.9.zip",
-      "sha256": "51a959d0c2b55f63eb17be3f368be37497561cb005c0e29d28e87095ecbfaf76",
-      "signature": "2ee646d6c9de5252cbc02199a96f614fb4186bc9f4129949c2e010e709c69ee4866f578687874e247b3393bc1bab29bdccefe0b9cb21f4730890edd24433f40b",
+      "sha256": "0f629a2190dd8583fae3b264a4538e0c4aa02de4ae6928197b26b2c13a6a69df",
+      "signature": "a583f3abf600065600884543b99a7b9ec3fa467b7a82ee4e41b9207161417e836c4a4690fa8587c22992d851d1318bafda388c9ea8cef2d4fe11a8f93e987b00",
       "permissions": [
         "ui",
         "api:read",
@@ -316,6 +316,22 @@
       ],
       "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/multipart-color/logo.png",
       "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/multipart-color"
+    },
+    {
+      "id": "lightbox",
+      "name": "Lightbox",
+      "version": "1.0.0",
+      "author": "Stellio",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/lightbox-1.0.0/lightbox-1.0.0.zip",
+      "sha256": "d02ff97a516d6e9ec8a78e4d0b8c42750b1a3e6ee20e71ff9c69e30e896d1577",
+      "signature": "de74de57b737b0b2376e7da9dd78f8133f36a59f4f2d8e320f46107df7c64f97aed2cedbf69e080c11ce413eeaaba0102c4445098278710f64227a65cd084106",
+      "permissions": [
+        "ui",
+        "api:read",
+        "api:write"
+      ],
+      "logo": "https://raw.githubusercontent.com/stellio-app/stellio-plugins/main/plugins/lightbox/logo.png",
+      "homepage": "https://github.com/stellio-app/stellio-plugins/tree/main/plugins/lightbox"
     }
   ]
 }
