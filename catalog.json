@@ -3,11 +3,11 @@
     {
       "id": "gcode-viewer",
       "name": "G-code viewer",
-      "version": "1.0.5",
+      "version": "1.0.6",
       "author": "Stellio",
-      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/gcode-viewer-1.0.5/gcode-viewer-1.0.5.zip",
-      "sha256": "6ac9e5619a44b35f80cf886652842ab91b24c0eeab64a181b3f0e805a71a0292",
-      "signature": "6968e19b64f74b12ccab840567afe3be93a0e571bcfce18bff97150318bbc1faf570fbe50fd20aca692198402177fd1fa9c206ae1f107fc513cb3da17c50da0a",
+      "url": "https://github.com/stellio-app/stellio-plugins/releases/download/gcode-viewer-1.0.6/gcode-viewer-1.0.6.zip",
+      "sha256": "7e160082f1ba0ba00862628457a51400d5808d666c6698fb98dccd1dd446e329",
+      "signature": "4e349c663dac7dc1058d1b3f7a5daa0c3493923a1f1c5093a27f60bae844bc4eccc947f3b61fb4e95c91fbf0d8a0ed0006a7e9feda4c5ec97fe63ff7530c0a0a",
       "permissions": [
         "ui",
         "api:read"
@@ -135,8 +135,8 @@
       "version": "1.1.0",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/svg-print-1.1.0/svg-print-1.1.0.zip",
-      "sha256": "5e930e6214bf7552a5dbc7e2cb8c4ce9c754e5464d6b85d3d47a421a52856406",
-      "signature": "bdc97fe34edf7f637c2b9589cb731527c8889156ddc0ff605fca9ae1111eb3c1f103c1bc1c748aab9725ca0733363e3180454349593d7633131c4e7c9dd14e0b",
+      "sha256": "6c2d92e7eb8dfc4395b7646c318697ada96f55d72f09428bc507330834251795",
+      "signature": "95b20889189267a219e3f1232118e1a7626522071587ffe81f517891353a5fb0a6de17ecfce35a6831544c46a0801a82147a9898194a29e4098eb8d0964f7c02",
       "permissions": [
         "ui",
         "api:read",
@@ -161,8 +161,8 @@
       "version": "1.0.4",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/fill-inlay-1.0.4/fill-inlay-1.0.4.zip",
-      "sha256": "43fd2c1323b7ef91d93130ed6177300ac73be3e77a7fb249ea609f65344c5720",
-      "signature": "a2a89d20f9c718c866e06abf21b317f16b8fb4b6f422b692c8926a906120329666da471c476e5911e9205401e33664bc4fb6939af1979ad2cf47d0219fce9709",
+      "sha256": "46cf751f872e7ac27d9ae78557b39dcd19b30030c01ce319ed4f15046f3a34a1",
+      "signature": "20075967268657b57e9a2e0d04e6532de0e81ea4f09bad8246022afe1989a9d39a71b35174534e73696e11590e6af8e9e53a2b73d33b632ab917ae7f12f44502",
       "permissions": [
         "ui",
         "api:read",
@@ -239,8 +239,8 @@
       "version": "1.0.4",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/keychain-1.0.4/keychain-1.0.4.zip",
-      "sha256": "b80915fdaf42f9022f9085bd73d08a37961414ebdb92ccf1fd83696d86be2d5a",
-      "signature": "0b21331298bbe4877baaa619f31f79014fd75865a8c671e0685230826f651797d5a14a7ae5c599826c1ad78b8dcda95b3a311185bc6732950f41d495cf8de901",
+      "sha256": "03dfc8ad120e84ed6c504858778fccea8a70a315a011569ede40b87f3240363d",
+      "signature": "2d43fa0b68d66348a9af629d9d83edb5487d39b2e4632259f41559f86f7adbe85269cf2ff31c07828015a7d4d8a5d9e5cc9bd44aadd358284245baa6b9fe0904",
       "permissions": [
         "ui",
         "api:read",
@@ -265,8 +265,8 @@
       "version": "1.0.3",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/color-layers-1.0.3/color-layers-1.0.3.zip",
-      "sha256": "b27025e0786f2a5b2ec09dd5a9de24f73d6820e96f68b9de7e60f69a1fc1ce79",
-      "signature": "575fca20ed41a34f9db7bae95a1fd4702597a3a144433cfa2c8bb54a114012f2248f3a5bda74010576505b721aeeba721f022de8757c53a3689b1dbd1e76850d",
+      "sha256": "4728138b6dde1bf314c44ac0ff31a6d2189bdfceb392035d193a896eb9a8231a",
+      "signature": "38785a37f4dabc98e34dcdf8e2d11a70ff5dcededf0a09f415690bac26301f38349a658147e8fef72cc90ae567b0250a1598e0ee946acddbad91673aba92b90d",
       "permissions": [
         "ui",
         "api:read",
@@ -307,8 +307,8 @@
       "version": "1.0.0",
       "author": "Stellio",
       "url": "https://github.com/stellio-app/stellio-plugins/releases/download/multipart-color-1.0.0/multipart-color-1.0.0.zip",
-      "sha256": "61581f601dcd9caa96d6a7d323e82f93296799d044d42345599466961ce24728",
-      "signature": "86d0be8eb37f81d2a6015dce41f3a675d9b06f5b00c14e8c96b6b226616be2ff6aadcf5ab4ec281d4bc29388f453b6f90247a0cb0778b15b602865fa8bc7a803",
+      "sha256": "7e51c64d22cadfd7a0f4e30e2c077ba30285d845c36b1a8cf8cae8ab8a2abd54",
+      "signature": "d061f69a764e36cc85908c7fdaf367856041da7e2675277fec34374aa9540b9011e7046e1324cb7d21679fe8e2c8d52b1fdaed3958dbe4bb84abdf1cb89df105",
       "permissions": [
         "ui",
         "api:read",
