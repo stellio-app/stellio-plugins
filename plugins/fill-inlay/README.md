@@ -7,6 +7,8 @@
 
 Takes a model with through-recesses (frame, stencil, badge, token…) and makes the part that fills them, in another color. The result is a single object with two parts, "Cadre" (frame) and "Remplissage" (fill), that can be copied in the slicer. Opens from the **Plugins** menu in the left bar.
 
+**What it does:** Fills the recesses of a 3MF/STL model (frame, stencil, badge, recessed text or logo) with a second part of the same shape, to print a two-color inlay, and saves a two-color 3MF.
+
 - Pick a 3MF or STL model by drag and drop or from the library; if the file holds several different parts, a list lets you choose the one to process
 - Recesses are detected on a cut through the model (adjustable cut height); the 2D preview shows the frame and the fill, and a checkbox per recess lets you leave some empty
 - Two colors: frame and fill, picked from the spools of your filament stock or with a free color picker; a button swaps them
@@ -38,6 +40,8 @@ License: GNU AGPL v3.
 <summary><b>Français</b></summary>
 
 Prend un modèle qui a des creux traversants (cadre, pochoir, badge, jeton…) et fabrique la pièce qui les remplit, dans une autre couleur. Le résultat est un seul objet à deux parties, « Cadre » et « Remplissage », que l'on peut copier dans le trancheur. S'ouvre depuis le menu **Plugins** de la barre de gauche.
+
+**Ce que fait le plugin :** Remplit les creux d'un modèle 3MF/STL (cadre, pochoir, badge, texte ou logo en creux) avec une seconde pièce de la même forme, pour imprimer une incrustation de deux couleurs, et enregistre un 3MF à deux couleurs.
 
 - Choisissez un modèle 3MF ou STL par glisser-déposer ou dans la bibliothèque ; si le fichier contient plusieurs pièces différentes, une liste permet de choisir celle à traiter
 - Les creux sont détectés sur une coupe du modèle (hauteur de coupe réglable) ; l'aperçu 2D montre le cadre et le remplissage, et une case à cocher par creux permet d'en laisser certains vides
@@ -71,6 +75,8 @@ Licence : GNU AGPL v3.
 
 Nimmt ein Modell mit durchgehenden Aussparungen (Rahmen, Schablone, Abzeichen, Token…) und erzeugt das Teil, das sie in einer anderen Farbe füllt. Das Ergebnis ist ein einzelnes Objekt mit zwei Teilen, „Cadre“ (Rahmen) und „Remplissage“ (Füllung), das im Slicer kopiert werden kann. Wird über das Menü **Plugins** in der linken Leiste geöffnet.
 
+**Was das Plugin macht:** Füllt die Vertiefungen eines 3MF/STL-Modells (Rahmen, Schablone, Abzeichen, vertiefter Text oder Logo) mit einem zweiten Teil gleicher Form für einen zweifarbigen Einsatz und speichert ein zweifarbiges 3MF.
+
 - 3MF- oder STL-Modell per Drag & Drop oder aus der Bibliothek wählen; enthält die Datei mehrere verschiedene Teile, wählt eine Liste das zu bearbeitende
 - Die Aussparungen werden an einem Schnitt durch das Modell erkannt (Schnitthöhe einstellbar); die 2D-Vorschau zeigt Rahmen und Füllung, ein Kontrollkästchen pro Aussparung lässt einzelne leer
 - Zwei Farben: Rahmen und Füllung, aus den Spulen Ihres Filamentbestands oder mit freier Farbwahl; eine Schaltfläche vertauscht sie
@@ -102,6 +108,8 @@ Lizenz: GNU AGPL v3.
 <summary><b>Español</b></summary>
 
 Toma un modelo con huecos pasantes (marco, plantilla, insignia, ficha…) y fabrica la pieza que los rellena, en otro color. El resultado es un único objeto con dos partes, «Cadre» (marco) y «Remplissage» (relleno), que se puede copiar en el laminador. Se abre desde el menú **Plugins** de la barra izquierda.
+
+**Qué hace:** Rellena los huecos de un modelo 3MF/STL (marco, plantilla, placa, texto o logotipo hundido) con una segunda pieza de la misma forma para imprimir una incrustación de dos colores, y guarda un 3MF de dos colores.
 
 - Elija un modelo 3MF o STL arrastrándolo o desde la biblioteca; si el archivo contiene varias piezas distintas, una lista permite elegir la que se procesa
 - Los huecos se detectan en un corte del modelo (altura de corte ajustable); la vista previa 2D muestra el marco y el relleno, y una casilla por hueco permite dejar algunos vacíos
@@ -135,6 +143,8 @@ Licencia: GNU AGPL v3.
 
 Pega num modelo com vazios passantes (moldura, estêncil, crachá, ficha…) e fabrica a peça que os preenche, noutra cor. O resultado é um único objeto com duas partes, «Cadre» (moldura) e «Remplissage» (preenchimento), que pode ser copiado no fatiador. Abre-se a partir do menu **Plugins** da barra esquerda.
 
+**O que faz:** Preenche os rebaixos de um modelo 3MF/STL (moldura, estêncil, emblema, texto ou logótipo rebaixado) com uma segunda peça da mesma forma para imprimir uma incrustação de duas cores, e guarda um 3MF de duas cores.
+
 - Escolha um modelo 3MF ou STL por arrastar e largar ou na biblioteca; se o ficheiro tiver várias peças diferentes, uma lista permite escolher a que é tratada
 - Os vazios são detetados num corte do modelo (altura de corte ajustável); a pré-visualização 2D mostra a moldura e o preenchimento, e uma caixa por vazio permite deixar alguns vazios
 - Duas cores: moldura e preenchimento, escolhidas entre as bobinas do seu stock de filamento ou com um seletor livre; um botão troca-as
@@ -166,6 +176,8 @@ Licença: GNU AGPL v3.
 <summary><b>Italiano</b></summary>
 
 Prende un modello con cavità passanti (cornice, stencil, badge, gettone…) e crea il pezzo che le riempie, in un altro colore. Il risultato è un unico oggetto con due parti, «Cadre» (cornice) e «Remplissage» (riempimento), che si può copiare nello slicer. Si apre dal menu **Plugin** della barra sinistra.
+
+**Cosa fa:** Riempie le cavità di un modello 3MF/STL (cornice, stencil, targhetta, testo o logo incavato) con un secondo pezzo della stessa forma per stampare un intarsio a due colori, e salva un 3MF a due colori.
 
 - Scegli un modello 3MF o STL trascinandolo o dalla libreria; se il file contiene più pezzi diversi, un elenco permette di scegliere quello da elaborare
 - Le cavità sono rilevate su una sezione del modello (altezza di taglio regolabile); l'anteprima 2D mostra la cornice e il riempimento, e una casella per cavità permette di lasciarne alcune vuote
@@ -199,6 +211,8 @@ Licenza: GNU AGPL v3.
 
 读取带有贯穿凹槽的模型（边框、镂空模板、徽章、代币等），生成用另一种颜色填充这些凹槽的零件。结果是一个包含“Cadre”（边框）和“Remplissage”（填充）两个部分的单一对象，可在切片软件中复制。从左侧栏的 **插件** 菜单打开。
 
+**功能：** 用形状相同的第二个零件填充 3MF/STL 模型的凹槽（边框、镂空模板、徽章、凹陷的文字或标志），打印双色嵌入件，并保存为双色 3MF。
+
 - 通过拖放或从库中选择 3MF 或 STL 模型；文件包含多个不同零件时，可在列表中选择要处理的零件
 - 在模型的截面上检测凹槽（切割高度可调）；2D 预览显示边框和填充，每个凹槽有一个复选框，可让部分凹槽保持为空
 - 两种颜色：边框和填充，可从耗材库存的线轴中选择，或使用自由取色器；一个按钮可互换两者
@@ -230,6 +244,8 @@ Licenza: GNU AGPL v3.
 <summary><b>日本語</b></summary>
 
 貫通したくぼみのあるモデル（フレーム、ステンシル、バッジ、トークンなど）を読み込み、そのくぼみを別の色で埋めるパーツを作ります。結果は「Cadre」（フレーム）と「Remplissage」（充填）の2つのパーツを持つ1つのオブジェクトで、スライサーでコピーできます。左バーの **プラグイン** メニューから開きます。
+
+**できること：** 3MF/STL モデルの凹み（フレーム、ステンシル、バッジ、凹んだ文字やロゴ）を同じ形の 2 つ目のパーツで埋め、2 色のインレイとして印刷できる 2 色 3MF を保存します。
 
 - 3MF または STL モデルをドラッグ＆ドロップまたはライブラリから選択。ファイルに複数の異なるパーツがある場合は、リストで処理するものを選べます
 - くぼみはモデルの断面で検出されます（カット高さは調整可能）。2D プレビューにフレームと充填が表示され、くぼみごとのチェックボックスで一部を空のままにできます
