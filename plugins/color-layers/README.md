@@ -7,6 +7,8 @@
 
 Vectorizes an image (PNG, JPG, WebP, BMP, GIF) by splitting its colors into layers, HueForge style. Opens from the **Plugins** menu in the left bar.
 
+**What it does:** Turns an image into printable color layers: SVG layers or colored 3MF objects (one per color), HueForge-style relief (filament change at each height) or light box / lightbox (thin sheets stacked in front of a light source, multi-plate 3MF for Bambu Studio / OrcaSlicer).
+
 - Colors are reduced to 2–16 with a deterministic clustering, then each color is traced as vector outlines
 - **Stacked** mode: each layer covers the areas of its color and of all the following ones (no gap between colors): print from bottom to top and change filament at each layer. **Flat** mode: each color only occupies its own area
 - Layer order from darkest to lightest (or the opposite), layer height, optional base, background color ignored, smoothing, speck removal, path simplification
@@ -25,6 +27,8 @@ License: GNU AGPL v3.
 
 Vectorise une image (PNG, JPG, WebP, BMP, GIF) en séparant ses couleurs par couche, façon HueForge. S'ouvre depuis le menu **Plugins** de la barre de gauche.
 
+**Ce que fait le plugin :** Transforme une image en couches de couleurs à imprimer : calques SVG ou objets 3MF colorés (un par couleur), relief façon HueForge (changement de filament à chaque hauteur) ou boîte lumineuse / lightbox (feuilles fines empilées devant une source de lumière, 3MF multi-plateaux Bambu Studio / OrcaSlicer).
+
 - Les couleurs sont réduites à 2–16 par un regroupement déterministe, puis chaque couleur est tracée en contours vectoriels
 - Mode **Empilées** : chaque couche recouvre les zones de sa couleur et de toutes les suivantes (aucun trou entre les couleurs) : on imprime de bas en haut en changeant de filament à chaque couche. Mode **À plat** : chaque couleur n'occupe que sa zone
 - Ordre des couches du plus foncé au plus clair (ou l'inverse), hauteur de couche, socle facultatif, fond ignoré, lissage, suppression des taches, simplification des tracés
@@ -41,12 +45,12 @@ Licence : GNU AGPL v3.
 <details>
 <summary><b>Deutsch · Español · Português · Italiano · 中文 · 日本語</b></summary>
 
-- **Deutsch**: Vektorisiert ein Bild und trennt seine Farben in Ebenen (HueForge-Stil); Export als SVG, 3MF oder STL.
-- **Español**: Vectoriza una imagen separando sus colores por capas (estilo HueForge); exporta SVG, 3MF o STL.
-- **Português**: Vetoriza uma imagem separando as cores por camada (estilo HueForge); exporta SVG, 3MF ou STL.
-- **Italiano**: Vettorializza un'immagine separando i colori per livello (stile HueForge); esporta SVG, 3MF o STL.
-- **中文**：将图片矢量化并按颜色分层（HueForge 风格），可导出 SVG、3MF 或 STL。
-- **日本語**：画像をベクター化して色ごとにレイヤー分け（HueForge 風）、SVG・3MF・STL で書き出し。
+- **Deutsch**: Verwandelt ein Bild in druckbare Farbebenen: SVG-Ebenen oder farbige 3MF-Objekte (eines pro Farbe), Relief im HueForge-Stil (Filamentwechsel je Höhe) oder Leuchtkasten / Lightbox (dünne Platten vor einer Lichtquelle, 3MF mit mehreren Platten für Bambu Studio / OrcaSlicer).
+- **Español**: Convierte una imagen en capas de color imprimibles: capas SVG u objetos 3MF de color (uno por color), relieve al estilo HueForge (cambio de filamento a cada altura) o caja de luz / lightbox (láminas finas apiladas delante de una fuente de luz, 3MF multiplaca para Bambu Studio / OrcaSlicer).
+- **Português**: Transforma uma imagem em camadas de cor imprimíveis: camadas SVG ou objetos 3MF coloridos (um por cor), relevo ao estilo HueForge (troca de filamento a cada altura) ou caixa de luz / lightbox (folhas finas empilhadas diante de uma fonte de luz, 3MF multiplaca para Bambu Studio / OrcaSlicer).
+- **Italiano**: Trasforma un'immagine in livelli di colore stampabili: livelli SVG od oggetti 3MF colorati (uno per colore), rilievo in stile HueForge (cambio di filamento a ogni altezza) o scatola luminosa / lightbox (fogli sottili impilati davanti a una fonte di luce, 3MF multipiatto per Bambu Studio / OrcaSlicer).
+- **中文**：把图片变成可打印的颜色分层：SVG 图层或带颜色的 3MF 对象（每色一个）、HueForge 风格浮雕（每个高度换一次耗材），或灯箱 / lightbox（薄片叠放在光源前，适用于 Bambu Studio / OrcaSlicer 的多盘 3MF）。
+- **日本語**：画像を印刷用の色レイヤーに変換：SVG レイヤーまたは色付き 3MF オブジェクト（色ごとに 1 つ）、HueForge 風レリーフ（高さごとにフィラメント交換）、またはライトボックス（光源の前に薄いシートを重ねる、Bambu Studio / OrcaSlicer 用のマルチプレート 3MF）。
 
 </details>
 
