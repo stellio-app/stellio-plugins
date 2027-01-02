@@ -7,6 +7,8 @@
 
 Turns an SVG drawing into a printable 3D part. Opens from the **Plugins** menu in the left bar.
 
+**What it does:** Turns an SVG drawing (or a traced image) into a printable part: extrusion (logos, letters), plate + relief, stencil, inlay (outline extruded with the drawing set flush), silhouette lamp, keychain with ring, SVG colors kept. Exports STL / 3MF, or SVG / DXF for laser cutters.
+
 - Lamp mode: silhouette lamp (black one-piece front face + hollow wall with foot and cable slot + white rear box or flat diffuser), multi-object 3MF; depth, wall, frame, foot, clearance and box adjustable; bridges adapt to each part's size (1 or 2 per part)
 - Three part types: extrusion (logos, letters, shapes), plate + relief (plate shape: rectangle, square, round, oval, capsule, hexagon, octagon, diamond or outline; optional fixed plate size and hanging hole for keychains) stencil (drawing cut through the plate) and inlay (outline of the part extruded as a backing with the drawing inlaid at the same height: flat 2-color surface, optional inlay depth)
 - The part keeps the size of the SVG: you only choose the thickness
@@ -36,6 +38,8 @@ License: GNU AGPL v3.
 <summary><b>Français</b></summary>
 
 Transforme un dessin SVG en pièce 3D imprimable. S'ouvre depuis le menu **Plugins** de la barre de gauche.
+
+**Ce que fait le plugin :** Transforme un dessin SVG (ou une image vectorisée) en pièce imprimable : extrusion (logos, lettres), plaque + relief, pochoir, incrusté (contour extrudé avec le dessin affleurant), lampe-silhouette, porte-clés avec anneau, couleurs du SVG conservées. Export STL / 3MF, ou SVG / DXF pour découpeuse laser.
 
 - Mode Lampe : lampe à silhouette (face avant noire d'un seul tenant + paroi creuse avec pied et passage de câble + boîte arrière ou diffuseur plat blanc), 3MF multi-objets ; profondeur, paroi, cadre, pied, jeu et boîte réglables ; ponts adaptés à la taille de chaque pièce (1 ou 2 par pièce)
 - Trois types de pièce : extrusion (logos, lettres, formes), plaque + relief (forme de plaque : rectangle, carré, rond, ovale, capsule, hexagone, octogone, losange ou contour ; dimensions de plaque imposées facultatives ; trou de suspension facultatif pour porte-clés) pochoir (dessin découpé dans la plaque) et incrusté (contour de la pièce extrudé en fond, dessin incrusté à la même hauteur : surface plane 2 couleurs, profondeur d'incrustation facultative)
@@ -67,6 +71,8 @@ Licence : GNU AGPL v3.
 
 Verwandelt eine SVG-Zeichnung in ein druckbares 3D-Teil. Wird über das Menü **Plugins** in der linken Leiste geöffnet.
 
+**Was das Plugin macht:** Verwandelt eine SVG-Zeichnung (oder ein vektorisiertes Bild) in ein druckbares Teil: Extrusion (Logos, Buchstaben), Platte + Relief, Schablone, Inlay (extrudierte Kontur mit bündig eingelegter Zeichnung), Silhouettenlampe, Schlüsselanhänger mit Ring, SVG-Farben bleiben erhalten. Export als STL / 3MF oder SVG / DXF für Laserschneider.
+
 - Drei Teiletypen: Extrusion (Logos, Buchstaben, Formen), Platte + Relief (rechteckige, runde oder konturierte Platte, optionales Aufhängeloch für Schlüsselanhänger) und Schablone (Zeichnung durch die Platte geschnitten)
 - Das Teil behält die Größe der SVG: Sie wählen nur die Dicke
 - Spiegeln (Stempel), Linien in Flächen umwandeln, weißer Hintergrund ignoriert, Vereinfachung und Mindestdetail
@@ -94,6 +100,8 @@ Lizenz: GNU AGPL v3.
 <summary><b>Español</b></summary>
 
 Convierte un dibujo SVG en una pieza 3D imprimible. Se abre desde el menú **Plugins** de la barra izquierda.
+
+**Qué hace:** Convierte un dibujo SVG (o una imagen vectorizada) en una pieza imprimible: extrusión (logotipos, letras), placa + relieve, plantilla, incrustado (contorno extruido con el dibujo a ras), lámpara silueta, llavero con anilla, colores del SVG conservados. Exporta STL / 3MF, o SVG / DXF para cortadoras láser.
 
 - Tres tipos de pieza: extrusión (logotipos, letras, formas), placa + relieve (placa rectangular, redonda o de contorno, agujero de colgar opcional para llaveros) y plantilla (dibujo recortado en la placa)
 - La pieza conserva el tamaño del SVG: solo elige el grosor
@@ -123,6 +131,8 @@ Licencia: GNU AGPL v3.
 
 Transforma um desenho SVG numa peça 3D imprimível. Abre-se a partir do menu **Plugins** da barra esquerda.
 
+**O que faz:** Transforma um desenho SVG (ou uma imagem vetorizada) numa peça imprimível: extrusão (logótipos, letras), placa + relevo, estêncil, incrustado (contorno extrudido com o desenho rente), candeeiro silhueta, porta-chaves com argola, cores do SVG mantidas. Exporta STL / 3MF, ou SVG / DXF para cortadoras a laser.
+
 - Três tipos de peça: extrusão (logótipos, letras, formas), placa + relevo (placa retangular, redonda ou de contorno, furo de suspensão opcional para porta-chaves) e estêncil (desenho recortado na placa)
 - A peça mantém o tamanho do SVG: só escolhe a espessura
 - Espelho (carimbo), traços convertidos em formas, fundo branco ignorado, simplificação e detalhe mínimo
@@ -150,6 +160,8 @@ Licença: GNU AGPL v3.
 <summary><b>Italiano</b></summary>
 
 Trasforma un disegno SVG in un pezzo 3D stampabile. Si apre dal menu **Plugins** della barra a sinistra.
+
+**Cosa fa:** Trasforma un disegno SVG (o un'immagine vettorializzata) in un pezzo stampabile: estrusione (loghi, lettere), piastra + rilievo, stencil, intarsio (contorno estruso con il disegno a filo), lampada sagoma, portachiavi con anello, colori dell'SVG mantenuti. Esporta STL / 3MF, o SVG / DXF per tagliatrici laser.
 
 - Tre tipi di pezzo: estrusione (loghi, lettere, forme), piastra + rilievo (piastra rettangolare, rotonda o sagomata, foro di sospensione facoltativo per portachiavi) e stencil (disegno ritagliato nella piastra)
 - Il pezzo mantiene la dimensione dell'SVG: si sceglie solo lo spessore
@@ -179,6 +191,8 @@ Licenza: GNU AGPL v3.
 
 将 SVG 图形转换为可打印的 3D 零件。从左侧栏的 **Plugins** 菜单打开。
 
+**功能：** 把 SVG 图形（或矢量化图片）变成可打印零件：拉伸（标志、字母）、底板+浮雕、镂空模板、嵌入（拉伸轮廓，图案与其齐平嵌入）、剪影灯、带挂环的钥匙扣，并保留 SVG 颜色。可导出 STL / 3MF，或用于激光切割机的 SVG / DXF。
+
 - 三种零件类型：拉伸（标志、字母、形状）、底板 + 浮雕（矩形、圆形或轮廓底板，可选挂孔，适合钥匙扣）和镂空模板（图形从底板中切穿）
 - 零件保持 SVG 的尺寸：只需选择厚度
 - 镜像（印章）、描边转为形状、忽略白色背景、简化和最小细节
@@ -206,6 +220,8 @@ Licenza: GNU AGPL v3.
 <summary><b>日本語</b></summary>
 
 SVG の図を印刷可能な 3D パーツに変換します。左バーの **Plugins** メニューから開きます。
+
+**できること：** SVG 図形（またはトレースした画像）を印刷可能なパーツに変換：押し出し（ロゴ・文字）、プレート＋レリーフ、ステンシル、インレイ（輪郭を押し出し、図柄を面一に埋め込み）、シルエットランプ、リング付きキーホルダー、SVG の色を保持。STL / 3MF、またはレーザーカッター用の SVG / DXF を出力します。
 
 - パーツは 3 種類：押し出し（ロゴ・文字・図形）、プレート + レリーフ（長方形・円形・輪郭のプレート、キーホルダー用の吊り下げ穴は任意）、ステンシル（図をプレートに切り抜き）
 - パーツは SVG のサイズを保ちます。選ぶのは厚みだけです
