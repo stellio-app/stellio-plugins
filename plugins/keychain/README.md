@@ -7,6 +7,8 @@
 
 Creates a printable keychain from a name or a word. Opens from the **Plugins** menu in the left bar.
 
+**What it does:** Creates a keychain from a name, an SVG or an image: fonts, backing around the text, raised or same-plane, ring, colors from your stock or recipes, SVG / image colors kept, multi-color STL / 3MF export.
+
 - Text on up to 4 lines, with a gallery of 170 fonts (rounded, bold, script, handwriting, serif, typewriter, techno, comic, gothic…) searchable and previewed with your own text, plus every font installed on your computer; add your own `.ttf` / `.otf` fonts with the « Add my font » button or by dropping files on the gallery (they are kept in the `keychain-fonts` folder and can be deleted from the gallery)
 - Letter height, letter spacing, line spacing, alignment, thicken / thin, slant, rounded corners, mirror
 - Layouts: raised letters, inlay (letters set into the backing at the same height, flat 2-color surface), engraved (floor in the letter color), one color per letter, cut-out letters (stencil bridges added automatically), letters only (no backing)
@@ -30,6 +32,8 @@ License: GNU AGPL v3.
 <summary><b>Français</b></summary>
 
 Crée un porte-clés imprimable à partir d'un prénom ou d'un mot. S'ouvre depuis le menu **Plugins** de la barre de gauche.
+
+**Ce que fait le plugin :** Crée un porte-clés à partir d'un prénom, d'un SVG ou d'une image : polices, fond autour du texte, relief ou même plan, anneau, couleurs du stock ou des recettes, couleurs des SVG / images conservées, export STL / 3MF multicolore.
 
 - Texte sur 4 lignes maximum, avec une galerie de 170 polices (arrondies, grasses, cursives, écriture, classiques, machine, techno, BD, gothiques…) avec recherche et affichées avec ton propre texte, plus toutes les polices installées sur l'ordinateur ; ajoute tes propres polices `.ttf` / `.otf` avec le bouton « Ajouter ma police » ou en les déposant sur la galerie (elles sont conservées dans le dossier `keychain-fonts` et supprimables depuis la galerie)
 - Hauteur des lettres, espacement, interligne, alignement, épaissir / affiner, inclinaison, angles arrondis, miroir
